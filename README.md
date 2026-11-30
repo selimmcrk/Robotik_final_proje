@@ -1,5 +1,7 @@
 # 4 Eksenli Pasif Robot Kol: A–B Mesafe ve Eksen Açısı Ölçümü
 
+**Sürüm 1.1.0**: elektronik kutusu ve LCD ekran eklendi. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/Gelkorkma/Robotik_final_proje/releases).
+
 Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket ettirilir. Dört eksenli bir koldur (4R): taban yaw ekseni ve üç paralel pitch ekseni. Her eksende bir açı sensörü var. Kolun ucu koordinat tablasında A noktasından B noktasına götürülür. Mikrodenetleyici iki konum arasındaki farkı hesaplar:
 
 - uç noktasının yer değiştirmesi (Δx, Δy, Δz) ve |AB| mesafesi,
