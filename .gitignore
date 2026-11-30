@@ -1,0 +1,26 @@
+# SolidWorks kilit/gecici dosyalari
+~$*
+*.SLDBAK
+*.bak
+
+# Uretec derleme ciktisi (SolidWorks interop DLL'leri lisansli; build.ps1 kurulumdan kopyalar)
+cad/uretec/bin/
+*.exe
+*.dll
+*.pdb
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Office gecici dosyalari
+~*.docx
+~*.tmp
+
+# Arduino / editor
+build/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

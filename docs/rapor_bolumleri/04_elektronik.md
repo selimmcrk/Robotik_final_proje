@@ -1,0 +1,337 @@
+## 4. Elektronik Donanım
+
+Bu bölüm, motorsuz 4 eksenli robot kolun (θ1 taban yaw, θ2 omuz, θ3 dirsek, θ4 bilek; θ2..θ4 pitch) eksen açılarını okuyan elektronik donanımı, bağlantı şemalarını, firmware özetini ve sensör doğruluğunu anlatır. Mekanik değerler `cad/uretec/RobotKolUretec.cs` kodundan, elektriksel değerler `docs/SENSOR_MCU_ANALIZ.md`, `firmware/BAGLANTI.md` ve `docs/TASARIM_SPEC.md` belgelerinden alınmıştır. Datasheet'ten ya da kaynak belgelerden doğrulanamayan değerler "(doğrulanmadı)", fiyat ve uzunluk gibi öngörüler "(tahmini)" ile işaretlenmiştir.
+
+### 4.1 İki varyantın özeti ve seçim ölçütü
+
+| | **Varyant P** (potansiyometre) | **Varyant M** (manyetik enkoder) |
+|---|---|---|
+| Sensör | 4 × 10 kΩ lineer pot (B10K, WH148/RV16) | 4 × AS5600 + 4 × Ø6×2.5 diametrik NdFeB mıknatıs |
+| Ek elektronik | 4 × 100 nF (wiper–GND) | 1 × TCA9548A I²C çoklayıcı (0x70) |
+| Mikrodenetleyici | Arduino Uno R4 Minima (önerilen) veya Arduino Nano (ATmega328P) | ESP32 DevKit (ESP32-WROOM-32) |
+| Firmware | `firmware/kol_pot/kol_pot.ino` | `firmware/kol_as5600/kol_as5600.ino` |
+| Ölçüm tipi | Analog, oran-metrik (ADC referansı = pot beslemesi = 5 V) | Dijital I²C, 12 bit RAW ANGLE |
+| Açı aralığı | Elektriksel ~270–300° (ölü bölge var) | 360° mutlak, temassız |
+| Mekanik parçalar | Hazır kaplin K1 (D19×L25, ×4) + `08_Pot_Braket` (×4); baskı kaplin (`07_Pot_Kaplin`) R3'te kaldırıldı | `09_Miknatis_Tutucu`, `10_AS5600_Braket` (×4) |
+| Eksen başı çözünürlük | 0.293° (Nano, 10 bit, 300°) / 0.0183° nominal (Uno R4, 14 bit) | 0.088° (360/4096) |
+
+**Seçim ölçütü.**
+* **P seçilir:** ders önerisine (pot) uyum isteniyorsa, bütçe en düşük olmalıysa, lehim/I²C karmaşasından kaçınılacaksa. Pot tabanlı kolda baskın hata ADC değil potun lineerliği ve kaplin boşluğudur; bu yüzden çok noktalı kalibrasyon gerekir (bkz. 4.5). Pot ile ESP32 kullanımı önerilmez (ADC oran-metrik değil, doğrusal değil).
+* **M seçilir:** daha yüksek doğruluk, aşınmasız ölçüm, θ1 için tam tur ve açılışta homing gerektirmeyen mutlak okuma isteniyorsa. Mıknatıs merkezlemesi ve hava boşluğu montajda dikkat ister.
+* **Proje önerisi** (`SENSOR_MCU_ANALIZ.md` §4): önce pot varyantı kurulur, karşılaştırma için AS5600 varyantı eklenir; iki yöntemin uç hatası ızgaralı bir koordinat tablasında ölçülerek kıyaslanır.
+* Her iki varyantta kart kolun tabanında durur; sensörler eklemlerde, KAYDET butonu uç efektördedir. Her iki varyantın seri protokolü ve PC aracı aynıdır, yalnız kart ve sensör farklıdır.
+
+### 4.2 Elektronik malzeme listesi
+
+Fiyatlar Türkiye piyasası için **yaklaşık** aralıklardır ve hızla değişir; hepsi "(tahmini)" kabul edilmelidir. Yalnızca AS5600 modül aralığı (~90–300 TL) `SENSOR_MCU_ANALIZ.md` içinde arama sonuçlarından alınmıştır, diğerleri doğrulanmamış tahmindir.
+
+#### 4.2.1 Varyant P malzemeleri
+
+| Parça | Tip / model | Temel elektriksel değerler | Fiziksel ölçüler | Adet | Mekanikte yeri | Fiyat (tahmini) |
+|---|---|---|---|---|---|---|
+| Potansiyometre | WH148 B10K L15 (Türkiye'de en yaygın; L20 de uyar), 10 kΩ lineer | 10 kΩ, tolerans ±%20 (tipik, direnç değeri için); besleme 5 V ile ~0.5 mA/pot; mekanik dönme 300° ±5, elektriksel ~270–300° (doğrulanmadı) | Ø17 flanş, gövde derinliği 9.2; M7×0.75 burç, burç boyu 6.2–6.5 mm; mil Ø6, 18T tırtıklı; mil boyu L15 (gövde ön yüzünden, burç dahil) | 4 | Her eksende `08_Pot_Braket` plakasına (burç Ø7.4 deliğinden geçer, anti-rotasyon tırnağı için Ø3.2 delik, merkezden 7.8 mm), mil hazır kaplin K1'in Ø6.35 deliğine (L15'te 7.5 mm, L20'de 12.5 mm girer); bacaklar uzvun arka tarafına (kolonda aşağıya) bakar. Kaplinin set vidası teslimde uçtan 4.5 mm'den daha içeride ölçülürse L20 alınmalıdır | 4 adet için ~100–250 TL (tahmini) |
+| Mikrodenetleyici kartı (önerilen) | Arduino Uno R4 Minima (Renesas RA4M1) | 5 V lojik ve ADC referansı, 14 bit ADC (`analogReadResolution(14)`), 6 analog giriş | 68.6 × 53.4 mm | 1 | Taban kutusu / masa (kol üzerinde değil) | ~700–1200 TL (tahmini) |
+| Mikrodenetleyici kartı (ekonomik alternatif) | Arduino Nano (ATmega328P) | 5 V lojik, AVCC = 5 V, 10 bit ADC, 8 analog giriş | 18.5 × 43.2 mm (klon kart; kumpasla doğrulanmalı) | 1 (Uno R4 yerine) | Taban kutusu / masa | ~150–350 TL (tahmini) |
+| Filtre kondansatörü | 100 nF seramik | Wiper–GND, gürültü süzme (isteğe bağlı ama önerilir) | Küçük SMD/diskli (ölçü doğrulanmadı) | 4 | Her potun wiper ve GND ucu arası (kart tarafında) | ~5–15 TL (tahmini) |
+| Hazır esnek kaplin (K1) | Motorobit "Esnek Kaplin 6.35x8mm", helisel alüminyum, M3 set vidalı (yedek: Direnc.net 6.3×8) | Elektriksel değer yok; esnek yapı eksen kaçıklığını tolere eder | D19 × L25; delikler 6.35 ve 8 (Ø8 taraf M8 mile, Ø6.35 taraf pot miline) | 4 (yalnız P) | Her eksende M8 mil ucu ile pot mili arasında; alt yüzü yüzeyden 10.1, üst yüzü 35.1 mm | ≈58.80 TL + KDV/adet (arama özeti, tahmini) |
+
+#### 4.2.2 Varyant M malzemeleri
+
+| Parça | Tip / model | Temel elektriksel değerler | Fiziksel ölçüler | Adet | Mekanikte yeri | Fiyat (tahmini) |
+|---|---|---|---|---|---|---|
+| Manyetik enkoder modülü | AS5600 modül (yaygın mavi kart, 7 pin: VCC, OUT, GND, DIR, SCL, SDA, GPO) | 3.3 / 5 V (kart üzerindeki lehim köprüsüyle seçilir), 12 bit (4096 adım/tur), I²C adresi 0x36 sabit | Kart 23 × 23 × 1.6 mm; montaj delikleri merkezden merkeze 17 mm (satıcı verisi) | 4 | Her eksende `10_AS5600_Braket` plakasının altına yapıştırılır, çip yüzü mıknatısa bakar | 4 adet ~360–1200 TL (modül başı ~90–300 TL, arama sonuçları) |
+| Diametrik mıknatıs | Ø6 × 2.5 NdFeB, çapsal (diametrik) mıknatıslı | Hava boşluğu tasarımda 1.8 mm (datasheet 0.5–3 mm), alan ~30–90 mT | Ø6 × 2.5 | 4 | `09_Miknatis_Tutucu` mıknatıs cebine (Ø6.15, 2.5 mm derin) yapıştırılır | ~40–120 TL (tahmini) |
+| I²C çoklayıcı | TCA9548A kartı (8 kanal) | Adres 0x70 (A0=A1=A2=GND), VCC 1.65–5.5 V, tüm I/O 5 V toleranslı | Kart ~21 × 18 mm (doğrulanmadı, üreticiye göre değişir) | 1 | Taban kutusu | ~100–250 TL (tahmini) |
+| Mikrodenetleyici kartı | ESP32 DevKit (ESP32-WROOM-32) | 3.3 V lojik, I²C GPIO21/22, USB seri | ~28 × 52 mm (doğrulanmadı, kart üreticisine göre değişir) | 1 | Taban kutusu | ~250–450 TL (tahmini) |
+| Pull-up direnci (gerekirse) | 4.7 kΩ | Yalnız AS5600 modülünde pull-up yoksa, SDx/SCx hatlarında 3.3 V'a | Standart 1/4 W (ölçü doğrulanmadı) | 0–8 | Kart tarafı | ~5 TL (tahmini) |
+
+#### 4.2.3 Ortak malzemeler (her iki varyant)
+
+| Parça | Tip / model | Temel elektriksel değerler | Fiziksel ölçüler | Adet | Mekanikte yeri | Fiyat (tahmini) |
+|---|---|---|---|---|---|---|
+| KAYDET butonu | PBS-110 mini push buton | Anlık (momentary), INPUT_PULLUP ile GND'ye (D2 veya GPIO27) | Montaj deliği Ø7 (kodda Ø7.2 delik, altında Ø12 cep; üst panel 2.5 mm, PBS-110 panel kalınlığı en fazla 3.0 mm) | 1 | `05_Uc_Efektor`: üstten Ø7.2 `Buton_Deligi`, alttan Ø12 `Buton_Cebi`, X = 40 mm (bilek ekseninden) | ~5–15 TL (tahmini) |
+| SIFIRLA butonu | Mini push buton (tip belirtilmedi) | INPUT_PULLUP ile GND'ye (D3 veya GPIO26) | Doğrulanmadı | 1 | Taban kutusu / kart yanı (kodda deliği yok) | ~5–15 TL (tahmini) |
+| Kablo | 26–28 AWG silikon esnek kablo (Ø1–1.2 mm), tek tek çekilir | Düşük akım (mA), voltaj düşümü ihmal edilebilir | 26 AWG ~0.13 mm², 28 AWG ~0.08 mm² (genel standart değerler) | Toplam damar uzunluğu ~5 m (P) / ~7 m (M) (tahmini, bkz. 4.3.3) | Parçalardaki kablo kanallarına (ağız 3 mm, iç genişlik 6.5 mm, derinlik 6 mm) bastırılır; eklemlerde 8–10 cm servis halkası, yaw'da ~20 cm servis halkası bırakılır | ~50–150 TL (tahmini) |
+| Kablo bağı | Küçük, 2.5 × 100 | Servis halkalarını toplar | 2.5 × 100 mm | ~10 | Mafsallardaki ve yaw'daki servis halkaları | ~10–30 TL (tahmini) |
+| Bağlantı malzemesi | Header, jumper kablo, kablo bağı, delikli pertinaks veya breadboard | — | — | Gerektiği kadar | Taban kutusu | ~50–150 TL (tahmini) |
+| USB kablo | Kartın konnektörüne uygun (Uno R4: USB-C; Nano klon: Mini-USB veya Micro-USB; ESP32 DevKit: genelde Micro-USB; konnektör tipi kart üreticisine göre değişir, doğrulanmadı) | Veri + güç, PC'ye seri bağlantı | — | 1 | PC–kart arası | ~30–100 TL (tahmini) |
+
+#### 4.2.4 Sensörlerle ilgili baskı parçaları (mekanik özet)
+
+Ayrıntılar 2. bölümdedir; burada elektronik parçaların oturduğu yerler için kodla uyumlu ölçüler verilir.
+
+| Parça (kod adı) | Adet | Ana ölçüler (kod) | Elektronik ile ilişkisi |
+|---|---|---|---|
+| Hazır kaplin K1 (`STD_Kaplin_D19L25_6x8`) | 4 (yalnız P) | D19 × L25; Ø8 delik 12.5 mm derin, Ø6.35 delik 12.5 mm derin; M3 set vidaları uçlardan 3.5 mm içeride (teslimde ölçülecek). R3'te baskı `07_Pot_Kaplin`'in (Ø21 × 24, altıgen lokma) yerini aldı | M8 mil ucunu (11.3 mm girer) ve pot milini (L15: 7.5 mm, L20: 12.5 mm) tutar |
+| `08_Pot_Braket` | 4 | 42 × 42.6 × 24; plaka altı 39.6, plaka kalınlığı 3; 2 ayak Ø7; M3 delikleri ±16 mm (32 mm aralık), Ø3.4 delik, Ø6 havşa 3.2 mm; 5.0 cm³ | Ø7.4 `Pot_Burc_Deligi`, Ø3.2 yuvarlak `Pot_Tirnak_Deligi` (merkezden 7.8 mm, +X tarafında, ayak doğrultusunda; bacaklar uzvun arka tarafına bakar) |
+| `09_Miknatis_Tutucu` | 4 | Ø18 × 15.5; alttan Ø8.2 × 12 mil deliği; alttan 6 mm'de radyal M3 set vidası (mil dişine basar); üstte Ø6.15 × 2.5 mıknatıs cebi; 3.2 cm³ | Mıknatıs döner eksenle birlikte döner; altıgen lokma yok, mil ucuna doğrudan geçer |
+| `10_AS5600_Braket` | 4 | 42 × 33.5 × 24; plaka altı 30.5, plaka kalınlığı 3; M3 delikleri ±16 mm; 4.4 cm³ | 21 × 3.5 mm `Pin_Yarigi` (7 pin başlığı için), Ø5 `Hizalama_Deligi` (çip görünsün); mıknatıs–çip hava boşluğu 1.8 mm (değişmedi) |
+
+Montaj vidaları (R3): pot braketi M3×45 (8 adet; vidanın kılavuz deliğinde 5.6 mm tuttuğu boy), AS5600 braketi M3×35 (8 adet; 4.7 mm tutma), mıknatıs tutucu mil set vidası M3×5 (4 adet, yalnız M). Pot varyantında ayrı set vidası gerekmez; hazır kaplin kendi set vidalarıyla gelir (V4 kaldırıldı).
+
+**Pot milinin kaplin kavraması.** Kaplinin Ø6.35 deliği Ø6 pot miline göre 0.35 mm boşluklu olur. M3 set vidası mili delik duvarına yaslayarak bu boşluğu kapatır; bu durumda eksen kaçıklığı en çok 0.175 mm kalır. Esnek kaplin bu kaçıklığı tolere eder ve açı ölçümüne etkisi ihmal edilebilir düzeydedir (istenirse mile tek kat bakır folyo veya bant sarılabilir). Set vidası uçtan 3.5 mm içeride olduğundan M3 vidanın tuttuğu bölge milin 2–5 mm aralığıdır: L15 pot milinde (7.5 mm girer) mil tutulur, L20'de (12.5 mm girer) tutma daha güvenlidir. Vida uçtan 4.5 mm'den daha içerideyse L15 mil vidaya yetişmez ve L20 pot alınmalıdır. Ø8 taraf M8 dişine dar gelirse diş ucu zımparayla hafifçe düzeltilir.
+
+**AS5600 mıknatıs tutucusu.** Tutucu artık altıgen lokma yerine mil ucuna Ø8.2 delikle oturur ve M3 set vidasıyla sıkılır; mıknatıs cebi (Ø6.15 × 2.5) ve 1.8 mm hava boşluğu aynıdır.
+
+### 4.3 Bağlantı şemaları
+
+#### 4.3.1 Varyant P: pot + Arduino Uno R4 Minima / Nano
+
+**Pin tablosu**
+
+| Sinyal | Pin | Not |
+|---|---|---|
+| Pot θ1 (taban) wiper | A0 | Pot dış uçları 5V ve GND |
+| Pot θ2 (omuz) wiper | A1 | |
+| Pot θ3 (dirsek) wiper | A2 | |
+| Pot θ4 (bilek) wiper | A3 | |
+| KAYDET butonu | D2 – GND | INPUT_PULLUP, dış direnç yok |
+| SIFIRLA butonu | D3 – GND | INPUT_PULLUP |
+| OLED SSD1306 (opsiyonel) | A4 (SDA), A5 (SCL) | Bu firmware sürümünde kullanılmıyor |
+| Besleme | Kartın 5V pini | Potlar harici kaynaktan **beslenmemeli** |
+
+**Blok şema**
+
+```
+                          Arduino Uno R4 Minima / Nano
+                          +---------------------------+
+   5V ------------------->| 5V                        |
+   GND ------------------>| GND                       |
+                          |                       A0  |<---- wiper POT1 (taban, θ1)
+   Her pot:               |                       A1  |<---- wiper POT2 (omuz,  θ2)
+     5V ---[ 10k ]--- GND |                       A2  |<---- wiper POT3 (dirsek, θ3)
+            ^wiper        |                       A3  |<---- wiper POT4 (bilek,  θ4)
+            |             |                           |
+         100 nF           |                       D2  |<---- KAYDET  --- GND  (uç efektör, PBS-110)
+            |             |                       D3  |<---- SIFIRLA --- GND
+           GND            |                       USB |<---> PC (115200 baud, J/A/B/R satırları)
+                          +---------------------------+
+```
+
+**Önemli noktalar**
+* **Oran-metrik ölçüm:** pot beslemesi = ADC referansı (5 V, AVCC). Okunan kod = (wiper / besleme) × 2ᴺ olduğundan besleme dalgalanması sonucu değiştirmez. Bu yalnızca potlar kartın kendi 5V pininden beslendiğinde geçerlidir.
+* **100 nF:** her wiper ile GND arasına (isteğe bağlı, önerilir); karbon pistin gürültüsünü süzer. Yazılımda ayrıca 16× aşırı örnekleme ve IIR filtre (α = 0.25) vardır.
+* **INPUT_PULLUP:** iç pull-up açıktır, buton diğer ucu GND'ye gider; basılı = LOW. Yazılımsal debounce 30 ms.
+* Dört potun 5V ve GND uçları ortak hatta toplanır; her pota ayrı ve kısa kablo çekmek gürültüyü azaltır.
+* Bir eksende açı ters artıyorsa pot 5V/GND uçları yer değiştirilir **veya** `ISARET[]` o eksen için −1 yapılır (yalnız biri uygulanır).
+* Montajda pot, eksen çalışma aralığının ortasına hizalanır (sıfır pozunda mil yaklaşık orta konum); mekanik sona dayanma okumayı doyurur ve potu kırabilir.
+* Besleme gerilimi: kart USB'den 5 V alır; Uno R4 ve Nano'nun lojiği 5 V'tur, ek regülatör gerekmez.
+
+#### 4.3.2 Varyant M: AS5600 + TCA9548A + ESP32
+
+**Pin tablosu: ESP32 ↔ TCA9548A**
+
+| ESP32 DevKit | TCA9548A | Not |
+|---|---|---|
+| 3V3 | VIN (VCC) | Aralık 1.65–5.5 V |
+| GND | GND | |
+| GPIO21 | SDA | I²C ana hat, `Wire.begin(21, 22)`, 400 kHz |
+| GPIO22 | SCL | |
+| GND | A0, A1, A2 | Adres 0x70 |
+| 3V3 (veya boş, modülde pull-up varsa) | RST | |
+| GPIO27 | KAYDET butonu – GND | INPUT_PULLUP |
+| GPIO26 | SIFIRLA butonu – GND | INPUT_PULLUP |
+
+**TCA9548A kanal eşlemesi ve AS5600 bağlantıları**
+
+| Eksen | TCA kanalı | AS5600 SDA | AS5600 SCL | VCC | GND | DIR |
+|---|---|---|---|---|---|---|
+| θ1 taban | 0 | SD0 | SC0 | 3V3 | GND | GND |
+| θ2 omuz | 1 | SD1 | SC1 | 3V3 | GND | GND |
+| θ3 dirsek | 2 | SD2 | SC2 | 3V3 | GND | GND |
+| θ4 bilek | 3 | SD3 | SC3 | 3V3 | GND | GND |
+
+OUT ve GPO pinleri boş kalır. Firmware kanal seçimi için TCA9548A'ya (0x70) `1 << kanal` baytını yazar, sonra 0x36 adresindeki AS5600'ün RAW ANGLE (0x0C/0x0D, 12 bit) ve STATUS (0x0B) kayıtlarını okur.
+
+**Blok şema**
+
+```
+                 +------------+   I2C (SDA=GPIO21, SCL=GPIO22, 400 kHz)   +-----------------+
+   PC <--USB---> |   ESP32    |<----------------------------------------->|    TCA9548A     |
+ (115200 baud)   |  DevKit    |                                           |  adres 0x70     |
+                 |            |<--- GPIO27 --- KAYDET --- GND             |  A0=A1=A2=GND   |
+                 |            |<--- GPIO26 --- SIFIRLA -- GND             |                 |
+                 | 3V3 -------+---------------------------------------->VIN|                 |
+                 | GND -------+---------------------------------------->GND|                 |
+                 +------------+                                           | SD0/SC0 -> AS5600 #1 (θ1 taban)
+                                                                          | SD1/SC1 -> AS5600 #2 (θ2 omuz)
+                                                                          | SD2/SC2 -> AS5600 #3 (θ3 dirsek)
+                                                                          | SD3/SC3 -> AS5600 #4 (θ4 bilek)
+                                                                          +-----------------+
+   Her AS5600 (hepsi adres 0x36, ayrı TCA kanalında):
+      VCC <- 3V3,  GND <- GND,  DIR -> GND (BOŞTA BIRAKMA),  SDA <- SDx,  SCL <- SCx,  OUT/GPO boş
+      Çip yüzü mıknatısa bakar; mıknatıs-çip boşluğu 0.5–3 mm (tasarım 1.8 mm)
+```
+
+**Önemli noktalar**
+* **DIR pini** mutlaka GND'ye (veya VCC'ye) bağlanmalıdır; boşta kalırsa yön rastgele değişir. DIR = GND: mıknatısa çipin üstünden bakınca saat yönünde değer artar. Satıcılar arasında yön tanımı çelişkili olabilir; yazılımda `ISARET[]` ile düzeltilir.
+* **Besleme:** AS5600 modülleri 3.3 V ile beslenir (ESP32 lojiği 3.3 V). Bazı modüllerde 3V3/5V lehim köprüsü vardır, 3.3 V konumunda olmalıdır. AS5600 çipi 3.3/5 V ile çalışır; ESP32 kartın regülatörü modüllerin toplam akımını karşılar (akım değeri datasheet'ten doğrulanmadı).
+* **Pull-up:** AS5600 modüllerinin çoğunda 4.7–10 kΩ pull-up vardır; yoksa her SDx/SCx hattına 3.3 V'a 4.7 kΩ eklenir.
+* **100 nF:** M varyantında zorunlu değildir; modüllerde besleme kondansatörü bulunması beklenir (doğrulanmadı). İstenirse her modülün VCC–GND arasına 100 nF eklenebilir.
+* **INPUT_PULLUP:** KAYDET ve SIFIRLA butonları ESP32 iç pull-up ile GND'ye bağlanır.
+* **Mıknatıs durumu:** `r` komutu STATUS verir: 0x20 (yalnız MD) idealdir; 0x30 zayıf (uzak), 0x28 güçlü (yakın). Mıknatıs yoksa `# UYARI` satırı basılır.
+* **Uzun I²C hattı:** eklemler boyunca > 50 cm ise bükümlü çift (SDA+GND, SCL+GND) kullanılır; sorun olursa `Wire.setClock(100000)` yapılır.
+* Alternatif: tek kartla iki varyantı da denemek için Uno R4 Minima kullanılabilir (Uno R4 + TCA9548A + AS5600 mümkündür; modülün 5 V uyumluluğu kontrol edilmelidir). Bu bölümün firmware'i yalnız ESP32 için derlenmiştir.
+
+#### 4.3.3 Kablo kesiti ve uzunluk tahmini
+
+Sinyaller düşük akımlıdır (pot ~0.5 mA/adet; I²C ve AS5600 yalnız birkaç mA mertebesi, AS5600 akımı datasheet'ten doğrulanmadı), bu yüzden kesit mekanik esneklik ve eklemlerdeki bükülme için seçilir, akım için değil.
+
+Kablolar 26–28 AWG silikon kablodur (Ø1–1.2 mm) ve R3'te parçalara eklenen kablo kanallarına yerleştirilir. Kanalın ağzı 3 mm, iç genişliği 6.5 mm, toplam derinliği 6 mm'dir; ağzın iki yanındaki 1.5 mm kalınlıktaki dudaklar kabloları içeride tutar. Kablolar ağızdan tek tek bastırılır; bir kanal 10 kabloya kadar alır. Kanalların hepsi sensör tarafındaki (+Z) yüzdedir ve kollar −Z yüzü tablaya gelecek şekilde basıldığı için destek gerekmez.
+
+**Kablo kanalları.**
+
+| Parça | Kanal | Konum |
+|---|---|---|
+| 03/04 Kol | Yanak kanalı | Yanak dış yüzünde (z = 18.5), y = 0 hattında, x = L−37…L−13.5 |
+| 03/04 Kol | Geçiş cebi | x = L−37…L−30, z = 2…19.5; yanak kanalını gövde kanalına bağlar |
+| 03/04 Kol | Gövde kanalı | Gövde yan yüzünde (z = 8), x = 24…L−30 |
+| 05 Uç efektör | Buton kanalı | Gövde yan yüzünde, x = 24…40; buton cebine açılır |
+| 02 Kolon | Dikey kanal | Kolonun +Z yüzünde, Y = 111.5…186.5; taretin altından geçer |
+| 02 Taret | Radyal kanal | Taret üst yüzünde, +Z yönünde, z = 12.5…41, derinlik 5 |
+| 01 Taban | Arka dikey kanal | Arka dış yüzde (−X), Y = 19…97, derinlik 4.5; kablo çıkış yarığına iner |
+
+**Kablo yolu.** (1) Pot ayakları uzvun arka tarafına bakar; kablolar oradan yanak kanalına girer. (2) Yanak kanalından geçiş cebiyle gövde kanalına geçer ve gövde kanalının arka ucuna (x = 24) kadar ilerler. (3) Mafsalı 8–10 cm servis halkasıyla geçip üst uzvun yanak kanalına girer. (4) Kolonda dikey kanaldan inip taret kanalına geçer. (5) Taret kenarından ~20 cm yaw servis halkasıyla tabanın arka kanalına iner ve kablo çıkış yarığından dışarı çıkar. Taban potunun kabloları boşluğun içinden doğrudan bu yarığa gider. Döner mafsallarda slip-ring olmadığı için servis halkaları dışarıda kalır ve kablo bağıyla toplanır.
+
+**Kablo sayısı (en kalabalık kesit, kolon):**
+* Varyant P: 3 wiper (omuz, dirsek, bilek) + 5V + GND + KAYDET butonu = **6 kablo**.
+* Varyant M: 3 AS5600 × (SDA, SCL) + VCC + GND + KAYDET butonu = **9 kablo**. Her AS5600 kendi TCA9548A kanalına gittiği için SDA/SCL hatları ortak kullanılamaz.
+* Her iki sayı da kanalın 10 kablo kapasitesinin içindedir.
+
+**Uzunluk tahmini.** Yol uzunlukları kanal ölçülerinden toplanmış, kalan kısımlar yuvarlanmıştır; mafsal ve eksen içi dolaşım payı (tahmini) dahil değildir. Taban arka kanalı 78 mm (Y 19…97), taret radyal kanalı 28.5 mm (z 12.5…41), kolon dikey kanalı 75 mm (Y 111.5…186.5), yaw servis halkası ~200 mm; Kol-1 gövde kanalı 106 mm (L = 160, x = 24…130), Kol-2 gövde kanalı 86 mm (L = 140, x = 24…110); mafsal servis halkası 80–100 mm.
+
+| Bölüm | Önerilen kablo | Tahmini uzunluk (taban çıkış yarığından) |
+|---|---|---|
+| Taban (θ1) sensörü | 26–28 AWG silikon | ~0.1–0.2 m (tahmini; boşluk içinden doğrudan yarığa) |
+| Omuz (θ2) sensörü | 26–28 AWG silikon | ~0.4 m (tahmini; 78 + 200 + 28.5 + 75 ≈ 380 mm + omuz yanağına payı) |
+| Dirsek (θ3) sensörü | 26–28 AWG silikon | ~0.6 m (tahmini; omuz hattı + mafsal halkası ~90 mm + Kol-1 kanalları ~130 mm) |
+| Bilek (θ4) sensörü | 26–28 AWG silikon | ~0.85 m (tahmini; dirsek hattı + halka ~90 mm + Kol-2 kanalları ~110 mm) |
+| Uç efektör KAYDET butonu | 26–28 AWG silikon | ~1 m (tahmini; bilek hattı + halka + buton kanalı) |
+| P: sensör demeti | 3 wiper + ortak 5V/GND + buton | kolonda 6 kablo; toplam damar uzunluğu ~5 m (tahmini, 5V ve GND'nin ortak hatla bilek/butona kadar gittiği varsayımıyla) |
+| M: sensör demeti | 3 × (SDA, SCL) + VCC + GND + buton; DIR lehim ile GND'ye | kolonda 9 kablo; toplam damar uzunluğu ~7 m (tahmini); >50 cm hatlarda bükümlü çift |
+
+Eklemlerde (rulmanlı mafsallar) 8–10 cm servis halkası, yaw'da ~20 cm servis halkası bırakılır; kablolar eksen dönüşünde kıstırılmayacak şekilde kanallardan geçirilir. Mafsallardaki halkalar için küçük kablo bağı (2.5 × 100, ~10 adet) kullanılır.
+
+### 4.4 Yazılım özeti
+
+#### 4.4.1 Firmware akışı (iki varyantta ortak)
+
+1. **Başlangıç:** seri port 115200 baud, butonlar INPUT_PULLUP, kayıtlı kalibrasyon yüklenir (P: EEPROM, M: Preferences/NVS). Kayıt yoksa uyarı basılır.
+2. **Okuma döngüsü:** P: ~100 Hz (10 ms), her potta 16× aşırı örnekleme + basit IIR filtre (α = 0.25); M: ~200 Hz (5 ms), sarma-duyarlı IIR (α = 0.5); STATUS kontrolü saniyede bir.
+3. **Açı:** P: açı = İŞARET × (ham − ham_sıfır) × KAZANÇ (varsayılan kazanç 300/ADC_MAKS); M: açı = sar180(İŞARET × (ham − ham_sıfır) × 360/4096).
+4. **İleri kinematik:** r = L2·cos θ2 + L3·cos(θ2+θ3) + L4·cos(θ2+θ3+θ4); x = r·cos θ1, y = r·sin θ1, z = L1 + L2·sin θ2 + L3·sin(θ2+θ3) + L4·sin(θ2+θ3+θ4) (L1=200, L2=160, L3=140, L4=90 mm).
+5. **Canlı yayın:** ~20 Hz `J` satırı.
+6. **A/B kaydı:** KAYDET'e 1. basış A, 2. basış B + sonuç (`R` satırı, |AB| ve Δθ1..4), 3. basış yeni A. SIFIRLA kısa basış ölçümü iptal eder, 3 s basılı tutma sıfır pozu kalibrasyonudur.
+7. **Seri komutlar:** `r` ham değerler (M'de ayrıca STATUS ve I²C hata sayacı), `z` sıfır pozu kalibrasyonu, `a`/`b` butonsuz kayıt, `h` yardım.
+
+**Seri protokol** (115200 baud, satır tabanlı, nokta ondalık, virgül ayraç, 2 ondalık; `#` ile başlayan satırlar insan içindir):
+
+```
+J,<t1>,<t2>,<t3>,<t4>,<x>,<y>,<z>                 canlı, ~20 Hz
+A,<t1>,<t2>,<t3>,<t4>,<x>,<y>,<z>                 A kaydedildi
+B,<t1>,<t2>,<t3>,<t4>,<x>,<y>,<z>                 B kaydedildi
+R,<dx>,<dy>,<dz>,<dist>,<dt1>,<dt2>,<dt3>,<dt4>   sonuç
+```
+
+**Kalıcı kalibrasyon saklama**
+* **P:** `KalibKayit` yapısı (sihirli sayı 0x5242, sürüm 1, ADC bit sayısı, 4 × ham_sıfır, XOR sağlama) EEPROM adres 0'a `put()` ile yazılır. ADC çözünürlüğü (10/14 bit) kayıtla uyuşmazsa kayıt geçersiz sayılır. Sağlama yalnız `saglama` alanından önceki baytları kapsar (Uno R4'ün ARM yapısı hizalama nedeniyle sizeof = 24 olduğundan).
+* **M:** ESP32 `Preferences` (NVS), ad alanı `robokol`, anahtarlar `h0..h3` (ham_sıfır, 16 bit). Sıfır pozu kalibrasyonunda ham değerler 16 örneğin **dairesel ortalaması** ile alınır (0/4095 sınırında doğru çalışır).
+* **M'ye özgü:** açılar J/A/B satırlarında [−180, 180) aralığına sarılır; Δθ ise sarılmamış (çok turlu) açıdan hesaplanır, yani eksenin A'dan B'ye gerçekte döndüğü açıdır (ör. taban −100°'den 0° üzerinden +120°'ye giderse Δθ1 = +220°).
+
+#### 4.4.2 Derleme sonuçları
+
+| Hedef | Kart | Flash | RAM | Durum |
+|---|---|---|---|---|
+| `kol_pot.ino` | Arduino Nano (ATmega328P) | 8996 B (%29) | 373 B | Derlendi |
+| `kol_as5600.ino` | ESP32 Dev Module | 330636 B (%25) | 23948 B (%7) | Derlendi |
+| `kol_pot.ino` | Arduino Uno R4 Minima | — | — | **Derlenmedi** (Uno R4 çekirdeği kurulu değildi) |
+
+Uno R4 için kodda `ARDUINO_UNOR4_MINIMA/WIFI` koşullu derlemesi (14 bit ADC, `analogReadResolution(14)`, USB seri bekleme) bulunur; gerçek kartta doğrulanması gerekir.
+
+#### 4.4.3 PC izleyici (`pc/izleyici.py`)
+
+* Seri porttan J/A/B/R satırlarını okuyan konsol aracıdır; `J` satırlarını tek satırda canlı gösterir, A/B/R olaylarını tablo halinde yazar.
+* PC, A ve B koordinatlarından |AB| mesafesini kendisi de hesaplar; firmware'in `R` değeriyle 0.05 mm'den fazla fark varsa uyarı verir.
+* Her `R` olayında `olcumler.csv`'ye bir satır eklenir (A/B açıları ve koordinatları, Δ değerleri, |AB|, PC kontrol mesafesi, fark). `--ayirici ";"` Türkçe Excel içindir.
+* Kullanım: `python izleyici.py --port COM5 --baud 115200 --csv olcumler.csv`; cihazsız test için `--simule --sure 10` (çıktı `olcumler_simule.csv`).
+* Gereksinim: Python 3.11, `numpy`, `pyserial`. Aynı klasörde `kinematik.py` (ileri/ters kinematik, Jacobian, ADC hata analizi) ve 22 birim testi (`test_kinematik.py`) bulunur.
+
+### 4.5 Sensör seçimi ve doğruluk
+
+#### 4.5.1 Yöntem karşılaştırması
+
+| Yöntem | Eksen başı çözünürlük | Mutlak / artımsal | Temas / aşınma | Maliyet (4 eksen, tahmini) | Bu proje için |
+|---|---|---|---|---|---|
+| Pot B10K + 10 bit ADC (Nano) | 0.29° | Mutlak (270–300°) | Var | ~100–250 TL (doğrulanmadı) | Uygun, lineerlik kalibrasyonu şart |
+| Pot + 14 bit ADC (Uno R4) | 0.018° (nominal) | Mutlak | Var | pot + kart | Uygun; hata potun lineerliğinde |
+| **AS5600 + TCA9548A** | 0.088° (INL ±1°) | Mutlak 360° | Yok | modül 4×~90–300 TL + çoklayıcı ~100–250 TL | Önerilen |
+| AS5600L (adres değiştirilebilir) | 0.088° | Mutlak 360° | Yok | modül bulmak zor | Çoklayıcısız alternatif |
+| MT6701 | 0.022° (14 bit) | Mutlak 360° | Yok | AS5600'e yakın (doğrulanmadı) | İyi, kaynak az |
+| AS5048A (SPI) | 0.022° | Mutlak 360° | Yok | yüksek | Bütçe izin verirse en iyisi |
+| KY-040 mekanik enkoder | 18° (20 adım/tur) | Artımsal | Var | çok düşük | Uygun değil |
+| Optik artımsal enkoder | 0.15–0.6° | Artımsal (homing gerekli) | Yok | orta–yüksek | Pasif kolda önerilmez |
+| IMU (MPU6050) | pitch ~0.1–1° (durağan) | Pitch mutlak, yaw drift | Yok | düşük | θ1 için uygun değil |
+| Kamera + ArUco | mm–cm (kalibrasyona bağlı) | Mutlak (uç konumu) | Yok | webcam + PC | Açıları vermez; doğrulama için |
+
+Pot yaklaşımının güçlü yanları mutlak ölçüm, düşük maliyet ve oran-metrik okumadır. Zayıf yanları lineerlik toleransı, aşınma (karbon 16 mm potlarda dönme ömrü 10 000–15 000 çevrim mertebesi), ölü bölge (θ1 tam tur dönemez) ve kaplin boşluğudur.
+
+**Mikrodenetleyici uygunluğu:** Nano/Uno R3 ve Uno R4 oran-metrik pot ölçümü için uygundur; ESP32 dahili referansı nedeniyle oran-metrik değildir ve ADC'si doğrusal değildir (ADC2 Wi-Fi açıkken kullanılamaz), pot ile önerilmez; ESP32 + TCA9548A + AS5600 önerilen M kombinasyonudur.
+
+#### 4.5.2 Hata modeli ve çözünürlük bütçesi
+
+Küçük açı hataları için uç konum hatası |δp| ≤ Σ dᵢ·|δθᵢ| ile sınırlanır. Kol tam uzanmışken d₁ = 390, d₂ = 390, d₃ = 230, d₄ = 90 mm, yani Σdᵢ = 1100 mm: **her eksende 1°'lik hata uçta en fazla 19.2 mm** yapar. Rastgele 4000 konfigürasyonda sayısal Jacobian ile en kötü vektörel hata 14.1 mm, lineer toplam üst sınır 19.1 mm bulunmuştur (analiz belgesi).
+
+| ADC / sensör | 1 LSB açı | Uç, 1 LSB tüm eksenlerde (lineer, mm) | Uç, RSS (mm) |
+|---|---|---|---|
+| ATmega328P 10 bit, pot 300° | 0.293° | 5.63 | 3.09 |
+| ATmega328P 10 bit, pot 270° | 0.264° | 5.06 | 2.78 |
+| Uno R4 14 bit (nominal) | 0.0183° | 0.35 | 0.19 |
+| Uno R4 ~12 bit etkin (gerçekçi) | 0.073° | 1.41 | 0.77 |
+| ESP32 12 bit (nominal) | 0.073° | 1.41 | 0.77 |
+| AS5600 12 bit | 0.088° | 1.69 | 0.93 |
+| AS5048A / MT6701 14 bit | 0.022° | 0.42 | 0.23 |
+| KY-040 (20 adım/tur) | 18° | 345.6 | 189.9 |
+
+**Pot lineerliğinin uçtaki etkisi** (300° tam ölçek):
+
+| Pot lineerlik | Eksen başı hata | Uç, lineer toplam | Uç, RSS |
+|---|---|---|---|
+| ±%2 | ±6.0° | 115.2 mm | 63.3 mm |
+| ±%1 | ±3.0° | 57.6 mm | 31.6 mm |
+| ±%0.5 | ±1.5° | 28.8 mm | 15.8 mm |
+| ±%0.2 (çok noktalı kalibrasyon sonrası hedef) | ±0.6° | 11.5 mm | 6.3 mm |
+
+**Diğer hata kaynakları:**
+* AS5600 INL ±1° (kalibrasyonsuz): uçta 19.2 mm (lineer) / 10.5 mm (RSS). Mıknatıs iyi merkezlenir ve çok noktalı düzeltme yapılırsa ±0.25° varsayımıyla ~4.8 mm.
+* Mafsal/kaplin boşluğu 0.5°/eksen: ~9.6 mm. 3D baskı mafsallarda çoğu zaman gerçek sınırlayıcı budur. R3'te hazır esnek kaplinde (6.35 deliğe 6 mm mil) 0.35 mm radyal boşluk set vidasıyla kapatılır, kalan eksen kaçıklığı 0.175 mm'dir ve açı ölçümüne etkisi ihmal edilebilir düzeydedir; baskın boşluk kaynağı mafsallarda kalır.
+* Uzuv boyu hatası 0.5 mm/uzuv: en fazla ~1.5 mm (kumpasla ölçüp firmware'e girin).
+* |AB| mesafesinde A ve B'nin sistematik hataları yakın pozlarda kısmen birbirini götürür, en kötü durumda iki katına çıkabilir.
+
+**Sonuç:** pot kullanıldığında baskın hata ADC değil potun lineerliği ve kaplin boşluğudur; 10 bit ile 14 bit arasındaki fark (~5.6 mm → ~0.4–1.4 mm) lineerlik hatasının (onlarca mm) yanında küçüktür. AS5600'de kuantalama ~1.7 mm'dir, asıl hata INL ve mıknatıs merkezlemesidir; ikisi de kalibrasyonla düşürülebilir.
+
+#### 4.5.3 Kalibrasyon yöntemi
+
+1. **Uzuv boyları:** baskı sonrası kumpasla L1..L4 ölçülür, her iki firmware'in ve `pc/kinematik.py`'nin başındaki sabitler güncellenir.
+2. **İşaret kontrolü:** `J` satırında her eksen pozitif yönde (θ1 yukarıdan bakınca saat yönü tersi; θ2..θ4 uzvu yukarı kaldırma) artmalıdır, aksi hâlde `ISARET[]` o eksen için −1 yapılır.
+3. **Kazanç (yalnız P, iki nokta):** eksen 0°'ye getirilip `r` ile ham0, +90°'ye getirilip ham90 alınır; KAZANÇ = 90 / (ham90 − ham0) [°/adım], `KAZANC[]` dizisine yazılıp kart tekrar yüklenir. Varsayılan kazanç 300/1023 ≈ 0.293 °/adım (Uno R4'te 300/16383). AS5600'de kazanç sabittir (360/4096).
+4. **Sıfır pozu (ikisi de):** kol tamamen yatay ve ileri (θ1 = θ2 = θ3 = θ4 = 0) getirilir, SIFIRLA 3 s basılı tutulur (veya `z`). ham_sıfır değerleri EEPROM/NVS'ye yazılır. Kontrol: `J` satırı yaklaşık `J,0,0,0,0,390,0,200` vermelidir.
+5. **Doğrulama:** omuz dik (θ2 = 90°) iken x ≈ 0, z ≈ 590 beklenir; ayrıca 100 mm aralıklı iki işaret arasında A/B ölçümü yapılıp |AB| cetvelle karşılaştırılır.
+6. **Önerilen iyileştirme (analiz belgesi):** pot için iki nokta kalibrasyonu yetmez; her ~15°'de bir ölçümle çok noktalı kalibrasyon tablosu önerilir. Mevcut firmware yalnız iki nokta (kazanç + sıfır) destekler; çok noktalı tablo bir yazılım geliştirmesidir.
+
+### Notlar / tutarsızlıklar
+
+1. **Pot lineerlik ve tolerans değerleri.** Plan "tolerans ±%20 tipik" der; bu direnç değeri toleransıdır. Açı doğruluğunu belirleyen lineerlik hatası farklı bir büyüklüktür (analiz belgesi ±%2, ±%1, ±%0.5 senaryoları kullanır; gerçek potun lineerliği datasheet'te çoğu zaman verilmez, doğrulanmadı).
+2. **ADC adımı uç hatası: iki farklı değer.** `pc/README.md` 10 bit için en kötü durum uç hatasını 4.15 mm (Jacobian'a dayalı, 1 adım) verir; `SENSOR_MCU_ANALIZ.md` 1 LSB tüm eksenlerde lineer toplamı 5.63 mm, RSS 3.09 mm verir. Modeller farklıdır, çelişki değildir; bu bölümde analiz belgesindeki lineer toplam ve RSS sayıları kullanılmıştır.
+3. **"Önerilen" varyant.** `BAGLANTI.md` P'yi "hocanın önerisi", M'yi "önerilen alternatif" olarak adlandırır; `SENSOR_MCU_ANALIZ.md` AS5600 + TCA9548A + ESP32'yi "önerilen" ve pot için Uno R4'ü önerir. Bu bölüm her ikisini koşullu önerir (4.1).
+4. **Uno R4 derlenmedi.** Pot firmware'i yalnız Nano (ATmega328P) için derlenmiştir; Uno R4 yolu (14 bit ADC, USB bekleme, EEPROM yapısı hizalaması) kodda vardır ama gerçek kartta/çekirdekle doğrulanmamıştır.
+5. **Pin adlandırma.** `BAGLANTI.md` bir yerde AS5600 GPO pinini "PGO" olarak yazar; modül serigrafisinde GPO'dur. Her iki durumda pin boş kalır. Ayrıca modül pin sırası ve yön tanımı satıcıya göre değişebilir (serigrafi kontrol edilmeli).
+6. **Doğrulanmayan fiziksel ölçüler.** TCA9548A kart boyutu (~21 × 18 mm) ve ESP32 DevKit boyutu (~28 × 52 mm) üreticiye göre değişir (doğrulanmadı). Uno R4 Minima 68.6 × 53.4 mm görev tanımından alınmıştır, bu belgelerde doğrulanmamıştır. Nano klon kart ölçüsü R2'de 18.5 × 43.2 mm olarak düzeltilmiştir (eski değer 18 × 45); parça gelince kumpasla doğrulanmalıdır. Pot burç boyu datasheet'te 6.2–6.5 mm'dir (kodda burç 6.5 mm modellenmiştir).
+7. **Pot braketinde gövde yuvası yok.** `Pot_Burc_Deligi` Ø7.4 ve Ø3.2 yuvarlak `Pot_Tirnak_Deligi` (merkezden 7.8 mm) vardır; Ø17 flanşlı pot gövdesi için ayrı bir yuva kodda bulunmaz, gövde plakanın dışında oturur (`PotModel`: Ø17 flanş × 9.2, burç 6.5 mm, mil Ø6 toplam 15 mm, L15). Analiz belgesindeki "yuva Ø16.5–16.8" önerisi uygulanmamıştır. Plaka kalınlığı 3 mm olduğu için analizdeki "≤ ~4 mm" koşuluyla uyumludur.
+8. **Buton cebi.** Kodda `Buton_Deligi` Ø7.2 (PBS-110 Ø7 montaj deliği için), `Buton_Cebi` Ø12 (R = 6) alttan, üst yüzde 2.5 mm et (buton paneli) bırakacak şekilde kesilir (R2: 3 → 2.5 mm, PBS-110 panel kalınlığı en fazla 3.0 mm); bu et kalınlığı kodun `g − 2.5` ifadesinden çıkarılmıştır, SolidWorks modelinde ölçülerek doğrulanmalıdır. Buton pozisyonu bilek ekseninden X = 40 mm'dir. SIFIRLA butonu için CAD'de delik yoktur.
+9. **OLED.** Spec ve `BAGLANTI.md` opsiyonel SSD1306 (A4/A5) tanımlar, mevcut firmware kullanmaz; bu yüzden malzeme listesine alınmamıştır.
+10. **Fiyat ve kablo uzunlukları** tamamen tahminidir; AS5600 modül aralığı (~90–300 TL) dışındaki fiyatlar `SENSOR_MCU_ANALIZ.md` içinde bile "doğrulanmadı" olarak işaretlidir. Kablo uzunlukları R3'te kablo kanalı yoluna göre yeniden tahmin edilmiştir (taban çıkış yarığı → bilek ~0.85 m, butona ~1 m; kanal parça uzunlukları + servis halkaları); kanal içi ve eksen çevresi dolaşım payları dahil değildir.
+11. **Vida adetleri (R3).** Pot braketi için M3×45 × 8 ve AS5600 braketi için M3×35 × 8 (4 braket × 2 vida). Baskı kaplin kalktığı için V4 (M3×8 mil set vidası) kaldırılmıştır; hazır kaplin kendi vidalarıyla gelir (satıcılar "her tarafta 2× M3" der, doğrulanmadı). V3 (M3×5 set vidası, 4 adet) yalnız AS5600 varyantında mıknatıs tutucunun mil set vidasıdır.
+12. **Kablo bağlantı noktası.** BAGLANTI.md'de DIR = GND "saat yönü artan" olarak tanımlanır; analiz belgesi yön tanımının satıcıya göre çeliştiğini belirtir. Montajdan sonra `J` satırıyla işaret kontrolü (4.5.3, adım 2) zorunludur.
+13. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. Pot WH148 B10K L15 (L20 de uyar), Ø17 flanş, braket/kaplin ölçüleri, M3×5 lokma set vidası, buton paneli 2.5 mm ve Nano klon ölçüsü güncellendi. Doğrulanamayanlar: pot lineerliği/elektriksel açı ve somun ölçüsü, bacakların gövde yüksekliği, AS5600 kart ölçüleri (parçalar gelince kumpasla ölçülmeli).
+
+14. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` ve `docs/piyasa/04_kaplin.md` uygulanmıştır: hazır kaplin (D19×L25, 6.35×8, M3 set), braket ölçüleri, mıknatıs tutucu ve kablo kanalları güncellendi. Teslimde ölçülecekler: kaplinin set vidası konumu/ölçüsü ve delik derinliği, Ø8 deliğin M8 dişe oturması; R2'den kalan ölçümler (pot bacak yüksekliği, M7 somunu, PBS-110 boyu, AS5600 çip konumu) hâlâ geçerlidir.

@@ -1,0 +1,43 @@
+========================================================================
+4 EKSENLİ PASİF ROBOT KOL - ÇALIŞMA ALANI VE ÇÖZÜNÜRLÜK ANALİZİ
+========================================================================
+Uzuv boyları (mm): L1=200  L2=160  L3=140  L4=90
+Eklem sınırları (°): θ1∈[-140,140]  θ2∈[-28,208]  θ3∈[-118,118]  θ4∈[-118,118]
+Örnekleme: θ2,θ3,θ4 için 1° ızgara, 13,144,256 nokta (θ1 r ve z'yi değiştirmez; yalnız yönü belirler). Süre: 3.0 s
+
+1) MAKSİMUM ERİŞİM
+   Omuz ekseninden en büyük uzaklık     : 390.0 mm (kuramsal L2+L3+L4 = 390)
+   En büyük yatay yarıçap |r|           : 390.0 mm  poz θ2..θ4=(0, -1, 1), z=201.1
+   z aralığı (uç)                       : -104.4 .. 590.0 mm
+       z_max pozu θ2..θ4=(89, 1, -1), z_min pozu θ2..θ4=(-28, -63, 1)
+   (z < 0 değerleri masanın altını gösterir: fiziksel olarak masa engeller.)
+
+2) MASA YÜZEYİNDE ERİŞİLEBİLEN YARIÇAP (|z| ≤ 2 mm)
+   Kuramsal üst sınır sqrt((L2+L3+L4)² − L1²) = 334.8 mm; bunun için kol gergin ve
+   θ2 = −asin(L1/(L2+L3+L4)) = -30.9° gerekir; θ2 ≥ −27.7° sınırı yüzünden kol tam gergin olamaz; |z| ≤ 2 mm toleransıyla r_max yine ~335 mm çıkar.
+   (a) Yalnız uç kısıtı:
+     Önde (r ≥ 0)   : r_min = 0.0 mm, r_max = 335.4 mm
+       kesintisiz aralıklar (1 mm kova): [0,336]
+     Arkada (r < 0, kol geriye katlı): 0.0 .. 335.4 mm
+     r_max pozu θ2..θ4 = (-28, -4, -4)   r_min pozu θ2..θ4 = (-25, -89, -64)
+   (b) Uç + bilek ekseni masanın üstünde (z_bilek ≥ 0) - GERÇEKÇİ:
+     Önde (r ≥ 0)   : r_min = 0.0 mm, r_max = 335.4 mm
+       kesintisiz aralıklar (1 mm kova): [0,336]
+     Arkada (r < 0, kol geriye katlı): 0.0 .. 335.4 mm
+     r_max pozu θ2..θ4 = (-28, -4, -4)   r_min pozu θ2..θ4 = (-25, -89, -64)
+   (a) ve (b) aynı çıktı: bu boylarda bilek kısıtı masa erişimini sınırlamıyor.
+   ÖZET: masa üzerinde ön bölgede r ∈ [0.0, 335.4] mm, θ1 ile ±140° (280°) yay.
+   Not: r_min ≈ 0 kuramsaldır; pratikte taban gövdesinin yarıçapı (CAD) alt sınırı belirler.
+        θ1 sınırı dışındaki 90°'lik arka bölgeye kol geriye katlanarak (θ2 > 90°) erişilebilir.
+
+3) SENSÖR ÇÖZÜNÜRLÜĞÜ KAYNAKLI UÇ HATASI (Jacobian, her eksende ±1 adım, en kötü işaret)
+   Potansiyometre + 10-bit ADC: 1 adım = 300°/1023 = 0.2933° = 5.118 mrad
+   Tüm çalışma alanında EN KÖTÜ  : 4.15 mm   (poz θ2..θ4=(0, -1, 1), kol gergin)
+   Tüm çalışma alanında RMS      : 0.63 mm   (düzgün nicemleme, σ = δ/√12)
+   Masa yüzeyinde EN KÖTÜ        : 4.02 mm   (poz θ2..θ4=(-28, -6, 2), r=335 mm)
+   Masa yüzeyinde ortalama / %95 : 2.88 / 3.85 mm
+   Kontrol (θ=0, tam gergin)     : 4.15 mm = δ·sqrt(390² + 710²)
+   AS5600 (12-bit, 0.0879°) EN KÖTÜ: 1.24 mm  -> pot'a göre 3.3× daha iyi
+   |AB| ölçümünde iki kayıt (A ve B) olduğundan en kötü durumda hata 2 katına çıkabilir;
+   pot doğrusalsızlığı (±%1-2), mekanik boşluk ve uzuv boyu hatası bu değere eklenir.
+========================================================================
