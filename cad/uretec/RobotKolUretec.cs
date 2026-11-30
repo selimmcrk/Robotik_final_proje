@@ -82,6 +82,132 @@ public static class Olcu
     public const double KanalIcW = 6.5, KanalAgizW = 3.0, KanalDerin = 6.0, KanalDudak = 1.5;
 }
 
+public static class KutuOlcu
+{
+    // --- Elektronik kutusu ic hacim ve duvar (docs/KUTU_TASARIM.md R4) ---
+    public const double IW = 170.0;        // ic genislik (sx)
+    public const double ID = 115.0;        // ic derinlik (sy)
+    public const double IH = 55.0;         // ic yukseklik (Y)
+    public const double T = 2.5;           // duvar ve taban kalinligi
+    public const double KapakT = 3.0;      // kapak plaka kalinligi
+
+    // --- Kapak kose kolonlari ve M3 vidalar ---
+    public const double KoseKolon = 8.0;           // ic koselerde 8x8 kare kolon
+    public const double KoseKilavuzD = 2.5;        // govdede M3 kilavuz deligi
+    public const double KoseKilavuzDerin = 12.0;   // kilavuz deligi derinligi
+    public const double KoseVidaD = 3.4;           // kapakta M3 gecis deligi
+    public const double KoseHavsaD = 6.5;          // kapakta M3 bas havsasi
+    public const double KoseHavsaDerin = 1.5;      // havsa derinligi
+
+    // --- Arduino Uno yerlesimi ve ayaklari ---
+    public const double UnoX0 = 8.0, UnoY0 = 50.0; // Uno kart orijini (plan)
+    public const double UnoAyakD = 6.0;            // ayak capi
+    public const double UnoAyakH = 6.0;            // ayak yuksekligi (Y 0..6)
+    public const double UnoKilavuzD = 2.5;         // M3 kilavuz deligi
+    public const double UnoKilavuzDipY = 0.5;      // taban delinmesin diye alt sinir
+    // Uno montaj delikleri kart koordinatinda (arduino.cc)
+    public static readonly double[][] UnoDelikler = new double[][]
+    {
+        new double[] { 13.97, 2.54 },
+        new double[] { 15.24, 50.80 },
+        new double[] { 66.04, 7.62 },
+        new double[] { 66.04, 35.56 }
+    };
+
+    // --- Sol duvar pencereleri (USB ve DC jack) ---
+    public const double UsbSy0 = 85.0, UsbSy1 = 104.0;   // 19 mm genislik
+    public const double UsbY0 = 7.0, UsbY1 = 25.5;       // 18.5 mm yukseklik
+    public const double DcSy0 = 51.5, DcSy1 = 63.5;      // 12 mm genislik
+    public const double DcY0 = 7.0, DcY1 = 20.0;         // 13 mm yukseklik
+
+    // --- 2x18650 pil yatagi cercevesi ve kelepce yariklari ---
+    // R4 inceleme: on-sol kose kolonu (sx 0..8) ile cakismasin diye pil alani sx 9..91
+    public const double PilCercSolX0 = 7.0, PilCercSolX1 = 9.0;
+    public const double PilCercSagX0 = 91.0, PilCercSagX1 = 93.0;
+    public const double PilCercArkaY0 = 47.0, PilCercArkaY1 = 49.0;
+    public const double PilCercH = 8.0;                  // cerceve duvar yuksekligi
+    public const double PilYarikX1a = 35.0, PilYarikX1b = 38.0;
+    public const double PilYarikX2a = 62.0, PilYarikX2b = 65.0;
+    public const double PilYarikY1a = 2.0, PilYarikY1b = 6.0;
+    public const double PilYarikY2a = 41.0, PilYarikY2b = 45.0;
+
+    // --- Breadboard cebi (govde tabaninda, Uno varyanti) ---
+    public const double BbCepX0 = 100.0, BbCepX1 = 147.6; // 47 + 0.6 pay
+    public const double BbCepY0 = 62.0, BbCepY1 = 97.6;   // 35 + 0.6 pay
+    public const double BbCepKal = 1.5;                   // cerceve et kalinligi
+    public const double BbCepH = 1.5;                     // cerceve yuksekligi
+
+    // --- On duvar KCD1 guc anahtari kesimi (19.2 x 13.2) ---
+    public const double AnahtarX0 = 140.4, AnahtarX1 = 159.6;
+    public const double AnahtarY0 = 30.0, AnahtarY1 = 43.2;
+
+    // --- Sag duvar kablo girisi ve kablo bagi kulagi ---
+    public const double KabloDelikSy = 100.0, KabloDelikY = 40.0, KabloDelikD = 12.0;
+    public const double KulakX0 = 152.0, KulakX1 = 162.0;
+    public const double KulakSy0 = 96.0, KulakSy1 = 104.0;
+    public const double KulakH = 8.0;
+    public const double KulakYarikX0 = 155.0, KulakYarikX1 = 159.0;
+    public const double KulakYarikY0 = 4.0, KulakYarikY1 = 6.5;
+
+    // --- Kapak LCD 2004 penceresi, ayaklari ve SIFIRLA butonu ---
+    public const double LcdCx = 115.0, LcdCy = 57.5;     // LCD merkezi (plan)
+    public const double LcdPencW = 82.0, LcdPencH = 32.0; // pencere (goruntu konumu dogrulanmadi)
+    public const double LcdDelikAralikX = 93.0, LcdDelikAralikY = 55.0;
+    public const double LcdAyakD = 6.0;
+    public const double LcdAyakH = 9.5;                  // bezel yuksekligi (dogrulanmadi)
+    public const double LcdKilavuzD = 2.1;               // M2.5 kilavuz deligi
+    public const double LcdKilavuzDerin = 8.0;
+    public const double SifirlaX = 35.0, SifirlaSy = 30.0, SifirlaD = 7.2; // PBS-110
+
+    // --- 15_Nano_Plakasi ---
+    public const double NanoPlakaX0 = 9.0, NanoPlakaX1 = 78.0;
+    public const double NanoPlakaSy0 = 50.0, NanoPlakaSy1 = 113.0;
+    public const double NanoPlakaT = 3.0;
+    public const double NanoVidaD = 3.4;                 // M3 gecis deligi
+    public const double NanoBbCepX0 = 10.0, NanoBbCepX1 = 57.6;
+    public const double NanoBbCepSy0 = 76.7, NanoBbCepSy1 = 112.3;
+    public const double NanoBbCepDerin = 1.5;
+
+    // --- STD_Arduino_Uno ---
+    public const double UnoW = 68.6, UnoD = 53.4, UnoT = 1.6, UnoDelikD = 3.2;
+    public const double UnoUsbX0 = -6.2, UnoUsbX1 = 9.8; // USB tasmasi (dogrulanmadi)
+    public const double UnoUsbSy0 = 38.0, UnoUsbSy1 = 50.0, UnoUsbH = 11.0;
+    public const double UnoDcX0 = -1.8, UnoDcX1 = 11.7;
+    public const double UnoDcSy0 = 3.3, UnoDcSy1 = 12.3, UnoDcH = 11.0;
+    public const double UnoHdrH = 8.5;
+    public const double UnoHdrUstX0 = 17.0, UnoHdrUstX1 = 66.0, UnoHdrUstSy0 = 50.9, UnoHdrUstSy1 = 53.4;
+    public const double UnoHdrAltX0 = 27.0, UnoHdrAltX1 = 66.0, UnoHdrAltSy0 = 0.0, UnoHdrAltSy1 = 2.5;
+
+    // --- STD_Arduino_Nano ---
+    public const double NanoW = 43.2, NanoD = 18.0, NanoT = 1.6;
+    public const double NanoUsbX0 = -1.5, NanoUsbX1 = 5.5; // USB-C klon olcusu (dogrulanmadi)
+    public const double NanoUsbSy0 = 5.1, NanoUsbSy1 = 12.9, NanoUsbH = 4.0;
+    public const double NanoPinL = 38.1, NanoPinH = 2.5;
+    public const double NanoPinAltSy0 = 0.13, NanoPinAltSy1 = 2.63;
+    public const double NanoPinUstSy0 = 15.37, NanoPinUstSy1 = 17.87;
+
+    // --- STD_Pil_Yatagi_2x18650 (kaliba gore degisir, dogrulanmadi) ---
+    public const double PilYatakL = 78.0, PilYatakW = 41.0, PilYatakH = 20.0;
+    public const double PilTabanT = 2.0, PilDuvarT = 2.0;
+    public const double PilHucreD = 18.3, PilHucreL = 65.0;
+    public const double PilHucreSy1 = 10.5, PilHucreSy2 = 30.5, PilHucreY = 11.5;
+
+    // --- STD_Breadboard_170 ---
+    public const double BbW = 47.0, BbD = 35.0, BbH = 8.5;
+
+    // --- STD_LCD2004_I2C ---
+    public const double LcdKartW = 98.0, LcdKartD = 60.0, LcdKartT = 1.6, LcdDelikD = 3.0;
+    public const double LcdBezelW = 97.0, LcdBezelD = 40.0, LcdBezelH = 9.5; // bezel olcusu (dogrulanmadi)
+    public const double LcdI2cX0 = -41.0, LcdI2cX1 = 1.0;                    // I2C modul olcusu (dogrulanmadi)
+    public const double LcdI2cSy0 = 10.0, LcdI2cSy1 = 29.0, LcdI2cH = 12.0;
+
+    // --- Montaj yerlesimleri (plan sx, sy) ---
+    public const double PilMontajX = 11.0, PilMontajSy = 3.0;
+    public const double BbUnoMontajX = 100.3, BbUnoMontajSy = 62.3;
+    public const double BbNanoMontajX = 10.3, BbNanoMontajSy = 77.0;
+    public const double NanoMontajX = 11.9, NanoMontajSy = 85.5;
+}
+
 public class Parca
 {
     public static SldWorks sw;
@@ -342,6 +468,15 @@ public class Uretec
                 foreach (string t in kapat) sw.CloseDoc(t);
             }
             if (mod == "sinir") { SinirTesti(); return 0; }
+            if (mod == "kutu")
+            {
+                KutuGovde(); KutuKapak(); NanoPlakasi();
+                UnoModel(); NanoModel(); PilYatagiModel(); BreadboardModel(); LcdModel();
+                KutuMontaj(true); KutuMontaj(false);
+                sw.CommandInProgress = false;
+                Console.WriteLine("TAMAM");
+                return 0;
+            }
             if (mod == "parca" || mod == "hepsi")
             {
                 Taban(); Kolon();
@@ -963,6 +1098,364 @@ public class Uretec
         asmDoc.Extension.SaveAs(Path.Combine(ASM, "gorsel_" + ek + "_izometrik.png"), 0, sil, null, ref e2, ref w2);
         asmDoc.ShowNamedView2("*Front", 1); asmDoc.ViewZoomtofit2();
         asmDoc.Extension.SaveAs(Path.Combine(ASM, "gorsel_" + ek + "_on.png"), 0, sil, null, ref e2, ref w2);
+        asmDoc.ShowNamedView2("*Isometric", 7); asmDoc.ViewZoomtofit2();
+        Console.WriteLine("Montaj kaydedildi: " + ay);
+    }
+
+    // ================ ELEKTRONIK KUTUSU (docs/KUTU_TASARIM.md R4) ================
+
+    // ---------------- 13 KUTU GOVDE ----------------
+    static void KutuGovde()
+    {
+        Parca p = new Parca("13_Kutu_Govde");
+        double IW = KutuOlcu.IW, ID = KutuOlcu.ID, IH = KutuOlcu.IH, T = KutuOlcu.T;
+        // Dis kabuk ve ic bosluk
+        p.Sk(p.Ust); p.Dikdortgen(-T, -T, IW + T, ID + T); p.Ek(-T, IH, false, "Kabuk");
+        p.Sk(p.Ust); p.Dikdortgen(0, 0, IW, ID); p.Ek(0, IH + 1, true, "Ic_Bosluk");
+
+        // 4 kose kolonu (8x8, Y 0..IH) ve O2.5 kilavuz delikleri (Y IH-12..IH+1)
+        double c = KutuOlcu.KoseKolon, ch = c / 2;
+        p.Sk(p.Ust);
+        p.Dikdortgen(0, 0, c, c);
+        p.Dikdortgen(IW - c, 0, IW, c);
+        p.Dikdortgen(0, ID - c, c, ID);
+        p.Dikdortgen(IW - c, ID - c, IW, ID);
+        p.Ek(0, IH, false, "Kose_Kolonlari");
+        double kr = KutuOlcu.KoseKilavuzD / 2;
+        p.Sk(p.Ust);
+        p.Daire(ch, ch, kr);
+        p.Daire(IW - ch, ch, kr);
+        p.Daire(ch, ID - ch, kr);
+        p.Daire(IW - ch, ID - ch, kr);
+        p.Ek(IH - KutuOlcu.KoseKilavuzDerin, IH + 1, true, "Kose_Kilavuz_Delikleri");
+
+        // 4 Uno ayagi (O6, Y 0..6) ve O2.5 kilavuz delikleri (Y 0.5..7, taban kapali kalir)
+        p.Sk(p.Ust);
+        for (int i = 0; i < KutuOlcu.UnoDelikler.Length; i++)
+        {
+            double[] d = KutuOlcu.UnoDelikler[i];
+            p.Daire(KutuOlcu.UnoX0 + d[0], KutuOlcu.UnoY0 + d[1], KutuOlcu.UnoAyakD / 2);
+        }
+        p.Ek(0, KutuOlcu.UnoAyakH, false, "Uno_Ayaklari");
+        p.Sk(p.Ust);
+        for (int i = 0; i < KutuOlcu.UnoDelikler.Length; i++)
+        {
+            double[] d = KutuOlcu.UnoDelikler[i];
+            p.Daire(KutuOlcu.UnoX0 + d[0], KutuOlcu.UnoY0 + d[1], KutuOlcu.UnoKilavuzD / 2);
+        }
+        p.Ek(KutuOlcu.UnoKilavuzDipY, KutuOlcu.UnoAyakH + 1, true, "Uno_Kilavuz_Delikleri");
+
+        // Sol duvar USB ve DC jack pencereleri (Sag duzlem: sketch x = sy, y = Y, normal +X)
+        p.Sk(p.Sag);
+        p.Dikdortgen(KutuOlcu.UsbSy0, KutuOlcu.UsbY0, KutuOlcu.UsbSy1, KutuOlcu.UsbY1);
+        p.Ek(-T - 1, 1, true, "USB_Penceresi");
+        p.Sk(p.Sag);
+        p.Dikdortgen(KutuOlcu.DcSy0, KutuOlcu.DcY0, KutuOlcu.DcSy1, KutuOlcu.DcY1);
+        p.Ek(-T - 1, 1, true, "DC_Penceresi");
+
+        // Pil yatagi cerceve duvarlari (3 ayri dikdortgen, Y 0..8)
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.PilCercSolX0, 0, KutuOlcu.PilCercSolX1, KutuOlcu.PilCercArkaY1);
+        p.Ek(0, KutuOlcu.PilCercH, false, "Pil_Cerceve_Sol");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.PilCercSagX0, 0, KutuOlcu.PilCercSagX1, KutuOlcu.PilCercArkaY1);
+        p.Ek(0, KutuOlcu.PilCercH, false, "Pil_Cerceve_Sag");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.PilCercSolX0, KutuOlcu.PilCercArkaY0, KutuOlcu.PilCercSagX1, KutuOlcu.PilCercArkaY1);
+        p.Ek(0, KutuOlcu.PilCercH, false, "Pil_Cerceve_Arka");
+
+        // 4 taban pil kelepce yarigi (Y -T-1..1)
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.PilYarikX1a, KutuOlcu.PilYarikY1a, KutuOlcu.PilYarikX1b, KutuOlcu.PilYarikY1b);
+        p.Dikdortgen(KutuOlcu.PilYarikX1a, KutuOlcu.PilYarikY2a, KutuOlcu.PilYarikX1b, KutuOlcu.PilYarikY2b);
+        p.Dikdortgen(KutuOlcu.PilYarikX2a, KutuOlcu.PilYarikY1a, KutuOlcu.PilYarikX2b, KutuOlcu.PilYarikY1b);
+        p.Dikdortgen(KutuOlcu.PilYarikX2a, KutuOlcu.PilYarikY2a, KutuOlcu.PilYarikX2b, KutuOlcu.PilYarikY2b);
+        p.Ek(-T - 1, 1, true, "Pil_Kelepce_Yariklari");
+
+        // Breadboard cebi cercevesi (dis ve ic dikdortgen tek sketch'te, Y 0..1.5)
+        double bt = KutuOlcu.BbCepKal;
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.BbCepX0 - bt, KutuOlcu.BbCepY0 - bt, KutuOlcu.BbCepX1 + bt, KutuOlcu.BbCepY1 + bt);
+        p.Dikdortgen(KutuOlcu.BbCepX0, KutuOlcu.BbCepY0, KutuOlcu.BbCepX1, KutuOlcu.BbCepY1);
+        p.Ek(0, KutuOlcu.BbCepH, false, "Breadboard_Cebi");
+
+        // On duvar KCD1 guc anahtari kesimi (On duzlem: model Z = 0..T)
+        p.Sk(p.On);
+        p.Dikdortgen(KutuOlcu.AnahtarX0, KutuOlcu.AnahtarY0, KutuOlcu.AnahtarX1, KutuOlcu.AnahtarY1);
+        p.Ek(-1, T + 1, true, "Guc_Anahtari_Kesimi");
+
+        // Sag duvar O12 kablo girisi (Sag duzlem: X = IW..IW+T)
+        p.Sk(p.Sag);
+        p.Daire(KutuOlcu.KabloDelikSy, KutuOlcu.KabloDelikY, KutuOlcu.KabloDelikD / 2);
+        p.Ek(IW - 1, IW + T + 1, true, "Kablo_Girisi");
+
+        // Kablo bagi kulagi ve sy yonunde 4x2.5 yarigi (On duzlem: Z = -sy)
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KulakX0, KutuOlcu.KulakSy0, KutuOlcu.KulakX1, KutuOlcu.KulakSy1);
+        p.Ek(0, KutuOlcu.KulakH, false, "Kablo_Bagi_Kulagi");
+        p.Sk(p.On);
+        p.Dikdortgen(KutuOlcu.KulakYarikX0, KutuOlcu.KulakYarikY0, KutuOlcu.KulakYarikX1, KutuOlcu.KulakYarikY1);
+        p.Ek(-KutuOlcu.KulakSy1 - 1, -KutuOlcu.KulakSy0 + 1, true, "Kablo_Bagi_Yarigi");
+
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, STL);
+    }
+
+    // ---------------- 14 KUTU KAPAK ----------------
+    static void KutuKapak()
+    {
+        Parca p = new Parca("14_Kutu_Kapak");
+        double IW = KutuOlcu.IW, ID = KutuOlcu.ID, T = KutuOlcu.T, kt = KutuOlcu.KapakT;
+        // Kapak plakasi (Y 0..3)
+        p.Sk(p.Ust); p.Dikdortgen(-T, -T, IW + T, ID + T); p.Ek(0, kt, false, "Kapak_Plakasi");
+
+        // Kose vida delikleri (O3.4 boydan boya) ve ustten havsalar (O6.5 x 1.5)
+        double ch = KutuOlcu.KoseKolon / 2;
+        double vr = KutuOlcu.KoseVidaD / 2, hr = KutuOlcu.KoseHavsaD / 2;
+        p.Sk(p.Ust);
+        p.Daire(ch, ch, vr);
+        p.Daire(IW - ch, ch, vr);
+        p.Daire(ch, ID - ch, vr);
+        p.Daire(IW - ch, ID - ch, vr);
+        p.Ek(-1, kt + 1, true, "Kose_Vida_Delikleri");
+        p.Sk(p.Ust);
+        p.Daire(ch, ch, hr);
+        p.Daire(IW - ch, ch, hr);
+        p.Daire(ch, ID - ch, hr);
+        p.Daire(IW - ch, ID - ch, hr);
+        p.Ek(kt - KutuOlcu.KoseHavsaDerin, kt + 1, true, "Kose_Havsalari");
+
+        // LCD penceresi (82 x 32, merkez (115, 57.5))
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.LcdCx - KutuOlcu.LcdPencW / 2, KutuOlcu.LcdCy - KutuOlcu.LcdPencH / 2,
+                     KutuOlcu.LcdCx + KutuOlcu.LcdPencW / 2, KutuOlcu.LcdCy + KutuOlcu.LcdPencH / 2);
+        p.Ek(-1, kt + 1, true, "LCD_Penceresi");
+
+        // 4 LCD ayagi (O6, Y -9.5..0) ve O2.1 kilavuz delikleri (Y -10..-1.5)
+        double dx = KutuOlcu.LcdDelikAralikX / 2, dy = KutuOlcu.LcdDelikAralikY / 2;
+        double ar = KutuOlcu.LcdAyakD / 2, lr = KutuOlcu.LcdKilavuzD / 2;
+        p.Sk(p.Ust);
+        p.Daire(KutuOlcu.LcdCx - dx, KutuOlcu.LcdCy - dy, ar);
+        p.Daire(KutuOlcu.LcdCx + dx, KutuOlcu.LcdCy - dy, ar);
+        p.Daire(KutuOlcu.LcdCx - dx, KutuOlcu.LcdCy + dy, ar);
+        p.Daire(KutuOlcu.LcdCx + dx, KutuOlcu.LcdCy + dy, ar);
+        p.Ek(-KutuOlcu.LcdAyakH, 0, false, "LCD_Ayaklari");
+        p.Sk(p.Ust);
+        p.Daire(KutuOlcu.LcdCx - dx, KutuOlcu.LcdCy - dy, lr);
+        p.Daire(KutuOlcu.LcdCx + dx, KutuOlcu.LcdCy - dy, lr);
+        p.Daire(KutuOlcu.LcdCx - dx, KutuOlcu.LcdCy + dy, lr);
+        p.Daire(KutuOlcu.LcdCx + dx, KutuOlcu.LcdCy + dy, lr);
+        p.Ek(-KutuOlcu.LcdAyakH - 0.5, -(KutuOlcu.LcdAyakH - KutuOlcu.LcdKilavuzDerin), true, "LCD_Kilavuz_Delikleri");
+
+        // SIFIRLA butonu deligi (O7.2, merkez (35, 30))
+        p.Sk(p.Ust); p.Daire(KutuOlcu.SifirlaX, KutuOlcu.SifirlaSy, KutuOlcu.SifirlaD / 2);
+        p.Ek(-1, kt + 1, true, "Sifirla_Buton_Deligi");
+
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, STL);
+    }
+
+    // ---------------- 15 NANO PLAKASI ----------------
+    static void NanoPlakasi()
+    {
+        Parca p = new Parca("15_Nano_Plakasi");
+        double pt = KutuOlcu.NanoPlakaT;
+        // Plaka (sx 9..78, sy 50..113, Y 0..3)
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.NanoPlakaX0, KutuOlcu.NanoPlakaSy0, KutuOlcu.NanoPlakaX1, KutuOlcu.NanoPlakaSy1);
+        p.Ek(0, pt, false, "Plaka");
+
+        // Uno ayak merkezlerinde O3.4 delikler
+        p.Sk(p.Ust);
+        for (int i = 0; i < KutuOlcu.UnoDelikler.Length; i++)
+        {
+            double[] d = KutuOlcu.UnoDelikler[i];
+            p.Daire(KutuOlcu.UnoX0 + d[0], KutuOlcu.UnoY0 + d[1], KutuOlcu.NanoVidaD / 2);
+        }
+        p.Ek(-1, pt + 1, true, "Montaj_Delikleri");
+
+        // Breadboard cebi (sx 10..57.6, sy 76.7..112.3, Y 1.5..4)
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.NanoBbCepX0, KutuOlcu.NanoBbCepSy0, KutuOlcu.NanoBbCepX1, KutuOlcu.NanoBbCepSy1);
+        p.Ek(pt - KutuOlcu.NanoBbCepDerin, pt + 1, true, "Breadboard_Cebi");
+
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, STL);
+    }
+
+    // ---------------- KUTU HAZIR PARCALAR (basitlestirilmis modeller) ----------------
+    static void UnoModel()
+    {
+        Parca p = new Parca("STD_Arduino_Uno");
+        double t = KutuOlcu.UnoT;
+        p.Sk(p.Ust); p.Dikdortgen(0, 0, KutuOlcu.UnoW, KutuOlcu.UnoD); p.Ek(0, t, false, "Kart");
+        p.Sk(p.Ust);
+        for (int i = 0; i < KutuOlcu.UnoDelikler.Length; i++)
+        {
+            double[] d = KutuOlcu.UnoDelikler[i];
+            p.Daire(d[0], d[1], KutuOlcu.UnoDelikD / 2);
+        }
+        p.Ek(-1, t + 1, true, "Montaj_Delikleri");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.UnoUsbX0, KutuOlcu.UnoUsbSy0, KutuOlcu.UnoUsbX1, KutuOlcu.UnoUsbSy1);
+        p.Ek(t, t + KutuOlcu.UnoUsbH, false, "USB_B");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.UnoDcX0, KutuOlcu.UnoDcSy0, KutuOlcu.UnoDcX1, KutuOlcu.UnoDcSy1);
+        p.Ek(t, t + KutuOlcu.UnoDcH, false, "DC_Jack");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.UnoHdrUstX0, KutuOlcu.UnoHdrUstSy0, KutuOlcu.UnoHdrUstX1, KutuOlcu.UnoHdrUstSy1);
+        p.Dikdortgen(KutuOlcu.UnoHdrAltX0, KutuOlcu.UnoHdrAltSy0, KutuOlcu.UnoHdrAltX1, KutuOlcu.UnoHdrAltSy1);
+        p.Ek(t, t + KutuOlcu.UnoHdrH, false, "Headerler");
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, null);
+    }
+
+    static void NanoModel()
+    {
+        Parca p = new Parca("STD_Arduino_Nano");
+        double t = KutuOlcu.NanoT;
+        p.Sk(p.Ust); p.Dikdortgen(0, 0, KutuOlcu.NanoW, KutuOlcu.NanoD); p.Ek(0, t, false, "Kart");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.NanoUsbX0, KutuOlcu.NanoUsbSy0, KutuOlcu.NanoUsbX1, KutuOlcu.NanoUsbSy1);
+        p.Ek(t, t + KutuOlcu.NanoUsbH, false, "Mini_USB");
+        p.Sk(p.Ust);
+        p.Dikdortgen(0, KutuOlcu.NanoPinAltSy0, KutuOlcu.NanoPinL, KutuOlcu.NanoPinAltSy1);
+        p.Dikdortgen(0, KutuOlcu.NanoPinUstSy0, KutuOlcu.NanoPinL, KutuOlcu.NanoPinUstSy1);
+        p.Ek(-KutuOlcu.NanoPinH, 0, false, "Pin_Bloklari");
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, null);
+    }
+
+    static void PilYatagiModel()
+    {
+        Parca p = new Parca("STD_Pil_Yatagi_2x18650");
+        p.Sk(p.Ust); p.Dikdortgen(0, 0, KutuOlcu.PilYatakL, KutuOlcu.PilYatakW);
+        p.Ek(0, KutuOlcu.PilTabanT, false, "Taban");
+        p.Sk(p.Ust);
+        p.Dikdortgen(0, 0, KutuOlcu.PilDuvarT, KutuOlcu.PilYatakW);
+        p.Dikdortgen(KutuOlcu.PilYatakL - KutuOlcu.PilDuvarT, 0, KutuOlcu.PilYatakL, KutuOlcu.PilYatakW);
+        p.Ek(0, KutuOlcu.PilYatakH, false, "Uc_Duvarlar");
+        // 2x 18650 hucre (X boyunca, Sag duzlemde merkezler (10.5, 11.5) ve (30.5, 11.5), X 6.5..71.5)
+        double x0 = (KutuOlcu.PilYatakL - KutuOlcu.PilHucreL) / 2;
+        p.Sk(p.Sag);
+        p.Daire(KutuOlcu.PilHucreSy1, KutuOlcu.PilHucreY, KutuOlcu.PilHucreD / 2);
+        p.Daire(KutuOlcu.PilHucreSy2, KutuOlcu.PilHucreY, KutuOlcu.PilHucreD / 2);
+        p.Ek(x0, x0 + KutuOlcu.PilHucreL, false, "Hucreler_18650");
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, null);
+    }
+
+    static void BreadboardModel()
+    {
+        Parca p = new Parca("STD_Breadboard_170");
+        p.Sk(p.Ust); p.Dikdortgen(0, 0, KutuOlcu.BbW, KutuOlcu.BbD); p.Ek(0, KutuOlcu.BbH, false, "Govde");
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, null);
+    }
+
+    static void LcdModel()
+    {
+        Parca p = new Parca("STD_LCD2004_I2C");
+        double t = KutuOlcu.LcdKartT;
+        p.Sk(p.Ust);
+        p.Dikdortgen(-KutuOlcu.LcdKartW / 2, -KutuOlcu.LcdKartD / 2, KutuOlcu.LcdKartW / 2, KutuOlcu.LcdKartD / 2);
+        p.Ek(0, t, false, "Kart");
+        double dx = KutuOlcu.LcdDelikAralikX / 2, dy = KutuOlcu.LcdDelikAralikY / 2, r = KutuOlcu.LcdDelikD / 2;
+        p.Sk(p.Ust);
+        p.Daire(-dx, -dy, r); p.Daire(dx, -dy, r); p.Daire(-dx, dy, r); p.Daire(dx, dy, r);
+        p.Ek(-1, t + 1, true, "Montaj_Delikleri");
+        p.Sk(p.Ust);
+        p.Dikdortgen(-KutuOlcu.LcdBezelW / 2, -KutuOlcu.LcdBezelD / 2, KutuOlcu.LcdBezelW / 2, KutuOlcu.LcdBezelD / 2);
+        p.Ek(t, t + KutuOlcu.LcdBezelH, false, "Bezel");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.LcdI2cX0, KutuOlcu.LcdI2cSy0, KutuOlcu.LcdI2cX1, KutuOlcu.LcdI2cSy1);
+        p.Ek(-KutuOlcu.LcdI2cH, 0, false, "I2C_Modulu");
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, null);
+    }
+
+    // ---------------- KUTU MONTAJI (Uno / Nano varyanti) ----------------
+    static void KutuMontaj(bool uno)
+    {
+        Console.WriteLine("=== Kutu Montaj: " + (uno ? "Uno varyanti" : "Nano varyanti") + " ===");
+        kilitHata = 0;
+        mu = (MathUtility)sw.GetMathUtility();
+        string tpl = sw.GetUserPreferenceStringValue((int)swUserPreferenceStringValue_e.swDefaultTemplateAssembly);
+        asmDoc = (ModelDoc2)sw.NewDocument(tpl, 0, 0, 0);
+        asm = (AssemblyDoc)asmDoc;
+        asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS);
+
+        double[] X = V(1, 0, 0), Y = V(0, 1, 0);
+        Component2 cG = Ekle("13_Kutu_Govde", new Cerceve(X, Y, V(0, 0, 0)));
+        asmDoc.ClearSelection2(true); cG.Select4(false, null, false); asm.FixComponent(); asmDoc.ClearSelection2(true);
+
+        Component2 cKapak = EkleKilitle("14_Kutu_Kapak", new Cerceve(X, Y, V(0, KutuOlcu.IH, 0)), cG);
+        EkleKilitle("STD_Pil_Yatagi_2x18650", new Cerceve(X, Y, V(KutuOlcu.PilMontajX, 0, -KutuOlcu.PilMontajSy)), cG);
+        double lcdY = KutuOlcu.IH - KutuOlcu.LcdBezelH - KutuOlcu.LcdKartT; // 43.9
+        Component2 cLcd = EkleKilitle("STD_LCD2004_I2C", new Cerceve(X, Y, V(KutuOlcu.LcdCx, lcdY, -KutuOlcu.LcdCy)), cG);
+
+        if (uno)
+        {
+            EkleKilitle("STD_Arduino_Uno", new Cerceve(X, Y, V(KutuOlcu.UnoX0, KutuOlcu.UnoAyakH, -KutuOlcu.UnoY0)), cG);
+            EkleKilitle("STD_Breadboard_170", new Cerceve(X, Y, V(KutuOlcu.BbUnoMontajX, 0, -KutuOlcu.BbUnoMontajSy)), cG);
+        }
+        else
+        {
+            EkleKilitle("15_Nano_Plakasi", new Cerceve(X, Y, V(0, KutuOlcu.UnoAyakH, 0)), cG);
+            double bbNanoY = KutuOlcu.UnoAyakH + KutuOlcu.NanoPlakaT - KutuOlcu.NanoBbCepDerin; // 7.5
+            EkleKilitle("STD_Breadboard_170", new Cerceve(X, Y, V(KutuOlcu.BbNanoMontajX, bbNanoY, -KutuOlcu.BbNanoMontajSy)), cG);
+            double nanoY = bbNanoY + KutuOlcu.BbH + KutuOlcu.NanoPinH; // 18.5
+            EkleKilitle("STD_Arduino_Nano", new Cerceve(X, Y, V(KutuOlcu.NanoMontajX, nanoY, -KutuOlcu.NanoMontajSy)), cG);
+        }
+        if (kilitHata > 0) Console.WriteLine("  ! " + kilitHata + " kilit eslemesi olusmadi, bilesenler sabitlendi");
+
+        asmDoc.ForceRebuild3(false);
+        asmDoc.ShowNamedView2("*Isometric", 7);
+        asmDoc.ViewZoomtofit2();
+
+        // Girisim kontrolu
+        try
+        {
+            InterferenceDetectionMgr idm = asm.InterferenceDetectionManager;
+            idm.TreatCoincidenceAsInterference = false;
+            idm.TreatSubAssembliesAsComponents = true;
+            idm.IncludeMultibodyPartInterferences = false;
+            idm.UseTransform = true;
+            object[] ints = (object[])idm.GetInterferences();
+            int n = ints == null ? 0 : ints.Length;
+            Console.WriteLine("Girisim sayisi: " + n);
+            if (ints != null) foreach (object o in ints)
+            {
+                IInterference it = (IInterference)o;
+                object[] comps = (object[])it.Components;
+                string s = "";
+                foreach (object co in comps) s += ((Component2)co).Name2 + " | ";
+                Console.WriteLine(string.Format("   {0}  hacim={1:0.000} mm3", s, it.Volume * 1e9));
+            }
+            idm.Done();
+        }
+        catch (Exception gex) { Console.WriteLine("Girisim kontrolu calismadi: " + gex.Message); }
+
+        int e2 = 0, w2 = 0;
+        string ek = uno ? "Uno" : "Nano";
+        string ay = Path.Combine(ASM, "00_Kutu_Montaj_" + ek + ".SLDASM");
+        if (File.Exists(ay)) File.Delete(ay);
+        if (!asmDoc.Extension.SaveAs(ay, 0, (int)swSaveAsOptions_e.swSaveAsOptions_Silent, null, ref e2, ref w2))
+            Console.WriteLine("! montaj kaydedilemedi err=" + e2);
+        int sil = (int)swSaveAsOptions_e.swSaveAsOptions_Silent | (int)swSaveAsOptions_e.swSaveAsOptions_Copy;
+        asmDoc.ShowNamedView2("*Isometric", 7); asmDoc.ViewZoomtofit2();
+        asmDoc.Extension.SaveAs(Path.Combine(ASM, "gorsel_Kutu_" + ek + "_izometrik.png"), 0, sil, null, ref e2, ref w2);
+        asmDoc.ShowNamedView2("*Front", 1); asmDoc.ViewZoomtofit2();
+        asmDoc.Extension.SaveAs(Path.Combine(ASM, "gorsel_Kutu_" + ek + "_on.png"), 0, sil, null, ref e2, ref w2);
+        // kapak gizli ic gorunum
+        cKapak.Visible = (int)swComponentVisibilityState_e.swComponentHidden;
+        cLcd.Visible = (int)swComponentVisibilityState_e.swComponentHidden;
+        asmDoc.ShowNamedView2("*Isometric", 7); asmDoc.ViewZoomtofit2();
+        asmDoc.Extension.SaveAs(Path.Combine(ASM, "gorsel_Kutu_" + ek + "_ic.png"), 0, sil, null, ref e2, ref w2);
+        asmDoc.ShowNamedView2("*Top", 5); asmDoc.ViewZoomtofit2();
+        asmDoc.Extension.SaveAs(Path.Combine(ASM, "gorsel_Kutu_" + ek + "_ust.png"), 0, sil, null, ref e2, ref w2);
+        cKapak.Visible = (int)swComponentVisibilityState_e.swComponentVisible;
+        cLcd.Visible = (int)swComponentVisibilityState_e.swComponentVisible;
         asmDoc.ShowNamedView2("*Isometric", 7); asmDoc.ViewZoomtofit2();
         Console.WriteLine("Montaj kaydedildi: " + ay);
     }

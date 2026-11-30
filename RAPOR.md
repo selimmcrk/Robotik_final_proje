@@ -28,7 +28,7 @@ Rapor, projede kullanılan **bütün parçaları** ölçüleriyle birlikte verir
 | 1 | Robot kolun genel ölçüleri ve kinematiği |
 | 2 | 3D baskı parçalarının tüm ölçüleri |
 | 3 | Cıvata metrikleri, rulmanlar, sıkma yığınları ve montaj |
-| 4 | Elektronik malzemeler ve ölçüleri |
+| 4 | Elektronik malzemeler ve ölçüleri, elektronik kutusu ve LCD ekran (§4.6) |
 | 5 | Ana malzeme listesi (BOM) |
 
 ### Temel sayılar
@@ -1206,6 +1206,62 @@ Küçük açı hataları için uç konum hatası |δp| ≤ Σ dᵢ·|δθᵢ| il
 5. **Doğrulama:** omuz dik (θ2 = 90°) iken x ≈ 0, z ≈ 590 beklenir; ayrıca 100 mm aralıklı iki işaret arasında A/B ölçümü yapılıp |AB| cetvelle karşılaştırılır.
 6. **Önerilen iyileştirme (analiz belgesi):** pot için iki nokta kalibrasyonu yetmez; her ~15°'de bir ölçümle çok noktalı kalibrasyon tablosu önerilir. Mevcut firmware yalnız iki nokta (kazanç + sıfır) destekler; çok noktalı tablo bir yazılım geliştirmesidir.
 
+### 4.6 Elektronik kutusu ve LCD ekran (R4)
+
+Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D baskı bir kutuya toplanır. 20×4 LCD ekran kutunun kapağına gömülüdür. Ayrıntılı şartname `docs/KUTU_TASARIM.md` dosyasında, geometri `cad/uretec/RobotKolUretec.cs` içindeki `KutuOlcu` sınıfında. Kutu `RobotKolUretec.exe <cad> kutu` komutuyla üretilir.
+
+![Kutu, kapak kapalı](cad/montaj/gorsel_Kutu_Uno_izometrik.png)
+
+![Kutunun içi, üstten (kapak ve LCD gizli)](cad/montaj/gorsel_Kutu_Uno_ust.png)
+
+**Ekran nereye konmalı?** Kutunun kapağına. Ayrı bir ekran kutusu ikinci bir muhafaza, ikinci bir kablo demeti ve uzun bir I²C hattı demektir. Kapakta ise LCD karta 4 kısa kabloyla (5V, GND, SDA, SCL) bağlanır ve kutu kolun yanında masada durduğu için ekran rahat okunur.
+
+**Ekran tipi:** 2004 (20×4) + PCF8574 I²C modülü öneriliyor. 1604 (16×4) Türkiye'de I²C modüllü olarak az bulunuyor. 2004 aynı 4 satırı verir, satır başına 20 karakterle de `AB=123.4mm` gibi satırlara yer kalır.
+
+#### Bileşen ölçüleri (araştırma: Gemini 4 Neon Medium)
+
+| Parça | Ölçü | Güvenilirlik |
+|---|---|---|
+| Arduino Uno R3 | Kart 68.6 × 53.4 × 1.6. Ø3.2 delikler (13.97, 2.54), (15.24, 50.80), (66.04, 7.62), (66.04, 35.56). USB-B ≈ 12 × 11, DC jack ≈ 9 × 11 | Yüksek (arduino.cc). USB taşması doğrulanmadı |
+| Arduino Nano V3 | 18 × 43.2 × 1.6. Mini-USB ≈ 7.8 × 4. Pin sıraları arası 15.24 | Yüksek. USB-C klon doğrulanmadı |
+| 18650 hücre | Korumasız Ø18–18.3 × 65; korumalı 67–70 boy | Yüksek. **Korumasız (65 mm) alın** |
+| 2'li 18650 yatak (seri, açık) | 74–78 × 40–46 × 15–21 (kalıba göre) | Orta. Kutudaki çerçeve iç ölçüsü 82 × 47 |
+| Mini breadboard 170 | 47 × 35 × 8.5 | Yüksek |
+| LCD 2004 + I²C | Kart 98 × 60, delikler 93 × 55, görüntü alanı 76 × 25.2, kalınlık ~13–14.5 | Yüksek. Bezel ve konum doğrulanmadı |
+| KCD1 mini rocker | Panel kesimi 19.2 × 13.2 | Yüksek |
+
+#### Kutu (13_Kutu_Govde) ve kapak (14_Kutu_Kapak)
+
+- **Ölçüler:** Dış 175 × 120 × 57.5. Kapakla 60.5. İç 170 × 115 × 55. Duvar 2.5. 220 × 220 tablaya sığar.
+- **Yerleşim (üstten bakınca):** Arduino sol arkada, pil yatağı sol önde, breadboard sağ ortada, kablo girişi sağ duvarda arkada. Uno 4 ayak üstünde durur (Ø6 × 6, M3×6).
+- **Pil yatağı:** 8 mm yüksek çerçevede durur; tabandaki 4 yarıktan geçen kablo bağıyla bağlanır. Breadboard 1.5 mm'lik çerçeveli cebe çift taraflı bantla yapışır.
+- **Kod yükleme:** Sol duvarda **USB penceresi** 19 × 18.5 ve **DC jack penceresi** 12 × 13 var. Kart kutudan çıkarılmadan kod atılır. Pencere hem Uno'nun USB-B fişine hem plakadaki Nano'nun mini-USB fişine uyar.
+- **Koldan gelen kablolar:** Sağ duvardaki **Ø12 kablo girişinden** girer. İçerideki **kulağa** kablo bağıyla sabitlenirler; böylece çekilince Arduino pinlerinden kopmazlar.
+- **Güç ve buton:** Ön duvarda KCD1 güç anahtarı. Kapakta Ø7.2 **SIFIRLA** butonu (PBS-110).
+- **Kapak:** 4 köşe kolonuna M3×10 vidayla bağlanır. LCD, kapağın altındaki 4 ayağa (9.5 yüksek) M2.5×6 vidayla tutturulur; ekran 82 × 32 pencereden görünür.
+  - **İçeriye erişim:** 4 vida sökülünce kapak, LCD'nin 20 cm'lik Dupont kablosu bağlıyken kutunun yanına yatırılır. Bütün kablolar açıkta kalır.
+- **Nano kullanılırsa:** 15_Nano_Plakasi Uno ayaklarına M3×8 ile vidalanır. Mini breadboard plakadaki cebe, Nano da breadboard'a takılır; mini-USB soketi aynı pencereye bakar.
+- **Doğrulama:** SolidWorks'te iki montaj üretildi (`00_Kutu_Montaj_Uno`, `00_Kutu_Montaj_Nano`). İkisinde de girişim 0.
+
+#### Besleme
+
+2×18650 seri bağlanır (dolu 8.4 V, nominal 7.4 V). Hat şöyle: pil → KCD1 anahtar → Arduino **VIN** (ya da DC jack). VIN girişi 7–12 V ister.
+
+- Pil 7 V'un altına inince 5 V hattı kararsızlaşır. Bu durumda hücreler şarj edilmeli.
+- LCD arka ışığıyla birlikte daha uzun ve kararlı çalışma için 5 V'luk bir step-down çevirici ile **5V** pini beslenebilir (opsiyonel).
+- Şarj için 2S Li-ion (8.4 V CC/CV) şarj cihazı kullanılır ya da hücreler çıkarılıp tek tek şarj edilir. 2S BMS kartı (HX-2S, ~46 × 20 × 3.5) koruma için opsiyoneldir.
+- Bilgisayara USB ile bağlıyken anahtar kapatılabilir; kart USB'den beslenir.
+
+#### LCD bağlantısı
+
+I²C modülü: VCC → 5V, GND → GND, SDA → A4, SCL → A5 (Uno ve Nano aynı). Adres genelde 0x27 ya da 0x3F. Firmware'e LCD çıktısı henüz eklenmedi. Seri protokoldeki `J`, `A`, `B` ve `R` satırları ekrana yazılabilir. Örnek ekran:
+
+```
+T1 +30.0  T2  +60.0
+T3-100.0  T4  -40.0
+X175.7 Y101.4 Z159.9
+AB=123.4mm  [A kayit]
+```
 ### Notlar / tutarsızlıklar
 
 1. **Pot lineerlik ve tolerans değerleri.** Plan "tolerans ±%20 tipik" der; bu direnç değeri toleransıdır. Açı doğruluğunu belirleyen lineerlik hatası farklı bir büyüklüktür (analiz belgesi ±%2, ±%1, ±%0.5 senaryoları kullanır; gerçek potun lineerliği datasheet'te çoğu zaman verilmez, doğrulanmadı).
@@ -1250,6 +1306,9 @@ Bu liste projedeki **bütün** parçaları tek tabloda toplar. Ayrıntılı öl�
 | 08 | Pot braketi | Plaka 42×24×3, yükseklik 42.6 (plaka altı 39.6), Ø7.4 burç deliği, Ø3.2 tırnak deliği (merkezden 7.8) | PLA, %100 | 4 | P |
 | 09 | Mıknatıs tutucu | Ø18 × 15.5, alttan Ø8.2×12 mil deliği + M3 set vidası, Ø6.15×2.5 mıknatıs cebi | PLA, %100 | 4 | M |
 | 10 | AS5600 braketi | Plaka 42×24×3, yükseklik 33.5 (plaka altı 30.5), pin yarığı | PLA, %100 | 4 | M |
+| 13 | Elektronik kutusu gövdesi (R4) | Dış 175 × 120 × 57.5, duvar 2.5; Uno ayakları, pil çerçevesi, breadboard cebi, USB/DC pencereleri, KCD1 kesimi, Ø12 kablo girişi + kablo bağı kulağı | PLA, 3 duvar, %20 | 1 | Ortak |
+| 14 | Kutu kapağı (R4) | 175 × 120 × 3; LCD penceresi 82 × 32, 4 LCD ayağı (9.5), SIFIRLA Ø7.2, 4 köşe M3 havşalı | PLA, %20 | 1 | Ortak |
+| 15 | Nano plakası (R4, yalnız Nano) | 69 × 63 × 3, Uno ayaklarına vidalanır, 170'lik breadboard cebi | PLA, %40 | 1 | Nano kullanılırsa |
 
 Toplam filament (tahmini, §2.4):
 
@@ -1291,16 +1350,22 @@ Kaplin ve vida boylarıyla ilgili notlar (R3):
 | Parça | Tip / ölçü | Adet | Varyant |
 |---|---|---|---|
 | Döner potansiyometre | 10 kΩ lineer (B10K), WH148, Ø17 flanş, gövde derinliği 9.2, M7×0.75 × 6.5 burç, Ø6 18T tırtıklı mil, **L15** (L20 de uyar), 300° ±5 dönme | 4 | P |
-| Mikrodenetleyici | **Arduino Uno R4 Minima** (14 bit ADC). Alternatif: Arduino Nano (ATmega328P) | 1 | P |
+| Mikrodenetleyici | **Arduino Uno** (R3; aynı kart ölçüsündeki Uno R4 Minima 14 bit ADC ile daha iyi) veya **Arduino Nano**. Kutuya (13) ikisi de uyar | 1 | P |
 | Kondansatör | 100 nF seramik (wiper–GND) | 4 | P |
 | Manyetik enkoder modülü | AS5600, 23×23×1.6 kart, I²C 0x36 | 4 | M |
 | Mıknatıs | Ø6 × 2.5 diametrik NdFeB (modülle birlikte gelir) | 4 | M |
 | I²C çoklayıcı | TCA9548A (0x70) | 1 | M |
 | Mikrodenetleyici | ESP32 DevKit (ESP32-WROOM-32) | 1 | M |
 | KAYDET butonu | Ø7 mini push buton (PBS-110), uç efektörde Ø7.2 delik ve Ø12 cep | 1 | Ortak |
-| SIFIRLA butonu | 6×6 tact veya Ø7 buton. Kart yanındaki breadboard/pertinaksa takılır (kolda yuvası yok) | 1 | Ortak |
+| SIFIRLA butonu | Ø7 mini push buton (PBS-110), kutu kapağındaki Ø7.2 delikte (R4) | 1 | Ortak |
+| LCD ekran | **2004 (20×4) + PCF8574 I²C modülü**, kart 98 × 60, delik aralığı 93 × 55; kapağa M2.5×6 ile | 1 | Ortak |
+| Pil | 18650 Li-ion, **korumasız düz başlı (65 mm)** | 2 | Ortak |
+| Pil yatağı | 2'li 18650, seri, kablolu açık tip (≤ 82 × 47) | 1 | Ortak |
+| Güç anahtarı | KCD1 mini rocker, panel kesimi 19.2 × 13.2 | 1 | Ortak |
+| Mini breadboard | 170 delik, 47 × 35 × 8.5 | 1 | Ortak |
+| Opsiyonel | 2S BMS (HX-2S), 5 V step-down, 2S 8.4 V şarj cihazı | — | Ortak |
 | Kablo | 26–28 AWG silikon tek damar, renkli; kablo kanallarından geçer. Pot varyantı kolonda 6 damar, AS5600 varyantı 9 damar; uzuv başına + servis halkaları ~0.6–1 m (tahmini) | 1 set | Ortak |
-| Montaj malzemesi | Breadboard veya delikli pertinaks, jumper kablolar, header'lar, kablo bağları, USB kablosu | — | Ortak |
+| Montaj malzemesi | Jumper kablolar, 4 adet dişi–dişi Dupont 20 cm (LCD), header'lar, kablo bağları, USB kablosu; kutu vidaları M3×10 ×4, M3×6 ×4 (Uno), M3×8 ×4 (Nano plakası), M2.5×6 ×4 (LCD) | — | Ortak |
 
 ### 5.4 Gerekli araçlar
 
@@ -1368,6 +1433,8 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
 | `pc/izleyici.py` | Seri port izleme, CSV kaydı |
 | `pc/kinematik.py`, `pc/test_kinematik.py`, `pc/calisma_alani.py` | Kinematik, testleri ve çalışma alanı |
 | `docs/TASARIM_SPEC.md` | Şartname |
+| `docs/KUTU_TASARIM.md` | Elektronik kutusu ve LCD şartnamesi (R4) |
+| `cad/montaj/00_Kutu_Montaj_Uno.SLDASM`, `00_Kutu_Montaj_Nano.SLDASM` | Kutu montajları (`RobotKolUretec.exe <cad> kutu`) |
 | `docs/SENSOR_MCU_ANALIZ.md` | Sensör ve MCU analizi, kaynaklarıyla |
 | `docs/hata_butcesi.py` | Hata bütçesi hesabı |
 | `docs/rapor_bolumleri/` | Bu raporun bölüm kaynakları ve planı |
@@ -1393,6 +1460,19 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
 - **Vidalar:** V1 → M3×45, V2 → M3×35. V4 kaldırıldı. Nyloc somun sayısı 5 oldu.
 - **Kablo kanalları:** Kollarda, uç efektörde, kolonda, tarette ve tabanda kanal var. Ağız 3 mm, iç kesit 6.5×6, kablolar ağızdan bastırılarak yerleştiriliyor.
 - **Doğrulama:** SolidWorks'te yeniden üretildi. Girişim 0, uç noktası ileri kinematikle birebir aynı, eklem sınırları değişmedi.
+**R4 (2026-11-30):** Elektronik kutusu ve LCD eklendi (§4.6, `docs/KUTU_TASARIM.md`).
+
+- **Kutu:** Uno ya da Nano, 2×18650, mini breadboard ve kol kabloları için 175 × 120 × 60.5 kutu.
+- **Ekran:** Kapakta LCD 2004 (I²C) için pencere.
+- **Kod yükleme ve bağlantılar:** USB ve DC pencereleri, kablo girişi ve kulağı, KCD1 anahtar, SIFIRLA butonu.
+- **Nano:** Nano için adaptör plakası.
+- **Doğrulama:** Girişim 0.
+- **İş bölümü (model-router):**
+  - Ölçü araştırmasını Gemini 4 Neon Medium yaptı.
+  - Kutu kodunu Gemini 4 Neon High yazdı.
+  - Tasarım, inceleme, SolidWorks üretimi ve doğrulamayı Opus 5.5 yaptı.
+  - İnceleme, pil yatağı ile köşe kolonu arasındaki çakışmayı yakaladı; pil yatağı 6 mm kaydırıldı.
+
 Aşağıda bölüm yazarlarının notları yer alır. R2 öncesi notlardaki eski değerler (M8×50, 07 kaplin, lokma set vidası, 31.6 vb.) R3 ile geçersizdir.
 
 #### Bölüm 1

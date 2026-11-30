@@ -12,9 +12,10 @@ Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket etti
 |---|---|
 | Uzuv boyları L1 / L2 / L3 / L4 | 200 / 160 / 140 / 90 mm |
 | Eklem sınırları | θ1 ±140°, θ2 −27.7°…207.7°, θ3 ve θ4 ±117.7° |
-| P varyantı | 4× WH148 B10K pot + Arduino Uno R4 Minima (veya Nano), hazır 6.35×8 esnek kaplin |
+| P varyantı | 4× WH148 B10K pot + Arduino Uno veya Nano, hazır 6.35×8 esnek kaplin |
 | M varyantı | 4× AS5600 + TCA9548A + ESP32 |
 | Üretim | 3D baskı (PLA), 608ZZ rulmanlar, M8 miller, kablo kanalları |
+| Elektronik kutusu | Uno/Nano + 2×18650 + mini breadboard; kapakta LCD 2004 (I²C); USB penceresi ile kutu açılmadan kod yükleme ([şartname](docs/KUTU_TASARIM.md)) |
 
 Ayrıntılar **[RAPOR.md](RAPOR.md)** dosyasında; Word sürümü [RAPOR.docx](RAPOR.docx). Raporda bütün parçalar, ölçüler, cıvatalar, malzeme listesi (BOM) ve montaj adımları var.
 
@@ -39,6 +40,7 @@ SolidWorks dosyaları elle düzenlenmez, üreteçten üretilir.
    .\build.ps1
    .\bin\RobotKolUretec.exe ..\..\cad hepsi    # parçalar + montajlar, girişim ve kinematik kontrolü
    .\bin\RobotKolUretec.exe ..\..\cad sinir    # eklem sınırı girişim testi
+   .\bin\RobotKolUretec.exe ..\..\cad kutu     # elektronik kutusu, kapak (LCD), Nano plakası ve kutu montajları
    ```
    `build.ps1`, SolidWorks interop DLL'lerini kurulum klasöründen kopyalar. Bu DLL'ler lisanslı olduğu için repoda yok.
 4. Ölçü değiştiyse `docs/TASARIM_SPEC.md` ve rapor bölümlerini (`docs/rapor_bolumleri/`) güncelleyin.

@@ -19,6 +19,19 @@
 - **Vidalar:** V1 → M3×45, V2 → M3×35. V4 kaldırıldı. Nyloc somun sayısı 5 oldu.
 - **Kablo kanalları:** Kollarda, uç efektörde, kolonda, tarette ve tabanda kanal var. Ağız 3 mm, iç kesit 6.5×6, kablolar ağızdan bastırılarak yerleştiriliyor.
 - **Doğrulama:** SolidWorks'te yeniden üretildi. Girişim 0, uç noktası ileri kinematikle birebir aynı, eklem sınırları değişmedi.
+**R4 (2026-11-30):** Elektronik kutusu ve LCD eklendi (§4.6, `docs/KUTU_TASARIM.md`).
+
+- **Kutu:** Uno ya da Nano, 2×18650, mini breadboard ve kol kabloları için 175 × 120 × 60.5 kutu.
+- **Ekran:** Kapakta LCD 2004 (I²C) için pencere.
+- **Kod yükleme ve bağlantılar:** USB ve DC pencereleri, kablo girişi ve kulağı, KCD1 anahtar, SIFIRLA butonu.
+- **Nano:** Nano için adaptör plakası.
+- **Doğrulama:** Girişim 0.
+- **İş bölümü (model-router):**
+  - Ölçü araştırmasını Gemini 4 Neon Medium yaptı.
+  - Kutu kodunu Gemini 4 Neon High yazdı.
+  - Tasarım, inceleme, SolidWorks üretimi ve doğrulamayı Opus 5.5 yaptı.
+  - İnceleme, pil yatağı ile köşe kolonu arasındaki çakışmayı yakaladı; pil yatağı 6 mm kaydırıldı.
+
 Aşağıda bölüm yazarlarının notları yer alır. R2 öncesi notlardaki eski değerler (M8×50, 07 kaplin, lokma set vidası, 31.6 vb.) R3 ile geçersizdir.
 
 #### Bölüm 1

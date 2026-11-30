@@ -28,7 +28,7 @@ Rapor, projede kullanılan **bütün parçaları** ölçüleriyle birlikte verir
 | 1 | Robot kolun genel ölçüleri ve kinematiği |
 | 2 | 3D baskı parçalarının tüm ölçüleri |
 | 3 | Cıvata metrikleri, rulmanlar, sıkma yığınları ve montaj |
-| 4 | Elektronik malzemeler ve ölçüleri |
+| 4 | Elektronik malzemeler ve ölçüleri, elektronik kutusu ve LCD ekran (§4.6) |
 | 5 | Ana malzeme listesi (BOM) |
 
 ### Temel sayılar

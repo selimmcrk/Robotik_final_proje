@@ -24,6 +24,9 @@ Bu liste projedeki **bütün** parçaları tek tabloda toplar. Ayrıntılı öl�
 | 08 | Pot braketi | Plaka 42×24×3, yükseklik 42.6 (plaka altı 39.6), Ø7.4 burç deliği, Ø3.2 tırnak deliği (merkezden 7.8) | PLA, %100 | 4 | P |
 | 09 | Mıknatıs tutucu | Ø18 × 15.5, alttan Ø8.2×12 mil deliği + M3 set vidası, Ø6.15×2.5 mıknatıs cebi | PLA, %100 | 4 | M |
 | 10 | AS5600 braketi | Plaka 42×24×3, yükseklik 33.5 (plaka altı 30.5), pin yarığı | PLA, %100 | 4 | M |
+| 13 | Elektronik kutusu gövdesi (R4) | Dış 175 × 120 × 57.5, duvar 2.5; Uno ayakları, pil çerçevesi, breadboard cebi, USB/DC pencereleri, KCD1 kesimi, Ø12 kablo girişi + kablo bağı kulağı | PLA, 3 duvar, %20 | 1 | Ortak |
+| 14 | Kutu kapağı (R4) | 175 × 120 × 3; LCD penceresi 82 × 32, 4 LCD ayağı (9.5), SIFIRLA Ø7.2, 4 köşe M3 havşalı | PLA, %20 | 1 | Ortak |
+| 15 | Nano plakası (R4, yalnız Nano) | 69 × 63 × 3, Uno ayaklarına vidalanır, 170'lik breadboard cebi | PLA, %40 | 1 | Nano kullanılırsa |
 
 Toplam filament (tahmini, §2.4):
 
@@ -65,16 +68,22 @@ Kaplin ve vida boylarıyla ilgili notlar (R3):
 | Parça | Tip / ölçü | Adet | Varyant |
 |---|---|---|---|
 | Döner potansiyometre | 10 kΩ lineer (B10K), WH148, Ø17 flanş, gövde derinliği 9.2, M7×0.75 × 6.5 burç, Ø6 18T tırtıklı mil, **L15** (L20 de uyar), 300° ±5 dönme | 4 | P |
-| Mikrodenetleyici | **Arduino Uno R4 Minima** (14 bit ADC). Alternatif: Arduino Nano (ATmega328P) | 1 | P |
+| Mikrodenetleyici | **Arduino Uno** (R3; aynı kart ölçüsündeki Uno R4 Minima 14 bit ADC ile daha iyi) veya **Arduino Nano**. Kutuya (13) ikisi de uyar | 1 | P |
 | Kondansatör | 100 nF seramik (wiper–GND) | 4 | P |
 | Manyetik enkoder modülü | AS5600, 23×23×1.6 kart, I²C 0x36 | 4 | M |
 | Mıknatıs | Ø6 × 2.5 diametrik NdFeB (modülle birlikte gelir) | 4 | M |
 | I²C çoklayıcı | TCA9548A (0x70) | 1 | M |
 | Mikrodenetleyici | ESP32 DevKit (ESP32-WROOM-32) | 1 | M |
 | KAYDET butonu | Ø7 mini push buton (PBS-110), uç efektörde Ø7.2 delik ve Ø12 cep | 1 | Ortak |
-| SIFIRLA butonu | 6×6 tact veya Ø7 buton. Kart yanındaki breadboard/pertinaksa takılır (kolda yuvası yok) | 1 | Ortak |
+| SIFIRLA butonu | Ø7 mini push buton (PBS-110), kutu kapağındaki Ø7.2 delikte (R4) | 1 | Ortak |
+| LCD ekran | **2004 (20×4) + PCF8574 I²C modülü**, kart 98 × 60, delik aralığı 93 × 55; kapağa M2.5×6 ile | 1 | Ortak |
+| Pil | 18650 Li-ion, **korumasız düz başlı (65 mm)** | 2 | Ortak |
+| Pil yatağı | 2'li 18650, seri, kablolu açık tip (≤ 82 × 47) | 1 | Ortak |
+| Güç anahtarı | KCD1 mini rocker, panel kesimi 19.2 × 13.2 | 1 | Ortak |
+| Mini breadboard | 170 delik, 47 × 35 × 8.5 | 1 | Ortak |
+| Opsiyonel | 2S BMS (HX-2S), 5 V step-down, 2S 8.4 V şarj cihazı | — | Ortak |
 | Kablo | 26–28 AWG silikon tek damar, renkli; kablo kanallarından geçer. Pot varyantı kolonda 6 damar, AS5600 varyantı 9 damar; uzuv başına + servis halkaları ~0.6–1 m (tahmini) | 1 set | Ortak |
-| Montaj malzemesi | Breadboard veya delikli pertinaks, jumper kablolar, header'lar, kablo bağları, USB kablosu | — | Ortak |
+| Montaj malzemesi | Jumper kablolar, 4 adet dişi–dişi Dupont 20 cm (LCD), header'lar, kablo bağları, USB kablosu; kutu vidaları M3×10 ×4, M3×6 ×4 (Uno), M3×8 ×4 (Nano plakası), M2.5×6 ×4 (LCD) | — | Ortak |
 
 ### 5.4 Gerekli araçlar
 
@@ -142,6 +151,8 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
 | `pc/izleyici.py` | Seri port izleme, CSV kaydı |
 | `pc/kinematik.py`, `pc/test_kinematik.py`, `pc/calisma_alani.py` | Kinematik, testleri ve çalışma alanı |
 | `docs/TASARIM_SPEC.md` | Şartname |
+| `docs/KUTU_TASARIM.md` | Elektronik kutusu ve LCD şartnamesi (R4) |
+| `cad/montaj/00_Kutu_Montaj_Uno.SLDASM`, `00_Kutu_Montaj_Nano.SLDASM` | Kutu montajları (`RobotKolUretec.exe <cad> kutu`) |
 | `docs/SENSOR_MCU_ANALIZ.md` | Sensör ve MCU analizi, kaynaklarıyla |
 | `docs/hata_butcesi.py` | Hata bütçesi hesabı |
 | `docs/rapor_bolumleri/` | Bu raporun bölüm kaynakları ve planı |
