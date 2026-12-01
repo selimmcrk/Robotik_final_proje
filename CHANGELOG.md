@@ -7,6 +7,26 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.1.1] - 2026-12-01 (Sipariş listeleri ve maliyet)
+
+### Eklenenler
+- **Sipariş listeleri:** `Elektronik Parça Listesi.md` ve `Hırdavat Parça Listesi.md`. Her parçada şunlar yazıyor:
+  - mağaza linki,
+  - projede nerede kullanıldığı,
+  - gerekli ve alınacak adet (yedekler dahil),
+  - birim fiyat ve tutar.
+- **Maliyet:** Kargo dahil tahmini toplam yaklaşık 2,950 TL (elektronik ≈ 1,240, hırdavat ≈ 1,705).
+- **Listede eksik olan parçalar eklendi:**
+  - I²C LCD modülü,
+  - kablo bağı,
+  - M3×45, M3×10 ve M3×6 imbus cıvatalar, M2.5×6 vida,
+  - sunta vidası,
+  - diş kilitleyici.
+- **Kontrol notları:** Anahtar kesim ölçüsü, breadboard cebi toleransı, LCD'nin I²C modülü ve Robotsepeti paket belirsizliği. Ayrıca kargodan tasarruf önerileri.
+- **`docs/GITHUB_REHBERI.md`:** Elle commit, push, sürüm yükseltme ve çakışma çözme rehberi.
+
+### Değişenler
+- Rulman adedi 8 → 10. 10 adet ve üzerinde birim fiyat düştüğü için 10 rulman, 8 rulmandan daha ucuz.
 ## [1.1.0] - 2026-11-30 (R4: Elektronik kutusu ve LCD ekran)
 
 ### Eklenenler

@@ -1,6 +1,6 @@
 # 4 Eksenli Pasif Robot Kol: A–B Mesafe ve Eksen Açısı Ölçümü
 
-**Sürüm 1.1.0**: elektronik kutusu ve LCD ekran eklendi. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
+**Sürüm 1.1.1**: sipariş listeleri ve maliyet hesabı eklendi. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
 
 Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket ettirilir. Dört eksenli bir koldur (4R): taban yaw ekseni ve üç paralel pitch ekseni. Her eksende bir açı sensörü var. Kolun ucu koordinat tablasında A noktasından B noktasına götürülür. Mikrodenetleyici iki konum arasındaki farkı hesaplar:
 
@@ -18,6 +18,8 @@ Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket etti
 | M varyantı | 4× AS5600 + TCA9548A + ESP32 |
 | Üretim | 3D baskı (PLA), 608ZZ rulmanlar, M8 miller, kablo kanalları |
 | Elektronik kutusu | Uno/Nano + 2×18650 + mini breadboard; kapakta LCD 2004 (I²C); USB penceresi ile kutu açılmadan kod yükleme ([şartname](docs/KUTU_TASARIM.md)) |
+
+**Sipariş listeleri:** [Elektronik Parça Listesi](Elektronik%20Par%C3%A7a%20Listesi.md) ve [Hırdavat Parça Listesi](H%C4%B1rdavat%20Par%C3%A7a%20Listesi.md) (link, adet, fiyat; kargo dahil toplam ≈ 2,950 TL). **Elle commit/push:** [docs/GITHUB_REHBERI.md](docs/GITHUB_REHBERI.md).
 
 Ayrıntılar **[RAPOR.md](RAPOR.md)** dosyasında; Word sürümü [RAPOR.docx](RAPOR.docx). Raporda bütün parçalar, ölçüler, cıvatalar, malzeme listesi (BOM) ve montaj adımları var.
 
