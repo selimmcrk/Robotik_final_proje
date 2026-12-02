@@ -13,7 +13,7 @@ Mağaza: **Robotistan**. Fiyatlar KDV dahildir ve 2026-12-01 tarihinde ürün sa
 | E5 | 20x4 LCD ekran, mavi üzerine beyaz | Kutu kapağında ölçüm ekranı | 1 | 1 | 354.37 | 354.37 | [link](https://www.robotistan.com/20x4-lcd-ekran-mavi) |
 | E6 | **I²C LCD modülü (PCF8574)**, *listeye eklendi* | LCD ürünle birlikte gelmez. 4 kabloyla bağlanmak için şart | 1 | 1 | 61.27 | 61.27 | Robotistan'da "I2C LCD Arayüz Modülü" |
 | E7 | 18650 için 2'li pil yuvası (18650-2) | Kutudaki pil yatağı | 1 | 1 | 24.26 | 24.26 | [link](https://www.robotistan.com/18650-pil-icin-2li-pil-yuvasi-18650-2) |
-| E8 | IC125B-S mini anahtar (siyah) | Güç anahtarı (kutu ön duvarı) | 1 | 1 | 10.40 | 10.40 | [link](https://www.robotistan.com/ic125b-s-mini-anahtar) |
+| E8 | IC125B-S mini anahtar (siyah), yuvarlak on-off | Güç anahtarı (**kutu kapağının üstü**, R6) | 1 | 1 | 10.40 | 10.40 | [link](https://www.robotistan.com/ic125b-s-mini-anahtar) |
 | E9 | Mavi mini breadboard (170 delik, yapışkanlı) | Kutudaki ara bağlantılar | 1 | 1 | 14.23 | 14.23 | [link](https://www.robotistan.com/mavi-mini-breadboard-breadboard-mini-self-adhesive-blue) |
 | E10 | SUPEX 18650 3.7 V 1200 mAh Li-ion pil (kutup başlı) | Kutunun beslemesi (2 seri) | 2 | 2 | 70.55 | 141.10 | [link](https://www.robotistan.com/supex-18650-37v-1200mah-li-ion-sarjli-pil-kutup-bassiz-175636082113369) |
 | E11 | 40 pin dişi–erkek (M-F) jumper kablo, 200 mm | Sensör ve kart bağlantıları | 1 paket | 1 paket | 56.32 | 56.32 | [link](https://www.robotistan.com/40-pin-ayrilabilen-disi-erkek-m-f-jumper-kablo-200-mm) |
@@ -29,7 +29,10 @@ Kargo: Robotistan 1,500 TL üzerinde ücretsiz. Bu sipariş altında kaldığı 
 
 ## Notlar ve kontrol edilecekler
 1. **I²C modülü (E6):** Robotistan'ın 20x4 LCD'si I²C modülü olmadan satılıyor. Modül ekranın arkasındaki 16 pine lehimlenir. Modül olmadan bağlantı için 12+ kablo gerekir.
-2. **Güç anahtarı (E8):** Kutu kapağı KCD1 tipi anahtar için tasarlandı (kesim 19.2 × 13.2 mm). IC125B-S'nin panel kesimi ürün sayfasından okunamadı. Anahtar gelince kumpasla ölçün; `KutuOlcu` içindeki `AnahtarX0/X1/Y0/Y1` değerleri değiştirilip kutu yeniden üretilir.
+2. **Güç anahtarı (E8):** Anahtar kapağın üstündedir (R6). Kapakta yuvarlak **Ø15.2** delik açıldı. Delik çevresinde kapak alttan 1.5 mm'ye inceltildi ki anahtarın tırnakları tutsun.
+   - IC125B-S yaklaşık Ø15, IC133 yaklaşık Ø20. İkisinin de ölçüsü muadil ürünlerden alındı (doğrulanmadı).
+   - IC133 alınırsa `KutuOlcu.AnahtarD = 20.2` yapılıp kutu yeniden üretilir.
+   - Anahtar gelince gövde çapını kumpasla ölçün.
 3. **Breadboard (E9):** Sayfadaki ölçü 45.7 × 35.56 mm. Kutudaki cep 47.6 × 35.6 mm olduğundan kısa kenarda yalnızca 0.04 mm boşluk kalıyor. Baskıda sıkı gelirse cep `BbCepY1` değeri 0.6 mm büyütülerek genişletilir.
 4. **Pil (E10):** Ölçü 18 × 65 mm, kutudaki yatakla uyumlu. 1200 mAh kapasite, 2 seri hücreyle (7.4 V) Uno ve LCD'yi birkaç saat besler (tahmini). Koruma devresi olup olmadığı okunamadı. Pilleri 2S şarj cihazıyla ya da tek tek şarj edin.
 5. **Potansiyometre (E1):** Mil boyu (L15 ya da L20) sayfadan okunamadı. Kaplin L15 ile de çalışır; gelince mil boyunu ölçün (bkz. `docs/piyasa/04_kaplin.md`).

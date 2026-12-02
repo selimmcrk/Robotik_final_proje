@@ -158,8 +158,13 @@ public static class KutuOlcu
     public const double BbCepH = 1.5;                     // cerceve yuksekligi
 
     // --- On duvar KCD1 guc anahtari kesimi (19.2 x 13.2) ---
-    public const double AnahtarX0 = 140.4, AnahtarX1 = 159.6;
-    public const double AnahtarY0 = 30.0, AnahtarY1 = 43.2;
+    // R6: guc anahtari on duvardan kapak ustune tasindi. IC125B-S / IC133 yuvarlak mini rocker:
+    // IC125B-S ~O15, IC133 ~O20 (muadil DC125B/DC133; dogrulanmadi). Delik parametrik; IC133 icin AnahtarD = 20.2.
+    // Tirnaklar ince panelde tutar: delik cevresinde kapak alttan 1.5 mm panel kalacak sekilde inceltilir.
+    public const double AnahtarCx = 35.0, AnahtarSy = 75.0;   // kapak ustu, SIFIRLA butonunun arkasinda
+    public const double AnahtarD = 15.2;                       // panel deligi (IC125B-S; IC133 icin 20.2)
+    public const double AnahtarCepD = 26.0, AnahtarPanelT = 1.5;
+    public const double AnahtarFlansD = 18.0, AnahtarFlansH = 2.0, AnahtarGovdeH = 18.0; // basit model (dogrulanmadi)
 
     // --- R5: Ic kablo kanallari (K1 sag, K2 arka), tarak cikislari ve kablo giris penceresi ---
     public const double KanalH = 9.0;              // kanal duvar yuksekligi (Y 0..9)
@@ -514,7 +519,7 @@ public class Uretec
             {
                 KutuGovde(); KutuKapak(); NanoPlakasi();
                 KanalKapagiSag(); KanalKapagiArka();
-                UnoModel(); NanoModel(); PilYatagiModel(); BreadboardModel(); LcdModel();
+                UnoModel(); NanoModel(); PilYatagiModel(); BreadboardModel(); LcdModel(); AnahtarModel();
                 KutuMontaj(true); KutuMontaj(false);
                 sw.CommandInProgress = false;
                 Console.WriteLine("TAMAM");
@@ -1226,11 +1231,6 @@ public class Uretec
         p.Dikdortgen(KutuOlcu.BbCepX0, KutuOlcu.BbCepY0, KutuOlcu.BbCepX1, KutuOlcu.BbCepY1);
         p.Ek(0, KutuOlcu.BbCepH, false, "Breadboard_Cebi");
 
-        // On duvar KCD1 guc anahtari kesimi (On duzlem: model Z = 0..T)
-        p.Sk(p.On);
-        p.Dikdortgen(KutuOlcu.AnahtarX0, KutuOlcu.AnahtarY0, KutuOlcu.AnahtarX1, KutuOlcu.AnahtarY1);
-        p.Ek(-1, T + 1, true, "Guc_Anahtari_Kesimi");
-
         // R5: On duvar ust kenarinda parmak tutamagi centigi (20x5, sx 75..95, Y 50..55)
         Tunel(p, p.On, KutuOlcu.TutamakX0, KutuOlcu.TutamakY0, KutuOlcu.TutamakX1, KutuOlcu.TutamakY1 + 1,
             -1, T + 1, "Parmak_Tutamagi");
@@ -1361,6 +1361,12 @@ public class Uretec
         // SIFIRLA butonu deligi (O7.2, merkez (35, 30))
         p.Sk(p.Ust); p.Daire(KutuOlcu.SifirlaX, KutuOlcu.SifirlaSy, KutuOlcu.SifirlaD / 2);
         p.Ek(-1, kt + 1, true, "Sifirla_Buton_Deligi");
+
+        // R6: on-off anahtar deligi (kapak ustu) ve alttan inceltme cebi (panel 1.5 mm)
+        p.Sk(p.Ust); p.Daire(KutuOlcu.AnahtarCx, KutuOlcu.AnahtarSy, KutuOlcu.AnahtarD / 2);
+        p.Ek(-1, kt + 1, true, "Guc_Anahtari_Deligi");
+        p.Sk(p.Ust); p.Daire(KutuOlcu.AnahtarCx, KutuOlcu.AnahtarSy, KutuOlcu.AnahtarCepD / 2);
+        p.Ek(-1, kt - KutuOlcu.AnahtarPanelT, true, "Guc_Anahtari_Inceltme");
 
         p.Eksen(p.On, p.Sag, "AX");
         p.Kaydet(PRT, STL);
@@ -1513,6 +1519,16 @@ public class Uretec
         p.Kaydet(PRT, null);
     }
 
+    // R6: yuvarlak mini rocker (IC125B-S) basit modeli: flans kapak ustunde, govde asagi
+    static void AnahtarModel()
+    {
+        Parca p = new Parca("STD_Anahtar_IC125");
+        p.Sk(p.Ust); p.Daire(0, 0, KutuOlcu.AnahtarFlansD / 2); p.Ek(0, KutuOlcu.AnahtarFlansH, false, "Flans");
+        p.Sk(p.Ust); p.Daire(0, 0, (KutuOlcu.AnahtarD - 0.2) / 2); p.Ek(-KutuOlcu.AnahtarGovdeH, 0, false, "Govde");
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, null);
+    }
+
     // ---------------- KUTU MONTAJI (Uno / Nano varyanti) ----------------
     static void KutuMontaj(bool uno)
     {
@@ -1534,6 +1550,7 @@ public class Uretec
         EkleKilitle("STD_Pil_Yatagi_2x18650", new Cerceve(X, Y, V(KutuOlcu.PilMontajX, 0, -KutuOlcu.PilMontajSy)), cG);
         double lcdY = KutuOlcu.IH - KutuOlcu.LcdBezelH - KutuOlcu.LcdKartT; // 43.9
         Component2 cLcd = EkleKilitle("STD_LCD2004_I2C", new Cerceve(X, Y, V(KutuOlcu.LcdCx, lcdY, -KutuOlcu.LcdCy)), cG);
+        EkleKilitle("STD_Anahtar_IC125", new Cerceve(X, Y, V(KutuOlcu.AnahtarCx, KutuOlcu.IH + KutuOlcu.KapakT, -KutuOlcu.AnahtarSy)), cG);
 
         if (uno)
         {
@@ -1634,6 +1651,8 @@ public class Uretec
 
             Ekle("14_Kutu_Kapak", new Cerceve(X, ey, tKapak));
             Ekle("STD_LCD2004_I2C", new Cerceve(X, ey, tLcd));
+            double ay = KutuOlcu.IH + KutuOlcu.KapakT - py, az = -KutuOlcu.AnahtarSy - pz;
+            Ekle("STD_Anahtar_IC125", new Cerceve(X, ey, V(KutuOlcu.AnahtarCx, py + ay * c - az * s, pz + ay * s + az * c)));
             asmDoc.ForceRebuild3(false);
 
             try

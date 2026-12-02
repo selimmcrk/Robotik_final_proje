@@ -17,7 +17,7 @@ Bileşen ölçüleri araştırmadan alındı (bkz. §6). Araştırmayı Gemini 4
 | Ekranın yeri | **Kutunun kapağına gömülü** | Arduino ile LCD arasında yalnız 4 kısa I²C kablosu olur (5V, GND, SDA, SCL). Ayrı bir kutu ikinci bir kablo demeti, ikinci bir muhafaza ve ikinci bir montaj demektir; besleme ve I²C hattı da uzar. Kutu masada kolun yanında durduğu için kapaktaki ekran rahat okunur. Kapak 4 vidayla açılır; LCD kablosu 20 cm Dupont olduğundan kapak, ekran bağlıyken kutunun yanına yatırılabilir. Böylece içerideki kablolara rahatça ulaşılır. |
 | Ekran tipi | **LCD 2004 (20×4) + PCF8574 I²C** | "4×16" (1604) Türkiye'de I²C modüllü olarak az bulunuyor. 2004 yaygın; aynı 4 satırı verir ve satır başına 20 karakter, `AB=123.4mm` gibi satırlara yer bırakır. Kapaktaki pencere iki ekrana da uyar: 1604'ün görüntü alanı daha dar, delik aralığı farklıdır (82×55). |
 | Kart | **Arduino Uno R3** (kutuya ayak üstüne vidalanır) | Nano kullanılırsa: Uno ayaklarına vidalanan **15_Nano_Plakasi** üstüne mini breadboard, Nano da onun üstüne takılır. USB penceresi iki kartın soketine de uyar. |
-| Besleme | 2×18650 seri (7.4 V nominal, 8.4 V dolu) → KCD1 anahtar → **VIN** | Uno ve Nano VIN için 7–12 V ister. Pil 7 V'un altına inince 5 V hattı kararsızlaşır. Daha uzun çalışma için 5 V'luk bir step-down çevirici ile 5V pini beslenebilir (opsiyonel). Şarj harici 2S şarj cihazıyla yapılır ya da hücreler çıkarılıp şarj edilir. 2S BMS kartı (HX-2S, ~46×20×3.5) opsiyoneldir. |
+| Besleme | 2×18650 seri (7.4 V nominal, 8.4 V dolu) → on-off anahtar (kapakta, R6) → **VIN** | Uno ve Nano VIN için 7–12 V ister. Pil 7 V'un altına inince 5 V hattı kararsızlaşır. Daha uzun çalışma için 5 V'luk bir step-down çevirici ile 5V pini beslenebilir (opsiyonel). Şarj harici 2S şarj cihazıyla yapılır ya da hücreler çıkarılıp şarj edilir. 2S BMS kartı (HX-2S, ~46×20×3.5) opsiyoneldir. |
 | Kod yükleme | Sol duvarda **USB penceresi** 19×18.5 | Uno'nun USB-B soketine, plakadaki Nano'nun mini-USB soketine ve kablo fişlerinin plastik başına yetecek büyüklükte. Kart kutudan çıkarılmadan kod yüklenir. DC jack için de ayrı pencere var. |
 
 ## 2. Koordinatlar
@@ -40,7 +40,7 @@ Bileşen ölçüleri araştırmadan alındı (bkz. §6). Araştırmayı Gemini 4
 | Pil yatağı çerçevesi | Pil yatağının oturduğu iç alan sx 9…91, sy 0…47 (ön duvar bir kenar; ön-sol köşe kolonuyla çakışmasın diye sağa kaydırıldı). Çerçeve duvarları 2 kalın, 8 yüksek (Y 0…8): sol sx 7…9, sağ sx 91…93, arka sy 47…49; sx 7…93 boyunca |
 | Pil kelepçe yarıkları (4) | Tabanda 3 × 4 boydan boya yarık (Y −3.5…1): sx 35…38 ve 62…65; sy 2…6 ve 41…45. Pil yatağı kablo bağıyla tabana bağlanır |
 | Breadboard cebi | Çerçeve 1.5 yüksek (Y 0…1.5), 1.5 kalın. İç alan sx 100…147.6, sy 62…97.6 (breadboard 47×35 + 0.6 pay). Çerçeve dış kenarı iç alanın 1.5 dışında |
-| Güç anahtarı | Ön duvarda KCD1 kesimi 19.2 × 13.2: sx 140.4…159.6, Y 30…43.2 |
+| Güç anahtarı | R6'da kapağa taşındı (bkz. §9). Ön duvardaki KCD1 kesimi kaldırıldı |
 | Kablo girişi | Sağ duvarda Ø12 delik, merkez sy 100, Y 40 |
 | Kablo bağı kulağı | Blok sx 152…162, sy 96…104, Y 0…8. Ortasında sy yönünde boydan boya 4 × 2.5 yarık: sx 155…159, Y 4…6.5 |
 | SIFIRLA butonu | Kapakta (bkz. §4) |
@@ -93,7 +93,7 @@ Montaj: `00_Kutu_Montaj_Uno` ve `00_Kutu_Montaj_Nano`. Hepsi birim rotasyonla, (
 | 2'li 18650 pil yatağı, seri, kablolu | 1 |
 | Mini breadboard 170 delik | 1 |
 | LCD 2004 + PCF8574 I²C modülü | 1 |
-| KCD1 mini rocker anahtar (kesim 19.2 × 13.2) | 1 |
+| IC125B-S yuvarlak mini on-off anahtar (kapakta Ø15.2) | 1 |
 | PBS-110 Ø7 buton (SIFIRLA) | 1 |
 | M3×10 (kapak) | 4 |
 | M3×6 (Uno) | 4 |
@@ -152,3 +152,12 @@ Kanallar tabana basılı U şeklindedir: duvarlar 1.5 kalın, 9 yüksek (Y 0…9
 - M3 fiberli somun: 2 adet
 - Ø6×2 neodimyum mıknatıs: 4 adet
 - Kapağı bağlamak için M3×10 vidalar artık gerekmiyor.
+
+## 9. R6: Kapakta on-off anahtar
+
+- **Yer:** Kapağın üstü, merkez (sx 35, sy 75). SIFIRLA butonunun arkasında, LCD penceresinin solunda.
+- **Delik:** Ø15.2, IC125B-S için (≈ Ø15). IC133 alınırsa (≈ Ø20) `KutuOlcu.AnahtarD = 20.2` yapılır. İki ölçü de muadil ürünlerden (direnc.net DC125B ve DC133) alındı; doğrulanmadı.
+- **Kapak inceltmesi:** Delik çevresinde alttan Ø26 cep açılır, cepte panel kalınlığı 1.5 mm kalır. Bu tür yuvarlak anahtarların tırnakları yaklaşık 0.8–2 mm'lik panelde tutar; 3 mm'lik kapakta tutmayabilir.
+- **Ön duvar:** Eski KCD1 kesimi (19.2 × 13.2) kaldırıldı.
+- **Kablolar:** Anahtarın kabloları kapak açılırken esneyecek kadar uzun bırakılır (≈ 15 cm). Kablolar arka kanala (K2) doğru yönlendirilir.
+- **Doğrulama:** Anahtarın basit modeli (flanş Ø18 × 2, gövde Ø15 × 18) Uno ve Nano montajlarında girişimsiz. Menteşe testinde de 0°–110° aralığında girişim yok.

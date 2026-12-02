@@ -7,6 +7,14 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.2.1] - 2026-12-02 (R6: Kapakta on-off anahtar)
+
+### Değişenler
+- **Güç anahtarı kapağa taşındı:** Önceden ön duvardaydı, şimdi kapağın üstünde. Yuvarlak mini anahtar (IC125B-S) için Ø15.2 delik açıldı. IC133 için delik `AnahtarD = 20.2` yapılarak büyütülür.
+- **Kapak inceltmesi:** Anahtarın tırnakları tutsun diye delik çevresinde kapak alttan 1.5 mm'ye inceltildi (Ø26 cep).
+- **Ön duvar:** Eski KCD1 kesimi kaldırıldı.
+- **Montaj modeli:** Anahtarın basit modeli eklendi. Kutu montajlarında ve menteşe testinde (0–110°) girişim 0.
+- **Parça listesi ve rapor:** Anahtar satırları KCD1 yerine IC125B-S ve kapak konumuyla güncellendi.
 ## [1.2.0] - 2026-12-02 (R5: Kapalı kablo tünelleri ve menteşeli kutu kapağı)
 
 ### Eklenenler

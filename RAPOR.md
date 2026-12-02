@@ -1242,7 +1242,7 @@ Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D
 | 2'li 18650 yatak (seri, açık) | 74–78 × 40–46 × 15–21 (kalıba göre) | Orta. Kutudaki çerçeve iç ölçüsü 82 × 47 |
 | Mini breadboard 170 | 47 × 35 × 8.5 | Yüksek |
 | LCD 2004 + I²C | Kart 98 × 60, delikler 93 × 55, görüntü alanı 76 × 25.2, kalınlık ~13–14.5 | Yüksek. Bezel ve konum doğrulanmadı |
-| KCD1 mini rocker | Panel kesimi 19.2 × 13.2 | Yüksek |
+| IC125B-S / IC133 mini anahtar (yuvarlak) | ≈ Ø15 / ≈ Ø20 (muadil DC125B / DC133) | Düşük; kumpasla ölçülecek |
 
 #### Kutu (13_Kutu_Govde) ve kapak (14_Kutu_Kapak)
 
@@ -1251,14 +1251,14 @@ Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D
 - **Pil yatağı:** 8 mm yüksek çerçevede durur; tabandaki 4 yarıktan geçen kablo bağıyla bağlanır. Breadboard 1.5 mm'lik çerçeveli cebe çift taraflı bantla yapışır.
 - **Kod yükleme:** Sol duvarda **USB penceresi** 19 × 18.5 ve **DC jack penceresi** 12 × 13 var. Kart kutudan çıkarılmadan kod atılır. Pencere hem Uno'nun USB-B fişine hem plakadaki Nano'nun mini-USB fişine uyar.
 - **Koldan gelen kablolar ve iç kablo kanalları (R5):** Eski Ø12 kablo girişi ve kablo bağı kulağı kaldırıldı. Yerine sağ duvarda doğrudan **K1** kanalına açılan **11 × 8 dikdörtgen pencere** (sy 92…103, Y 1…9) açıldı. Tabanda U kesitli, 1.5 mm duvarlı ve 9 mm yüksekliğinde iki iç kablo kanalı bulunur: **K1** (sağ duvar boyunca, iç genişlik 8.5 mm, ön ucu sy 10'da anahtar ve pile açık) ve **K2** (arka duvar boyunca, iç genişlik 8 mm, sol ucu sx 78'de Uno dijital header'ına açık). K1 ve K2 sağ arka köşede L şeklinde birleşir; duvarlarında breadboard'a ve öne bakan 6 mm'lik **tarak çıkışları** vardır (K1'de sy 30…36 ve 75…81; K2'de sx 100…106 ve 125…131). Kanalların üstüne ayrı basılan ve yerine oturan iki kapak kapanır: `16_Kutu_Kanal_Kapagi_Sag` ve `17_Kutu_Kanal_Kapagi_Arka` (kalınlık 1.6 mm, altında 1.5 mm yön veren dil).
-- **Güç ve buton:** Ön duvarda KCD1 güç anahtarı. Kapakta Ø7.2 **SIFIRLA** butonu (PBS-110).
+- **Güç ve buton:** Kapağın üstünde **on-off anahtar** var (R6). Kapaktaki delik Ø15.2; tırnaklar tutsun diye delik çevresindeki Ø26'lık alanda kapak alttan 1.5 mm'ye inceltildi. IC133 için delik 20.2 yapılır. Kapakta ayrıca Ø7.2 **SIFIRLA** butonu (PBS-110) var.
 - **Menteşeli kapak ve mıknatıslı kilit (R5):** Eski 4 adet M3×10 kapak vidası (ve kapaktaki vida delikleri/havşaları) kaldırıldı. Kapak arka kenarda **2 menteşe** (Menteşe A ve B, eksen sy = 122, Y = 54) ile gövdeye bağlanır; her menteşede gövde–kapak–gövde sırasıyla 3 parmak (aralarında 0.5 mm boşluk), Ø8 silindir ve Ø3.3 delik vardır. Pim olarak **2× M3×30 imbus vida** ve **2× M3 fiberli somun** kullanılır. Kapak arka kenarından açılır ve SolidWorks'te LCD bağlıyken **110°'ye kadar** (0°, 30°, 60°, 90°, 110°) girişim 0 olarak test edilmiştir. Kapağı kapalı tutmak için ön iki köşe kolonunda ve kapağın altında (merkezler (4, 4) ve (166, 4), Ø6.2 cepler) toplam **4× Ø6×2 neodimyum mıknatıs** (çekecek kutup yönünde yapıştırılır) bulunur. Ön duvarın üst kenarında kapağı kaldırmak için **20 × 5 parmak tutamağı** (sx 75…95, Y 50…55) vardır. LCD, kapağın altındaki 4 ayağa (9.5 yüksek) M2.5×6 vidayla tutturulur; ekran 82 × 32 pencereden görünür. Kapak üst yüzü tablaya gelecek şekilde ters basılır.
 - **Nano kullanılırsa:** 15_Nano_Plakasi Uno ayaklarına M3×8 ile vidalanır. Mini breadboard plakadaki cebe, Nano da breadboard'a takılır; mini-USB soketi aynı pencereye bakar.
 - **Doğrulama:** SolidWorks'te iki montaj üretildi (`00_Kutu_Montaj_Uno`, `00_Kutu_Montaj_Nano`). İkisinde de girişim 0; menteşe testi 110°'ye kadar girişim 0 verdi. Doğrulanmayanlar: mıknatıs tutma kuvveti (kapak, LCD ile birlikte tahmini ~80 g) ve menteşe parmaklarının baskı toleransı (sıkı gelirse Ø3.3 delikler 3.4'e büyütülür).
 
 #### Besleme
 
-2×18650 seri bağlanır (dolu 8.4 V, nominal 7.4 V). Hat şöyle: pil → KCD1 anahtar → Arduino **VIN** (ya da DC jack). VIN girişi 7–12 V ister.
+2×18650 seri bağlanır (dolu 8.4 V, nominal 7.4 V). Hat şöyle: pil → kapaktaki on-off anahtar → Arduino **VIN** (ya da DC jack). VIN girişi 7–12 V ister.
 
 - Pil 7 V'un altına inince 5 V hattı kararsızlaşır. Bu durumda hücreler şarj edilmeli.
 - LCD arka ışığıyla birlikte daha uzun ve kararlı çalışma için 5 V'luk bir step-down çevirici ile **5V** pini beslenebilir (opsiyonel).
@@ -1378,7 +1378,7 @@ Kaplin ve vida boylarıyla ilgili notlar (R3):
 | LCD ekran | **2004 (20×4) + PCF8574 I²C modülü**, kart 98 × 60, delik aralığı 93 × 55; kapağa M2.5×6 ile | 1 | Ortak |
 | Pil | 18650 Li-ion, **korumasız düz başlı (65 mm)** | 2 | Ortak |
 | Pil yatağı | 2'li 18650, seri, kablolu açık tip (≤ 82 × 47) | 1 | Ortak |
-| Güç anahtarı | KCD1 mini rocker, panel kesimi 19.2 × 13.2 | 1 | Ortak |
+| Güç anahtarı | IC125B-S yuvarlak mini on-off anahtar (≈ Ø15; IC133 ≈ Ø20 de olur). Kutu kapağının üstünde Ø15.2 delik (R6) | 1 | Ortak |
 | Mini breadboard | 170 delik, 47 × 35 × 8.5 | 1 | Ortak |
 | Opsiyonel | 2S BMS (HX-2S), 5 V step-down, 2S 8.4 V şarj cihazı | — | Ortak |
 | Kablo | 26–28 AWG silikon tek damar, renkli; kablo kanallarından geçer. Pot varyantı kolonda 6 damar, AS5600 varyantı 9 damar; uzuv başına + servis halkaları ~0.6–1 m (tahmini) | 1 set | Ortak |
@@ -1501,6 +1501,8 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
   - Kutu kodunu Gemini 4 Neon High yazdı.
   - Rapor metinlerini Gemini 4 Neon Medium güncelledi.
   - Kol tünelleri, tasarım, inceleme ve SolidWorks doğrulamasını Opus 5.5 yaptı.
+
+**R6 (2026-12-02):** Güç anahtarı ön duvardan kapağın üstüne taşındı. Delik Ø15.2 (IC125B-S); IC133 için Ø20.2. Delik çevresinde kapak alttan 1.5 mm'ye inceltildi. Ön duvardaki KCD1 kesimi kaldırıldı. Girişim 0; menteşe 0–110° aralığında temiz.
 
 Aşağıda bölüm yazarlarının notları yer alır. R2 öncesi notlardaki eski değerler (M8×50, 07 kaplin, lokma set vidası, 31.6 vb.) R3 ile geçersizdir.
 
