@@ -102,3 +102,53 @@ Montaj: `00_Kutu_Montaj_Uno` ve `00_Kutu_Montaj_Nano`. Hepsi birim rotasyonla, (
 | Kablo bağı | 3 |
 | Dupont dişi–dişi 20 cm (LCD) | 4 |
 | Opsiyonel: 2S BMS (HX-2S), 5 V step-down | — |
+
+## 8. R5 değişiklikleri: menteşeli kapak, mıknatıslı kilit ve iç kablo kanalları
+
+Bu bölüm §3 ve §4'teki bazı unsurların yerini alır. Koordinatlar §2'deki gibidir.
+
+### 8.1 Kaldırılanlar
+- **Gövde (13):** Arka iki köşe kolonu kalkıyor (sol arka 0…8 × 107…115, sağ arka 162…170 × 107…115). Ön iki kolondaki Ø2.5 kılavuz delikleri, sağ duvardaki Ø12 kablo girişi ve kablo bağı kulağı (yarığıyla birlikte) da kalkıyor.
+- **Kapak (14):** 4 köşe vida deliği ve havşaları kalkıyor.
+
+### 8.2 Menteşe (arka kenarda, 2 adet)
+- **Eksen:** X boyunca, sy = **122**, Y = **54**. Pim olarak M3×30 imbus vida ve M3 fiberli somun kullanılır. Bütün parmak delikleri Ø3.3.
+- **Menteşe A ve B:** Her birinde 3 parmak vardır: gövde – kapak – gövde. Parmaklar arasında 0.5 mm boşluk bırakılır.
+  - Menteşe A: gövde parmakları sx 15…23 ve 32…40, kapak parmağı sx 23.5…31.5.
+  - Menteşe B: gövde parmakları sx 130…138 ve 147…155, kapak parmağı sx 138.5…146.5.
+- **Gövde parmağı:** Ø8 silindir (eksen etrafında, Y 50…58, sy 118…126). Altında arka duvara bağlanan gövde: sy 117.5…122, Y 46…54.
+- **Kapak parmağı:** Kapağın kendi koordinatında (kapak Y 0…3; montajda Y + 55) Ø8 silindir, merkezi (sy 122, Y −1). Kapağın arka kenarına bağlanan gövde: sy 117.5…122, Y −1…3.
+- **Kapak baskısı:** Kapak üst yüzü (Y 3) tablaya gelecek şekilde, ters basılır. Parmak silindirinin üstü (Y 3) kapak yüzüyle aynı hizadadır, bu yüzden tablaya oturur.
+- **Kapak açılması:** Kapak arka eksen etrafında döner, ön kenarı yukarı kalkar. Kapalıyken arka kenarı duvarın üstüne oturur.
+
+### 8.3 Mıknatıslı kilit ve parmak tutamağı
+- **Mıknatıs cepleri:** Ø6.2, iki ön köşe kolonunun ortasında, (4, 4) ve (166, 4).
+  - Gövdede: Y 52.8…55+1, Ø6×2 mıknatıs için.
+  - Kapakta: alt yüzden Y 0…2.2 (üstte 0.8 et kalır).
+  - Toplam 4 adet Ø6×2 neodimyum mıknatıs, yapıştırılır. **Kutuplar çekecek yönde takılır.**
+- **Parmak tutamağı:** Ön duvarın üst kenarında 20 × 5 çentik (sx 75…95, Y 50…55). Kapağın ön kenarı buradan tutulup kaldırılır.
+
+### 8.4 İç kablo kanalları (gövde 13)
+Kanallar tabana basılı U şeklindedir: duvarlar 1.5 kalın, 9 yüksek (Y 0…9). Üstlerine ayrı basılan kapaklar oturur.
+- **K1 (sağ kanal):** Sağ duvar boyunca uzanır.
+  - Duvarları: sol duvar sx 158.5…160 (sy 10…105.5), sağ duvar sx 168.5…170 (sy 10…115). İç genişlik sx 160…168.5.
+  - Ön ucu (sy 10) açıktır; kablolar oradan anahtara ve pile gider.
+- **K2 (arka kanal):** Arka duvar boyunca uzanır.
+  - Duvarları: ön duvar sy 104…105.5 (sx 78…160), arka duvar sy 113.5…115 (sx 78…170). İç genişlik sy 105.5…113.5.
+  - Sol ucu (sx 78) açıktır ve Uno'nun dijital header'ına bakar. K1 ile sağ arka köşede L şeklinde birleşir.
+- **Tarak çıkışları:** Kanal duvarlarında 6 mm boşluklar.
+  - K1 sol duvarında sy 30…36 (ön tarafa) ve sy 75…81 (breadboard'a).
+  - K2 ön duvarında sx 100…106 ve 125…131 (breadboard'a).
+- **Kablo girişi:** Sağ duvarda dikdörtgen pencere, sy 92…103, Y 1…9 (11 × 8). Pencere doğrudan K1'in içine açılır. Eski Ø12 delik kalkıyor.
+- **16_Kutu_Kanal_Kapagi_Sag:** Plaka sx 158.7…169.8, sy 10…104, kalınlık 1.6. Altında yön veren dil: sx 160.2…168.3, 1.5 derin. Montajda Y 9…10.6.
+- **17_Kutu_Kanal_Kapagi_Arka:** Plaka sx 78…169.8, sy 104…114.8, kalınlık 1.6. Altında dil: sy 105.7…113.3, sx 78.2…168.3, 1.5 derin. Montajda Y 9…10.6.
+
+### 8.5 Doğrulama
+- Uno ve Nano montajlarında girişim 0 olmalı.
+- **Menteşe testi:** Gövde sabitken kapak ve LCD menteşe ekseni etrafında 0°, 30°, 60°, 90° ve 110° açıldığında kapak ile gövde arasında girişim olmamalı.
+
+### 8.6 Ek malzemeler
+- M3×30 imbus vida: 2 adet
+- M3 fiberli somun: 2 adet
+- Ø6×2 neodimyum mıknatıs: 4 adet
+- Kapağı bağlamak için M3×10 vidalar artık gerekmiyor.

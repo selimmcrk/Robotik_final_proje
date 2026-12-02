@@ -7,6 +7,32 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.2.0] - 2026-12-02 (R5: Kapalı kablo tünelleri ve menteşeli kutu kapağı)
+
+### Eklenenler
+- **Robot kolda kapalı kablo tünelleri:** Jumper ve zil teli içinden itilerek geçer; Dupont konnektörü köşeleri döner. Kesit gövdede 9 × 9, yanakta 9 × 7.
+  - **Kollar:** pot portu → yanak tüneli → geçiş bacası → gövde tüneli → yan port.
+  - **Uç efektör:** buton tüneli.
+  - **Kolon ve taret:** dikey ve radyal tünel.
+  - **Taban:** alt boşluğa açılan kablo portu.
+- **Menteşeli kutu kapağı:** 2 menteşe, pim olarak M3×30 vida ve fiberli somun. Kapak 110°'ye kadar girişimsiz açılır (SolidWorks testi).
+- **Mıknatıslı kilit:** 4 adet Ø6×2 mıknatıs. Ön duvarda parmak tutamağı.
+- **Kutu içi kablo kanalları:** Sağ (K1) ve arka (K2) kanal L şeklinde birleşir; tarak çıkışları var. Ayrı basılan kapaklar: `16_Kutu_Kanal_Kapagi_Sag` ve `17_Kutu_Kanal_Kapagi_Arka`.
+- **Üreteç:** Yeni `mentese` modu, kapağın açılma girişim testini çalıştırır. Kapağın 110° açık görseli eklendi.
+- **Belgeler:** `docs/piyasa/REVIZYON_R5.md`, `docs/KUTU_TASARIM.md` §8.
+
+### Değişenler
+- **Kol:** R3'teki açık kablo oyukları (3 mm ağız) kaldırıldı; yerlerine kapalı tüneller geldi. Taban dış yüzündeki oyuk yerine iç port var.
+- **Kutu:**
+  - Kapak vidaları (4× M3×10) kaldırıldı.
+  - Arka köşe kolonları kaldırıldı.
+  - Ø12 kablo deliği ve kablo bağı kulağı yerine 11 × 8 kablo giriş penceresi geldi.
+- **Hırdavat listesi:** M3×10 yerine M3×30, M3 fiberli somun ve mıknatıs eklendi. Tahmini toplam yaklaşık 3,000 TL.
+
+### Doğrulama
+- Bütün kol ve kutu montajlarında girişim 0.
+- Uç noktası ileri kinematikle birebir aynı.
+- Eklem sınırları değişmedi.
 ## [1.1.1] - 2026-12-01 (Sipariş listeleri ve maliyet)
 
 ### Eklenenler

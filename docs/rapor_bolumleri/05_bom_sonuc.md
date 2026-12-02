@@ -24,8 +24,10 @@ Bu liste projedeki **bütün** parçaları tek tabloda toplar. Ayrıntılı öl�
 | 08 | Pot braketi | Plaka 42×24×3, yükseklik 42.6 (plaka altı 39.6), Ø7.4 burç deliği, Ø3.2 tırnak deliği (merkezden 7.8) | PLA, %100 | 4 | P |
 | 09 | Mıknatıs tutucu | Ø18 × 15.5, alttan Ø8.2×12 mil deliği + M3 set vidası, Ø6.15×2.5 mıknatıs cebi | PLA, %100 | 4 | M |
 | 10 | AS5600 braketi | Plaka 42×24×3, yükseklik 33.5 (plaka altı 30.5), pin yarığı | PLA, %100 | 4 | M |
-| 13 | Elektronik kutusu gövdesi (R4) | Dış 175 × 120 × 57.5, duvar 2.5; Uno ayakları, pil çerçevesi, breadboard cebi, USB/DC pencereleri, KCD1 kesimi, Ø12 kablo girişi + kablo bağı kulağı | PLA, 3 duvar, %20 | 1 | Ortak |
-| 14 | Kutu kapağı (R4) | 175 × 120 × 3; LCD penceresi 82 × 32, 4 LCD ayağı (9.5), SIFIRLA Ø7.2, 4 köşe M3 havşalı | PLA, %20 | 1 | Ortak |
+| 13 | Elektronik kutusu gövdesi (R4/R5) | Dış 175 × 120 × 57.5 (+ arka menteşe parmakları), duvar 2.5; Uno ayakları, pil çerçevesi, breadboard cebi, USB/DC pencereleri, anahtar kesimi, iç kablo kanalları K1/K2 ve 11 × 8 kablo giriş penceresi, 2 menteşe, mıknatıs cepleri, parmak tutamağı | PLA, 3 duvar, %20 | 1 | Ortak |
+| 14 | Kutu kapağı (R4/R5) | 175 × 120 × 3, **menteşeli**; LCD penceresi 82 × 32, 4 LCD ayağı (9.5), SIFIRLA Ø7.2, 2 mıknatıs cebi | PLA, %20 | 1 | Ortak |
+| 16 | Kutu kanal kapağı, sağ (R5) | 11.1 × 94 × 1.6, altında yön veren dil | PLA | 1 | Ortak |
+| 17 | Kutu kanal kapağı, arka (R5) | 91.8 × 10.8 × 1.6, altında yön veren dil | PLA | 1 | Ortak |
 | 15 | Nano plakası (R4, yalnız Nano) | 69 × 63 × 3, Uno ayaklarına vidalanır, 170'lik breadboard cebi | PLA, %40 | 1 | Nano kullanılırsa |
 
 Toplam filament (tahmini, §2.4):
@@ -83,7 +85,7 @@ Kaplin ve vida boylarıyla ilgili notlar (R3):
 | Mini breadboard | 170 delik, 47 × 35 × 8.5 | 1 | Ortak |
 | Opsiyonel | 2S BMS (HX-2S), 5 V step-down, 2S 8.4 V şarj cihazı | — | Ortak |
 | Kablo | 26–28 AWG silikon tek damar, renkli; kablo kanallarından geçer. Pot varyantı kolonda 6 damar, AS5600 varyantı 9 damar; uzuv başına + servis halkaları ~0.6–1 m (tahmini) | 1 set | Ortak |
-| Montaj malzemesi | Jumper kablolar, 4 adet dişi–dişi Dupont 20 cm (LCD), header'lar, kablo bağları, USB kablosu; kutu vidaları M3×10 ×4, M3×6 ×4 (Uno), M3×8 ×4 (Nano plakası), M2.5×6 ×4 (LCD) | — | Ortak |
+| Montaj malzemesi | Jumper kablolar, 4 adet dişi–dişi Dupont 20 cm (LCD), header'lar, kablo bağları, USB kablosu; kutu menteşe pimi M3×30 ×2 + M3 fiberli somun ×2, Ø6×2 neodimyum mıknatıs ×4, M3×6 ×4 (Uno), M3×8 ×4 (Nano plakası), M2.5×6 ×4 (LCD) | — | Ortak |
 
 ### 5.4 Gerekli araçlar
 

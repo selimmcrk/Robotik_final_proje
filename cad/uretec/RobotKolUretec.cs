@@ -78,26 +78,46 @@ public static class Olcu
     public const double AsBraketPlakaAlt = KaplinAlt + MiknatisTutH + 1.8 + 1.5 + 1.6; // 30.5 (hava boslugu 1.8)
     public const double PlakaKal = 3;
 
-    // --- Kablo kanallari (R3): agiz 3 mm (kablolar tek tek bastirilarak girer), ic 6.5 x 6 ---
-    public const double KanalIcW = 6.5, KanalAgizW = 3.0, KanalDerin = 6.0, KanalDudak = 1.5;
+    // --- Kablo tunelleri (R5): ic 9 x 9 kapali tunel (govde), yanakta 9 x 7. Jumper (Dupont 2.5x2.5x14)
+    // ve zil teli icinden itilerek gecer; 90 derece donuslerde 9x10 kesit 14 mm konnektoru dondurur.
+    public const double TunelW = 9, TunelYanakZ0 = 10, TunelYanakZ1 = 17;
 }
 
 public static class KutuOlcu
 {
-    // --- Elektronik kutusu ic hacim ve duvar (docs/KUTU_TASARIM.md R4) ---
+    // --- Elektronik kutusu ic hacim ve duvar (docs/KUTU_TASARIM.md R5) ---
     public const double IW = 170.0;        // ic genislik (sx)
     public const double ID = 115.0;        // ic derinlik (sy)
     public const double IH = 55.0;         // ic yukseklik (Y)
     public const double T = 2.5;           // duvar ve taban kalinligi
     public const double KapakT = 3.0;      // kapak plaka kalinligi
 
-    // --- Kapak kose kolonlari ve M3 vidalar ---
-    public const double KoseKolon = 8.0;           // ic koselerde 8x8 kare kolon
-    public const double KoseKilavuzD = 2.5;        // govdede M3 kilavuz deligi
-    public const double KoseKilavuzDerin = 12.0;   // kilavuz deligi derinligi
-    public const double KoseVidaD = 3.4;           // kapakta M3 gecis deligi
-    public const double KoseHavsaD = 6.5;          // kapakta M3 bas havsasi
-    public const double KoseHavsaDerin = 1.5;      // havsa derinligi
+    // --- On kose kolonlari (2 adet, miknatis cepli) ---
+    public const double KoseKolon = 8.0;           // on ic koselerde 8x8 kare kolon
+
+    // --- R5: Arka kenar menteseleri (2 adet, A ve B, pim M3x30) ---
+    public const double MentSy = 122.0;            // mentese ekseni plan sy
+    public const double MentY = 54.0;              // mentese ekseni govde Y
+    public const double MentD = 8.0;               // parmak silindir capi
+    public const double MentPimD = 3.3;            // M3 pim deligi capi
+    public const double MentWebSy0 = 117.5, MentWebSy1 = 122.0;        // arka duvara baglanan govde sy
+    public const double MentGovdeWebY0 = 46.0, MentGovdeWebY1 = 54.0;  // govde parmak baglanti Y
+    public const double MentKapakY = -1.0;                             // kapak koordinatinda eksen Y (54 - 55)
+    public const double MentKapakWebY0 = -1.0, MentKapakWebY1 = 3.0;   // kapak parmak baglanti Y
+    public const double MentAGov1X0 = 15.0, MentAGov1X1 = 23.0;
+    public const double MentAKapX0 = 23.5, MentAKapX1 = 31.5;
+    public const double MentAGov2X0 = 32.0, MentAGov2X1 = 40.0;
+    public const double MentBGov1X0 = 130.0, MentBGov1X1 = 138.0;
+    public const double MentBKapX0 = 138.5, MentBKapX1 = 146.5;
+    public const double MentBGov2X0 = 147.0, MentBGov2X1 = 155.0;
+
+    // --- R5: Miknatisli kilit (O6x2, 4 adet) ve parmak tutamagi ---
+    public const double MiknatisCepD = 6.2;
+    public const double MiknatisX1 = 4.0, MiknatisX2 = 166.0, MiknatisSy = 4.0;
+    public const double MiknatisGovdeDerin = 2.2;  // govdede Y 52.8..55+1
+    public const double MiknatisKapakDerin = 2.2;  // kapakta alt yuzden Y 0..2.2
+    public const double TutamakX0 = 75.0, TutamakX1 = 95.0;
+    public const double TutamakY0 = 50.0, TutamakY1 = 55.0;
 
     // --- Arduino Uno yerlesimi ve ayaklari ---
     public const double UnoX0 = 8.0, UnoY0 = 50.0; // Uno kart orijini (plan)
@@ -141,13 +161,35 @@ public static class KutuOlcu
     public const double AnahtarX0 = 140.4, AnahtarX1 = 159.6;
     public const double AnahtarY0 = 30.0, AnahtarY1 = 43.2;
 
-    // --- Sag duvar kablo girisi ve kablo bagi kulagi ---
-    public const double KabloDelikSy = 100.0, KabloDelikY = 40.0, KabloDelikD = 12.0;
-    public const double KulakX0 = 152.0, KulakX1 = 162.0;
-    public const double KulakSy0 = 96.0, KulakSy1 = 104.0;
-    public const double KulakH = 8.0;
-    public const double KulakYarikX0 = 155.0, KulakYarikX1 = 159.0;
-    public const double KulakYarikY0 = 4.0, KulakYarikY1 = 6.5;
+    // --- R5: Ic kablo kanallari (K1 sag, K2 arka), tarak cikislari ve kablo giris penceresi ---
+    public const double KanalH = 9.0;              // kanal duvar yuksekligi (Y 0..9)
+    public const double KanalDuvarT = 1.5;         // kanal duvar kalinligi
+    public const double KanalK1SolX0 = 158.5, KanalK1SolX1 = 160.0;
+    public const double KanalK1SolSy0 = 10.0, KanalK1SolSy1 = 105.5;
+    public const double KanalK1SagX0 = 168.5, KanalK1SagX1 = 170.0;
+    public const double KanalK1SagSy0 = 10.0, KanalK1SagSy1 = 115.0;
+    public const double KanalK2OnSy0 = 104.0, KanalK2OnSy1 = 105.5;
+    public const double KanalK2OnX0 = 78.0, KanalK2OnX1 = 160.0;
+    public const double KanalK2ArkaSy0 = 113.5, KanalK2ArkaSy1 = 115.0;
+    public const double KanalK2ArkaX0 = 78.0, KanalK2ArkaX1 = 170.0;
+    public const double KanalK1Tarak1Sy0 = 30.0, KanalK1Tarak1Sy1 = 36.0;
+    public const double KanalK1Tarak2Sy0 = 75.0, KanalK1Tarak2Sy1 = 81.0;
+    public const double KanalK2Tarak1X0 = 100.0, KanalK2Tarak1X1 = 106.0;
+    public const double KanalK2Tarak2X0 = 125.0, KanalK2Tarak2X1 = 131.0;
+    public const double KabloPencSy0 = 92.0, KabloPencSy1 = 103.0; // sag duvar giris penceresi 11x8
+    public const double KabloPencY0 = 1.0, KabloPencY1 = 9.0;
+
+    // --- R5: Kanal kapaklari (16 sag, 17 arka) ---
+    public const double KanalKapakT = 1.6;         // kapak plaka kalinligi (Y 0..1.6)
+    public const double KanalDilH = 1.5;           // alt yon veren dil derinligi (Y -1.5..0)
+    public const double KKapSagX0 = 158.7, KKapSagX1 = 169.8;
+    public const double KKapSagSy0 = 10.0, KKapSagSy1 = 104.0;
+    public const double KKapSagDilX0 = 160.2, KKapSagDilX1 = 168.3;
+    public const double KKapSagDilSy0 = 10.2, KKapSagDilSy1 = 103.8;
+    public const double KKapArkaX0 = 78.0, KKapArkaX1 = 169.8;
+    public const double KKapArkaSy0 = 104.0, KKapArkaSy1 = 114.8;
+    public const double KKapArkaDilX0 = 78.2, KKapArkaDilX1 = 168.3;
+    public const double KKapArkaDilSy0 = 105.7, KKapArkaDilSy1 = 113.3;
 
     // --- Kapak LCD 2004 penceresi, ayaklari ve SIFIRLA butonu ---
     public const double LcdCx = 115.0, LcdCy = 57.5;     // LCD merkezi (plan)
@@ -471,8 +513,16 @@ public class Uretec
             if (mod == "kutu")
             {
                 KutuGovde(); KutuKapak(); NanoPlakasi();
+                KanalKapagiSag(); KanalKapagiArka();
                 UnoModel(); NanoModel(); PilYatagiModel(); BreadboardModel(); LcdModel();
                 KutuMontaj(true); KutuMontaj(false);
+                sw.CommandInProgress = false;
+                Console.WriteLine("TAMAM");
+                return 0;
+            }
+            if (mod == "mentese")
+            {
+                MenteseTesti();
                 sw.CommandInProgress = false;
                 Console.WriteLine("TAMAM");
                 return 0;
@@ -523,7 +573,8 @@ public class Uretec
         p.Ek(-1, Olcu.FlansH + 1, true, "Masa_Baglanti_Delikleri");
         p.Sk(p.Ust); p.Dikdortgen(-Olcu.FlansR - 2, -7, -Olcu.BoslukR + 2, 7); p.Ek(-1, 20, true, "Kablo_Cikisi");
         // R3: arka (-X) dis yuzde dusey kablo kanali: taretten inen kablolari kablo cikisina indirir (bosluga 2.5 mm duvar)
-        Kanal(p, p.Sag, false, 19, Olcu.UstRulmanUstY + 1, 0, -Olcu.GovdeR, -1, "Kablo_Kanali_Taban", 4.5);
+        // R5: taretten inen kablolar arka (-X) duvardaki porttan alt bosluga girer, kablo cikisindan cikar
+        Tunel(p, p.Sag, -Olcu.TunelW / 2, Olcu.BoslukH - 16, Olcu.TunelW / 2, Olcu.BoslukH - 4, -Olcu.GovdeR - 1, -Olcu.BoslukR + 1, "Kablo_Giris_Portu");
         // yaw mekanik durdurucusu: taban ustunde pim, taret altinda yay kanali (+-YawSinir)
         p.Sk(p.Ust); p.Daire(Olcu.DurdurucuR, 0, Olcu.DurdurucuD / 2);
         p.Ek(Olcu.UstRulmanUstY - 0.5, Olcu.UstRulmanUstY + Olcu.DurdurucuH, false, "Yaw_Durdurucu_Pim");
@@ -560,8 +611,11 @@ public class Uretec
             p.Ek(Olcu.TaretAltY - 1, Olcu.UstRulmanUstY + Olcu.DurdurucuH + 1.0, true, "Yaw_Durdurucu_Kanali");
         }
         // R3 kablo kanallari: +Z yuzunde (omuz sensoru tarafi) dusey kanal, taret ustunde radyal kanal
-        Kanal(p, p.On, false, Olcu.TaretUstY - 5, yA - 13.5, 0, hz, +1, "Kablo_Kanali_Kolon");
-        Kanal(p, p.Ust, false, -Olcu.TaretR - 1, -(hz - Olcu.KanalDerin), 0, Olcu.TaretUstY, +1, "Kablo_Kanali_Taret", 5);
+        // R5 kapali kablo tunelleri: omuz potu girisi (+Z yuzu) -> kolon icinde dusey tunel -> taret icinde radyal tunel -> taret yan yuzu
+        double tw = Olcu.TunelW / 2, ty0 = Olcu.TaretUstY - 10.5, ty1 = Olcu.TaretUstY - 3.5;   // taret tuneli Y 106..113
+        Tunel(p, p.On, -tw, ty0, tw, yA - 13, Olcu.TunelYanakZ0, Olcu.TunelYanakZ1, "Kablo_Tuneli_Kolon");
+        Tunel(p, p.On, -tw, yA - 22, tw, yA - 13, Olcu.TunelYanakZ1 - 1, hz + 1, "Kablo_Portu_Omuz");
+        Tunel(p, p.Ust, -tw, -Olcu.TaretR - 1, tw, -Olcu.TunelYanakZ0, ty0, ty1, "Kablo_Tuneli_Taret");
         p.Eksen(p.On, p.Sag, "AX_TABAN");
         Feature dOmuz = p.Duzlem(p.Ust, yA, "DUZ_OMUZ");
         p.Eksen(dOmuz, p.Sag, "AX_ON");
@@ -619,10 +673,13 @@ public class Uretec
         // R3 kablo kanallari (+Z, sensor tarafi): yanak dis yuzu -> gecis cebi -> govde yan yuzu.
         // Arka uc x=24: ust uzvun catal diski (R20) disinda kalir, kablo buradan servis halkasiyla ust uzva gecer.
         double zo = Olcu.YanakDis;
-        Kanal(p, p.On, true, L - Olcu.YanakBoy - 1, L - 13.5, 0, zo, +1, "Kablo_Kanali_Yanak");
-        Kanal(p, p.On, true, 24, L - 30, 0, h, +1, "Kablo_Kanali_Govde");
-        p.Sk(p.On); p.Dikdortgen(L - Olcu.YanakBoy - 1, -Olcu.KanalIcW / 2, L - 30, Olcu.KanalIcW / 2);
-        p.Ek(h - Olcu.KanalDerin, zo + 1, true, "Kablo_Gecis_Cebi");
+        // R5: kapali tuneller. Pot portu (yanak dis yuzu) -> yanak tuneli -> gecis bacasi -> govde tuneli -> govde yan portu
+        double tw = Olcu.TunelW / 2, z0 = Olcu.TunelYanakZ0, z1 = Olcu.TunelYanakZ1;
+        Tunel(p, p.On, L - 22, -tw, L - 13.5, tw, z1 - 1, zo + 1, "Kablo_Portu_Pot");
+        Tunel(p, p.On, L - 35, -tw, L - 13.5, tw, z0, z1, "Kablo_Tuneli_Yanak");
+        Tunel(p, p.On, L - 35, -tw, L - 25, tw, -tw, z1, "Kablo_Gecis_Bacasi");
+        Tunel(p, p.On, 24, -tw, L - 25, tw, -tw, tw, "Kablo_Tuneli_Govde");
+        Tunel(p, p.On, 24, -tw, 34, tw, tw - 0.5, h + 1, "Kablo_Portu_Govde");
         p.Eksen(p.Ust, p.Sag, "AX_ARKA");
         Feature dOn = p.Duzlem(p.Sag, L, "DUZ_ON_EKSEN");
         p.Eksen(dOn, p.Ust, "AX_ON");
@@ -658,7 +715,9 @@ public class Uretec
         p.Sk(p.Ust); p.Daire(40, 0, 7.2 / 2); p.Ek(-g - 1, g + 1, true, "Buton_Deligi");
         p.Sk(p.Ust); p.Daire(40, 0, 6.0); p.Ek(-g - 1, g - 2.5, true, "Buton_Cebi");   // panel 2.5 mm (PBS-110 maks. 3.0)
         // R3: buton kablosu kanali (+Z yan yuz, buton cebine baglanir)
-        Kanal(p, p.On, true, 24, 40, 0, h, +1, "Kablo_Kanali");
+        // R5: buton kablosu tuneli (buton cebinden govde yan portuna)
+        Tunel(p, p.On, 24, -Olcu.TunelW / 2, 40, Olcu.TunelW / 2, -Olcu.TunelW / 2, Olcu.TunelW / 2, "Kablo_Tuneli");
+        Tunel(p, p.On, 24, -Olcu.TunelW / 2, 32, Olcu.TunelW / 2, Olcu.TunelW / 2 - 0.5, h + 1, "Kablo_Portu");
         p.Eksen(p.Ust, p.Sag, "AX_ARKA");
         p.Kaydet(PRT, STL);
     }
@@ -717,19 +776,11 @@ public class Uretec
         p.Kaydet(PRT, null);
     }
 
-    // ---------------- KABLO KANALI ----------------
-    // Duz kanal: 'plane' uzerinde kanal boyunca [a0,a1], genislik ekseni merkez c; yuzey 'yuz', derinlik 'yon' (+1: normal yonunde yuzey).
-    // boyX=true: kanal sketch x boyunca uzanir (genislik sketch y'de), aksi halde sketch y boyunca.
-    static void Kanal(Parca p, Feature plane, bool boyX, double a0, double a1, double c, double yuz, int yon, string isim, double derin = Olcu.KanalDerin)
+    // ---------------- KABLO TUNELI (R5) ----------------
+    // Dikdortgen kesitli kapali tunel/port: plane uzerinde (x0,y0)-(x1,y1), normal boyunca [z0,z1] kesilir.
+    static void Tunel(Parca p, Feature plane, double x0, double y0, double x1, double y1, double z0, double z1, string isim)
     {
-        double wi = Olcu.KanalIcW / 2, wa = Olcu.KanalAgizW / 2;
-        double dib = yuz - yon * derin, dudak = yuz - yon * Olcu.KanalDudak;
-        Action<double> dik = (w) =>
-        {
-            if (boyX) p.Dikdortgen(a0, c - w, a1, c + w); else p.Dikdortgen(c - w, a0, c + w, a1);
-        };
-        p.Sk(plane); dik(wi); p.Ek(Math.Min(dib, dudak), Math.Max(dib, dudak), true, isim + "_Ic");
-        p.Sk(plane); dik(wa); p.Ek(Math.Min(dudak, yuz + yon * 1.0) - (yon > 0 ? 0.1 : 0), Math.Max(dudak, yuz + yon * 1.0) + (yon < 0 ? 0.1 : 0), true, isim + "_Agiz");
+        p.Sk(plane); p.Dikdortgen(x0, y0, x1, y1); p.Ek(z0, z1, true, isim);
     }
 
     // ---------------- 08 POT BRAKETI ----------------
@@ -1102,7 +1153,7 @@ public class Uretec
         Console.WriteLine("Montaj kaydedildi: " + ay);
     }
 
-    // ================ ELEKTRONIK KUTUSU (docs/KUTU_TASARIM.md R4) ================
+    // ================ ELEKTRONIK KUTUSU (docs/KUTU_TASARIM.md R5) ================
 
     // ---------------- 13 KUTU GOVDE ----------------
     static void KutuGovde()
@@ -1113,21 +1164,17 @@ public class Uretec
         p.Sk(p.Ust); p.Dikdortgen(-T, -T, IW + T, ID + T); p.Ek(-T, IH, false, "Kabuk");
         p.Sk(p.Ust); p.Dikdortgen(0, 0, IW, ID); p.Ek(0, IH + 1, true, "Ic_Bosluk");
 
-        // 4 kose kolonu (8x8, Y 0..IH) ve O2.5 kilavuz delikleri (Y IH-12..IH+1)
-        double c = KutuOlcu.KoseKolon, ch = c / 2;
+        // R5: Yalniz on iki kose kolonu (8x8, Y 0..IH) ve O6.2 miknatis cepleri (Y 52.8..IH+1)
+        double c = KutuOlcu.KoseKolon;
         p.Sk(p.Ust);
         p.Dikdortgen(0, 0, c, c);
         p.Dikdortgen(IW - c, 0, IW, c);
-        p.Dikdortgen(0, ID - c, c, ID);
-        p.Dikdortgen(IW - c, ID - c, IW, ID);
         p.Ek(0, IH, false, "Kose_Kolonlari");
-        double kr = KutuOlcu.KoseKilavuzD / 2;
+        double mr = KutuOlcu.MiknatisCepD / 2;
         p.Sk(p.Ust);
-        p.Daire(ch, ch, kr);
-        p.Daire(IW - ch, ch, kr);
-        p.Daire(ch, ID - ch, kr);
-        p.Daire(IW - ch, ID - ch, kr);
-        p.Ek(IH - KutuOlcu.KoseKilavuzDerin, IH + 1, true, "Kose_Kilavuz_Delikleri");
+        p.Daire(KutuOlcu.MiknatisX1, KutuOlcu.MiknatisSy, mr);
+        p.Daire(KutuOlcu.MiknatisX2, KutuOlcu.MiknatisSy, mr);
+        p.Ek(IH - KutuOlcu.MiknatisGovdeDerin, IH + 1, true, "Miknatis_Cepleri");
 
         // 4 Uno ayagi (O6, Y 0..6) ve O2.5 kilavuz delikleri (Y 0.5..7, taban kapali kalir)
         p.Sk(p.Ust);
@@ -1184,18 +1231,69 @@ public class Uretec
         p.Dikdortgen(KutuOlcu.AnahtarX0, KutuOlcu.AnahtarY0, KutuOlcu.AnahtarX1, KutuOlcu.AnahtarY1);
         p.Ek(-1, T + 1, true, "Guc_Anahtari_Kesimi");
 
-        // Sag duvar O12 kablo girisi (Sag duzlem: X = IW..IW+T)
-        p.Sk(p.Sag);
-        p.Daire(KutuOlcu.KabloDelikSy, KutuOlcu.KabloDelikY, KutuOlcu.KabloDelikD / 2);
-        p.Ek(IW - 1, IW + T + 1, true, "Kablo_Girisi");
+        // R5: On duvar ust kenarinda parmak tutamagi centigi (20x5, sx 75..95, Y 50..55)
+        Tunel(p, p.On, KutuOlcu.TutamakX0, KutuOlcu.TutamakY0, KutuOlcu.TutamakX1, KutuOlcu.TutamakY1 + 1,
+            -1, T + 1, "Parmak_Tutamagi");
 
-        // Kablo bagi kulagi ve sy yonunde 4x2.5 yarigi (On duzlem: Z = -sy)
+        // R5: Arka duvarda 2 mentese (A ve B), her birinde 2 govde parmagi + O3.3 pim deligi
+        string[] mAd = new string[] { "A", "B" };
+        double[][] mX = new double[][]
+        {
+            new double[] { KutuOlcu.MentAGov1X0, KutuOlcu.MentAGov1X1, KutuOlcu.MentAGov2X0, KutuOlcu.MentAGov2X1 },
+            new double[] { KutuOlcu.MentBGov1X0, KutuOlcu.MentBGov1X1, KutuOlcu.MentBGov2X0, KutuOlcu.MentBGov2X1 }
+        };
+        for (int i = 0; i < 2; i++)
+        {
+            string adM = mAd[i];
+            double[] xs = mX[i];
+            // Parmak 1: once arka duvara baglanan govde, sonra O8 silindir
+            p.Sk(p.Sag);
+            p.Dikdortgen(KutuOlcu.MentWebSy0, KutuOlcu.MentGovdeWebY0, KutuOlcu.MentWebSy1, KutuOlcu.MentGovdeWebY1);
+            p.Ek(xs[0], xs[1], false, "Mentese_" + adM + "_Govde1");
+            p.Sk(p.Sag);
+            p.Daire(KutuOlcu.MentSy, KutuOlcu.MentY, KutuOlcu.MentD / 2);
+            p.Ek(xs[0], xs[1], false, "Mentese_" + adM + "_Silindir1");
+            // Parmak 2
+            p.Sk(p.Sag);
+            p.Dikdortgen(KutuOlcu.MentWebSy0, KutuOlcu.MentGovdeWebY0, KutuOlcu.MentWebSy1, KutuOlcu.MentGovdeWebY1);
+            p.Ek(xs[2], xs[3], false, "Mentese_" + adM + "_Govde2");
+            p.Sk(p.Sag);
+            p.Daire(KutuOlcu.MentSy, KutuOlcu.MentY, KutuOlcu.MentD / 2);
+            p.Ek(xs[2], xs[3], false, "Mentese_" + adM + "_Silindir2");
+            // O3.3 pim deligi (tum mentese X araligi boyunca)
+            p.Sk(p.Sag);
+            p.Daire(KutuOlcu.MentSy, KutuOlcu.MentY, KutuOlcu.MentPimD / 2);
+            p.Ek(xs[0] - 1, xs[3] + 1, true, "Mentese_" + adM + "_Pim_Deligi");
+        }
+
+        // R5: Ic kablo kanallari K1 (sag) ve K2 (arka), duvarlar Y 0..9
+        double kh = KutuOlcu.KanalH;
         p.Sk(p.Ust);
-        p.Dikdortgen(KutuOlcu.KulakX0, KutuOlcu.KulakSy0, KutuOlcu.KulakX1, KutuOlcu.KulakSy1);
-        p.Ek(0, KutuOlcu.KulakH, false, "Kablo_Bagi_Kulagi");
-        p.Sk(p.On);
-        p.Dikdortgen(KutuOlcu.KulakYarikX0, KutuOlcu.KulakYarikY0, KutuOlcu.KulakYarikX1, KutuOlcu.KulakYarikY1);
-        p.Ek(-KutuOlcu.KulakSy1 - 1, -KutuOlcu.KulakSy0 + 1, true, "Kablo_Bagi_Yarigi");
+        p.Dikdortgen(KutuOlcu.KanalK1SolX0, KutuOlcu.KanalK1SolSy0, KutuOlcu.KanalK1SolX1, KutuOlcu.KanalK1SolSy1);
+        p.Ek(0, kh, false, "Kanal_K1_Sol");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KanalK1SagX0, KutuOlcu.KanalK1SagSy0, KutuOlcu.KanalK1SagX1, KutuOlcu.KanalK1SagSy1);
+        p.Ek(0, kh, false, "Kanal_K1_Sag");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KanalK2OnX0, KutuOlcu.KanalK2OnSy0, KutuOlcu.KanalK2OnX1, KutuOlcu.KanalK2OnSy1);
+        p.Ek(0, kh, false, "Kanal_K2_On");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KanalK2ArkaX0, KutuOlcu.KanalK2ArkaSy0, KutuOlcu.KanalK2ArkaX1, KutuOlcu.KanalK2ArkaSy1);
+        p.Ek(0, kh, false, "Kanal_K2_Arka");
+
+        // R5: Tarak cikislari (6 mm bosluklar; tabani kesmeden Y 0..9.5)
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KanalK1SolX0 - 0.5, KutuOlcu.KanalK1Tarak1Sy0, KutuOlcu.KanalK1SolX1 + 0.5, KutuOlcu.KanalK1Tarak1Sy1);
+        p.Dikdortgen(KutuOlcu.KanalK1SolX0 - 0.5, KutuOlcu.KanalK1Tarak2Sy0, KutuOlcu.KanalK1SolX1 + 0.5, KutuOlcu.KanalK1Tarak2Sy1);
+        p.Ek(0, kh + 0.5, true, "Kanal_K1_Tarak");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KanalK2Tarak1X0, KutuOlcu.KanalK2OnSy0 - 0.5, KutuOlcu.KanalK2Tarak1X1, KutuOlcu.KanalK2OnSy1 + 0.5);
+        p.Dikdortgen(KutuOlcu.KanalK2Tarak2X0, KutuOlcu.KanalK2OnSy0 - 0.5, KutuOlcu.KanalK2Tarak2X1, KutuOlcu.KanalK2OnSy1 + 0.5);
+        p.Ek(0, kh + 0.5, true, "Kanal_K2_Tarak");
+
+        // R5: Sag duvar kablo giris penceresi (sy 92..103, Y 1..9; hem K1 sag duvarini hem kutu duvarini keser)
+        Tunel(p, p.Sag, KutuOlcu.KabloPencSy0, KutuOlcu.KabloPencY0, KutuOlcu.KabloPencSy1, KutuOlcu.KabloPencY1,
+            KutuOlcu.KanalK1SagX0 - 1, IW + T + 1, "Kablo_Girisi");
 
         p.Eksen(p.On, p.Sag, "AX");
         p.Kaydet(PRT, STL);
@@ -1209,21 +1307,34 @@ public class Uretec
         // Kapak plakasi (Y 0..3)
         p.Sk(p.Ust); p.Dikdortgen(-T, -T, IW + T, ID + T); p.Ek(0, kt, false, "Kapak_Plakasi");
 
-        // Kose vida delikleri (O3.4 boydan boya) ve ustten havsalar (O6.5 x 1.5)
-        double ch = KutuOlcu.KoseKolon / 2;
-        double vr = KutuOlcu.KoseVidaD / 2, hr = KutuOlcu.KoseHavsaD / 2;
+        // R5: On iki kosede alt yuzden O6.2 miknatis cepleri (Y 0..2.2, ustte 0.8 et kalir)
+        double mr = KutuOlcu.MiknatisCepD / 2;
         p.Sk(p.Ust);
-        p.Daire(ch, ch, vr);
-        p.Daire(IW - ch, ch, vr);
-        p.Daire(ch, ID - ch, vr);
-        p.Daire(IW - ch, ID - ch, vr);
-        p.Ek(-1, kt + 1, true, "Kose_Vida_Delikleri");
-        p.Sk(p.Ust);
-        p.Daire(ch, ch, hr);
-        p.Daire(IW - ch, ch, hr);
-        p.Daire(ch, ID - ch, hr);
-        p.Daire(IW - ch, ID - ch, hr);
-        p.Ek(kt - KutuOlcu.KoseHavsaDerin, kt + 1, true, "Kose_Havsalari");
+        p.Daire(KutuOlcu.MiknatisX1, KutuOlcu.MiknatisSy, mr);
+        p.Daire(KutuOlcu.MiknatisX2, KutuOlcu.MiknatisSy, mr);
+        p.Ek(-1, KutuOlcu.MiknatisKapakDerin, true, "Miknatis_Cepleri");
+
+        // R5: Arka kenarda 2 kapak mentese parmagi (A ve B) + O3.3 pim delikleri
+        string[] mAd = new string[] { "A", "B" };
+        double[][] mX = new double[][]
+        {
+            new double[] { KutuOlcu.MentAKapX0, KutuOlcu.MentAKapX1 },
+            new double[] { KutuOlcu.MentBKapX0, KutuOlcu.MentBKapX1 }
+        };
+        for (int i = 0; i < 2; i++)
+        {
+            string adM = mAd[i];
+            double x0 = mX[i][0], x1 = mX[i][1];
+            p.Sk(p.Sag);
+            p.Dikdortgen(KutuOlcu.MentWebSy0, KutuOlcu.MentKapakWebY0, KutuOlcu.MentWebSy1, KutuOlcu.MentKapakWebY1);
+            p.Ek(x0, x1, false, "Mentese_" + adM + "_Govde");
+            p.Sk(p.Sag);
+            p.Daire(KutuOlcu.MentSy, KutuOlcu.MentKapakY, KutuOlcu.MentD / 2);
+            p.Ek(x0, x1, false, "Mentese_" + adM + "_Silindir");
+            p.Sk(p.Sag);
+            p.Daire(KutuOlcu.MentSy, KutuOlcu.MentKapakY, KutuOlcu.MentPimD / 2);
+            p.Ek(x0 - 1, x1 + 1, true, "Mentese_" + adM + "_Pim_Deligi");
+        }
 
         // LCD penceresi (82 x 32, merkez (115, 57.5))
         p.Sk(p.Ust);
@@ -1251,6 +1362,34 @@ public class Uretec
         p.Sk(p.Ust); p.Daire(KutuOlcu.SifirlaX, KutuOlcu.SifirlaSy, KutuOlcu.SifirlaD / 2);
         p.Ek(-1, kt + 1, true, "Sifirla_Buton_Deligi");
 
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, STL);
+    }
+
+    // ---------------- 16 KUTU KANAL KAPAGI SAG ----------------
+    static void KanalKapagiSag()
+    {
+        Parca p = new Parca("16_Kutu_Kanal_Kapagi_Sag");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KKapSagX0, KutuOlcu.KKapSagSy0, KutuOlcu.KKapSagX1, KutuOlcu.KKapSagSy1);
+        p.Ek(0, KutuOlcu.KanalKapakT, false, "Plaka");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KKapSagDilX0, KutuOlcu.KKapSagDilSy0, KutuOlcu.KKapSagDilX1, KutuOlcu.KKapSagDilSy1);
+        p.Ek(-KutuOlcu.KanalDilH, 0, false, "Dil");
+        p.Eksen(p.On, p.Sag, "AX");
+        p.Kaydet(PRT, STL);
+    }
+
+    // ---------------- 17 KUTU KANAL KAPAGI ARKA ----------------
+    static void KanalKapagiArka()
+    {
+        Parca p = new Parca("17_Kutu_Kanal_Kapagi_Arka");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KKapArkaX0, KutuOlcu.KKapArkaSy0, KutuOlcu.KKapArkaX1, KutuOlcu.KKapArkaSy1);
+        p.Ek(0, KutuOlcu.KanalKapakT, false, "Plaka");
+        p.Sk(p.Ust);
+        p.Dikdortgen(KutuOlcu.KKapArkaDilX0, KutuOlcu.KKapArkaDilSy0, KutuOlcu.KKapArkaDilX1, KutuOlcu.KKapArkaDilSy1);
+        p.Ek(-KutuOlcu.KanalDilH, 0, false, "Dil");
         p.Eksen(p.On, p.Sag, "AX");
         p.Kaydet(PRT, STL);
     }
@@ -1390,6 +1529,8 @@ public class Uretec
         asmDoc.ClearSelection2(true); cG.Select4(false, null, false); asm.FixComponent(); asmDoc.ClearSelection2(true);
 
         Component2 cKapak = EkleKilitle("14_Kutu_Kapak", new Cerceve(X, Y, V(0, KutuOlcu.IH, 0)), cG);
+        EkleKilitle("16_Kutu_Kanal_Kapagi_Sag", new Cerceve(X, Y, V(0, KutuOlcu.KanalH, 0)), cG);
+        EkleKilitle("17_Kutu_Kanal_Kapagi_Arka", new Cerceve(X, Y, V(0, KutuOlcu.KanalH, 0)), cG);
         EkleKilitle("STD_Pil_Yatagi_2x18650", new Cerceve(X, Y, V(KutuOlcu.PilMontajX, 0, -KutuOlcu.PilMontajSy)), cG);
         double lcdY = KutuOlcu.IH - KutuOlcu.LcdBezelH - KutuOlcu.LcdKartT; // 43.9
         Component2 cLcd = EkleKilitle("STD_LCD2004_I2C", new Cerceve(X, Y, V(KutuOlcu.LcdCx, lcdY, -KutuOlcu.LcdCy)), cG);
@@ -1458,5 +1599,68 @@ public class Uretec
         cLcd.Visible = (int)swComponentVisibilityState_e.swComponentVisible;
         asmDoc.ShowNamedView2("*Isometric", 7); asmDoc.ViewZoomtofit2();
         Console.WriteLine("Montaj kaydedildi: " + ay);
+    }
+
+    // ---------------- R5 MENTESE ACILMA TESTI ----------------
+    static void MenteseTesti()
+    {
+        Console.WriteLine("=== Mentese acilma testi ===");
+        mu = (MathUtility)sw.GetMathUtility();
+        string tpl = sw.GetUserPreferenceStringValue((int)swUserPreferenceStringValue_e.swDefaultTemplateAssembly);
+        double[] X = V(1, 0, 0), Y = V(0, 1, 0);
+        double py = KutuOlcu.MentY, pz = -KutuOlcu.MentSy;
+        double lcdY = KutuOlcu.IH - KutuOlcu.LcdBezelH - KutuOlcu.LcdKartT;
+        double[] t0Kapak = V(0, KutuOlcu.IH, 0);
+        double[] t0Lcd = V(KutuOlcu.LcdCx, lcdY, -KutuOlcu.LcdCy);
+
+        double[] acilar = new double[] { 0, 30, 60, 90, 110 };
+        for (int i = 0; i < acilar.Length; i++)
+        {
+            double aci = acilar[i];
+            asmDoc = (ModelDoc2)sw.NewDocument(tpl, 0, 0, 0);
+            asm = (AssemblyDoc)asmDoc;
+            asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS);
+
+            Component2 cG = Ekle("13_Kutu_Govde", new Cerceve(X, Y, V(0, 0, 0)));
+            asmDoc.ClearSelection2(true); cG.Select4(false, null, false); asm.FixComponent(); asmDoc.ClearSelection2(true);
+
+            double phi = -aci * Math.PI / 180.0;
+            double c = Math.Cos(phi), s = Math.Sin(phi);
+            double[] ey = V(0, c, s);
+            double ky = t0Kapak[1] - py, kz = t0Kapak[2] - pz;
+            double[] tKapak = V(t0Kapak[0], py + ky * c - kz * s, pz + ky * s + kz * c);
+            double ly = t0Lcd[1] - py, lz = t0Lcd[2] - pz;
+            double[] tLcd = V(t0Lcd[0], py + ly * c - lz * s, pz + ly * s + lz * c);
+
+            Ekle("14_Kutu_Kapak", new Cerceve(X, ey, tKapak));
+            Ekle("STD_LCD2004_I2C", new Cerceve(X, ey, tLcd));
+            asmDoc.ForceRebuild3(false);
+
+            try
+            {
+                InterferenceDetectionMgr idm = asm.InterferenceDetectionManager;
+                idm.TreatCoincidenceAsInterference = false;
+                idm.TreatSubAssembliesAsComponents = true;
+                idm.IncludeMultibodyPartInterferences = false;
+                idm.UseTransform = true;
+                object[] ints = (object[])idm.GetInterferences();
+                int n = ints == null ? 0 : ints.Length;
+                double topHacim = 0;
+                if (ints != null) foreach (object o in ints) topHacim += ((IInterference)o).Volume * 1e9;
+                Console.WriteLine(string.Format("  mentese aci={0}  girisim={1:0.000} ({2})", aci, topHacim, n));
+                idm.Done();
+            }
+            catch (Exception gex) { Console.WriteLine("  mentese aci=" + aci + "  girisim kontrolu calismadi: " + gex.Message); }
+
+            if (aci == 110)
+            {
+                int e3 = 0, w3 = 0;
+                asmDoc.ForceRebuild3(false);
+                asmDoc.ShowNamedView2("*Isometric", 7); asmDoc.ViewZoomtofit2();
+                asmDoc.Extension.SaveAs(Path.Combine(ASM, "gorsel_Kutu_kapak_acik.png"), 0,
+                    (int)swSaveAsOptions_e.swSaveAsOptions_Silent | (int)swSaveAsOptions_e.swSaveAsOptions_Copy, null, ref e3, ref w3);
+            }
+            sw.CloseDoc(asmDoc.GetTitle());
+        }
     }
 }

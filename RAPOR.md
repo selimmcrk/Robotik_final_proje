@@ -57,7 +57,7 @@ Rapor, projede kullanılan **bütün parçaları** ölçüleriyle birlikte verir
 
 ## 1. Robot Kolun Genel Ölçüleri ve Kinematiği
 
-Bu bölümde motorsuz, elle hareket ettirilen 4 eksenli robot kolun genel yapısı, ana boyutları, eksen konumları, ileri kinematiği, eklem sınırları, çalışma alanı ve ölçüm doğruluğu özetlenmektedir. Ölçüler mm, açılar derecedir. Geometri değerleri `cad/uretec/RobotKolUretec.cs` (Olcu sınıfı ve parça fonksiyonları) dosyasından, kinematik ve sınırlar `docs/TASARIM_SPEC.md` dosyasından, çalışma alanı `pc/calisma_alani_sonuc.txt` dosyasından, hata bütçesi `docs/SENSOR_MCU_ANALIZ.md` §3 bölümünden alınmıştır. Taban/taret yükseklikleri, sensör yığın ölçüleri ve kaplin/mil zinciri R3 revizyonuna (`docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) göre güncellenmiştir; kinematik ve eklem sınırları R3'te değişmemiştir. CAD koordinatında Y yukarı, kinematikte z yukarıdır (kinematik y = −Z_SolidWorks).
+Bu bölümde motorsuz, elle hareket ettirilen 4 eksenli robot kolun genel yapısı, ana boyutları, eksen konumları, ileri kinematiği, eklem sınırları, çalışma alanı ve ölçüm doğruluğu özetlenmektedir. Ölçüler mm, açılar derecedir. Geometri değerleri `cad/uretec/RobotKolUretec.cs` (Olcu sınıfı ve parça fonksiyonları) dosyasından, kinematik ve sınırlar `docs/TASARIM_SPEC.md` dosyasından, çalışma alanı `pc/calisma_alani_sonuc.txt` dosyasından, hata bütçesi `docs/SENSOR_MCU_ANALIZ.md` §3 bölümünden alınmıştır. Taban/taret yükseklikleri, sensör yığın ölçüleri ve kaplin/mil zinciri R3 revizyonuna (`docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) göre güncellenmiştir; R5 revizyonunda (`docs/piyasa/REVIZYON_R5.md`) kol üzerindeki açık kablo oyukları kapalı kablo tünelleriyle değiştirilmiştir. Kinematik ve eklem sınırları R3 ve R5'te değişmemiştir. CAD koordinatında Y yukarı, kinematikte z yukarıdır (kinematik y = −Z_SolidWorks).
 
 ### 1.1 Genel yapı
 
@@ -86,11 +86,11 @@ Ders çizimindeki n vektörü eşlemesi, TASARIM_SPEC.md'deki gösterime göredi
 | L4 (bilek ekseni → Ø3 pim ucu) | 90 | `Olcu.L4`; pim X = 60…90 (delik X 58…81.3, pim ucu koniden yaklaşık 9.7 mm taşar) |
 | Omuzdan toplam erişim | 390 | L2 + L3 + L4 |
 | Taban flanşı | Ø140 × 6 | `FlansR=70`, `FlansH=6`; 4× Ø4.5 delik, R58 üzerinde 45° aralıklı |
-| Taban gövdesi | Ø66 × 96 | `GovdeR=33` → Ø66; Y 0…96 (flanş dahil; R2'de 88, R3'te taban 8 mm yükseltildi). Arka dış yüzde (−X) Y 19…97 arası dikey kablo kanalı |
+| Taban gövdesi | Ø66 × 96 | `GovdeR=33` → Ø66; Y 0…96 (flanş dahil; R2'de 88, R3'te taban 8 mm yükseltildi). Arka (−X) duvarda Y 44…56 arası alt boşluğa açılan 9 × 12 kablo portu (R5) |
 | Yaw durdurucu pimi | Ø6, gövde üstünden +6 | `DurdurucuR=29.5`, `DurdurucuD=6`, `DurdurucuH=6`; Y 95.5…102 (R2'deki 87.5…94 konumundan 8 mm yukarı; türetilmiş) |
-| Taret | Ø80 × 19.5 | `TaretR=40`; Y 97…116.5 (96–97 arası ayrı 1 mm taret pulu); üst yüzde +Z yönünde radyal kablo kanalı |
+| Taret | Ø80 × 19.5 | `TaretR=40`; Y 97…116.5 (96–97 arası ayrı 1 mm taret pulu); içinde Y 106…113, z 10…41 radyal kapalı kablo tüneli (R5) |
 | Taban alt sensör boşluğu | Ø52 × 60 | `BoslukR=26`, `BoslukH=60` (R2'de 52). Taban potunun gövde alt yüzü masadan 8.2 mm yukarıda kalır |
-| Kolon kesiti | 40 × 37 | `KolonX=40` (X), `DisGenislik=37` (Z); Y 115.5…176 (+Z yüzünde Y = 111.5…186.5 arası dikey kablo kanalı) |
+| Kolon kesiti | 40 × 37 | `KolonX=40` (X), `DisGenislik=37` (Z); Y 115.5…176 (içinde Y 106…187, z 10…17 dikey kapalı kablo tüneli ve +Z yüzünde Y 178…187 omuz potu portu, R5) |
 | Uzuv gövde kesiti | 16 × 24 | `Dil=16` (Z), `GovdeH=24` (Y) |
 | Çatal dış genişliği | 37 | `DisGenislik` = 17 + 2×10 |
 | Çatal iç aralığı | 17 | `IcAralik` = Dil 16 + 2×0.5 boşluk |
@@ -233,7 +233,7 @@ SENSOR_MCU_ANALIZ.md §3'teki hata bütçesi farklı (muhafazakâr) bir model ku
 
 ### Notlar / tutarsızlıklar
 
-0. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` uygulanmıştır. Taban 8 mm yükseltildi (taban 94 → 102 yüksek, alt boşluk 52 → 60, rulmanlar 60–67 ve 89–96, taret 97–116.5); L1 = 200 değişmediği için kolon 8 mm kısaldı, kinematik, eklem sınırları ve çalışma alanı aynıdır (SolidWorks'te `hepsi` + `sinir` testi: girişim 0, örnek poz uç noktası değişmedi). Kablo kanalları kesit olarak 3 mm ağızlı, 6.5 mm iç genişlikli, 6 mm derinliklidir; sensör tarafındaki (+Z) yüzlerde yer alır ve detayı 4. bölümdedir. Sensör kaplini ve M8×60 mil ölçüleri teslimde kumpasla doğrulanacaktır.
+0. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` uygulanmıştır. Taban 8 mm yükseltildi (taban 94 → 102 yüksek, alt boşluk 52 → 60, rulmanlar 60–67 ve 89–96, taret 97–116.5); L1 = 200 değişmediği için kolon 8 mm kısaldı, kinematik, eklem sınırları ve çalışma alanı aynıdır (SolidWorks'te `hepsi` + `sinir` testi: girişim 0, örnek poz uç noktası değişmedi). R3'te eklenen açık kablo kanalları (3 mm ağızlı oyuklar) **R5'te kaldırılarak kapalı kablo tünelleriyle değiştirilmiştir** (bkz. madde 7). Sensör kaplini ve M8×60 mil ölçüleri teslimde kumpasla doğrulanacaktır.
 
 1. `pc/calisma_alani_sonuc.txt`, Opus tarafından güncel eklem sınırlarıyla yeniden üretildi (`pc/kinematik.py` EKLEM_SINIRLARI güncellendi, 22/22 test geçti); §1.6 bu sonuçları kullanır.
 2. Hata değerleri iki modelde farklıdır (Jacobian 4.15 / 1.24 mm ve Σdᵢ modeli 5.63 / 1.69 mm); ikisi de kaynak belgelerde var, çelişki değil model farkıdır.
@@ -241,10 +241,11 @@ SENSOR_MCU_ANALIZ.md §3'teki hata bütçesi farklı (muhafazakâr) bir model ku
 4. Ders çizimindeki n vektörleri doğrudan görülmedi; eşleme TASARIM_SPEC.md'ye dayanır.
 5. Plan dosyasında "Kol-1 196 × 40 × 37" sınır kutusu X −16…180'dir; bu, L2 = 160 + yanak diski R20 ile uyumludur (kod ile çelişki yok).
 6. TASARIM_SPEC'te uç noktası "A/B ölçüm ucu" olarak L4 = 90'dadır; ancak Uç efektör STL sınır kutusu X'te yalnız 80.5'e uzanır, çünkü Ø3 pim ayrı parçadır (pim ucu X = 90). Bu bir çelişki değil, açıklama notudur.
+7. **R5 revizyonu (2026-12-02):** `docs/piyasa/REVIZYON_R5.md` uygulanmıştır. Robot koldaki R3 açık kablo oyukları kaldırılıp yerlerine kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, tabanda 9 × 12 arka port) getirilmiştir; kinematik, eklem sınırları ve örnek poz (30, 60, −100, −40) uç noktası (175.695, 101.437, 159.941) değişmemiştir (SolidWorks pot ve AS5600 montajlarında girişim 0).
 
 ## 2. 3D Baskı Parçaları
 
-Bu bölümde robot kolun 3D yazıcıda basılan 11 parçası (01–06 ve 08–12; 07 R3'te kaldırıldı) tek tek tanıtılır. Tüm geometri `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sınıfından ve parça fonksiyonlarından (`Taban`, `Kolon`, `Catal`, `Dil`, `Kol`, `UcEfektor`, `MilBurcu`, `Pul`, `Kanal`, `PotBraket`, `Braket`, `MiknatisTutucu`, `AsBraket`) alınmıştır. Katı hacim ve sınır kutusu değerleri SolidWorks çıktısıdır (`00_PLAN.md`), `cad/stl/*.STL` dosyalarından hesaplanan değerlerle çapraz kontrol edilmiştir (bkz. 2.1). Ölçüler mm, açılar derecedir. Bölüm R3 revizyonuna (2026-11-29, `docs/piyasa/REVIZYON_R3.md`) göre güncellenmiştir: taban 8 mm yükseldi, 07_Pot_Kaplin kaldırıldı (hazır kaplin K1), braket ve tutucu ölçüleri değişti, parçalara kablo kanalları eklendi.
+Bu bölümde robot kolun 3D yazıcıda basılan 11 parçası (01–06 ve 08–12; 07 R3'te kaldırıldı) tek tek tanıtılır. Tüm geometri `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sınıfından ve parça fonksiyonlarından (`Taban`, `Kolon`, `Catal`, `Dil`, `Kol`, `UcEfektor`, `MilBurcu`, `Pul`, `Kanal`, `PotBraket`, `Braket`, `MiknatisTutucu`, `AsBraket`) alınmıştır. Katı hacim ve sınır kutusu değerleri SolidWorks çıktısıdır (`00_PLAN.md`), `cad/stl/*.STL` dosyalarından hesaplanan değerlerle çapraz kontrol edilmiştir (bkz. 2.1). Ölçüler mm, açılar derecedir. Bölüm R3 revizyonuna (2026-11-29, `docs/piyasa/REVIZYON_R3.md`) ve R5 revizyonuna (2026-12-02, `docs/piyasa/REVIZYON_R5.md`) göre güncellenmiştir: R3'te taban 8 mm yükseldi, 07_Pot_Kaplin kaldırıldı (hazır kaplin K1) ve braket/tutucu ölçüleri değişti; R5'te R3'teki açık kablo oyukları kaldırılarak yerlerine kapalı kablo tünelleri eklendi ve 01–05 parça hacimleri güncellendi.
 
 **Koordinat ve okuma kuralları.** Parçalar SolidWorks'te Y yukarı olacak biçimde modellenmiştir. Üretecin `Ek(z0, z1, kes)` işlevi, aktif sketch'i sketch düzleminin normali boyunca [z0, z1] aralığında extrude (`kes=false`) veya cut (`kes=true`) eder. Üst düzlem sketch'i Y yönünde, Ön düzlem sketch'i Z yönünde, Sağ düzlem sketch'i X yönünde işler. Üst düzlem sketch'inde sketch y = model −Z'dir. Tablolardaki "aralık" sütunu, ilgili eksende özelliğin kapsadığı [z0, z1] aralığıdır. Koddaki taşma payları (örn. `Ek(-1, ...)`, `+1`) kesimin yüzeyi temiz açması içindir. Gerçekte malzemeyi etkileyen aralık ayrıca "etkin" olarak yazılmıştır. "Özellik adı" sütunu koddaki `Ek(..., isim)` argümanıdır.
 
@@ -258,11 +259,11 @@ Parça sayıları iki montaj varyantının toplamıdır. **Ortak** parçalar her
 
 | No | Parça | Adet | Varyant | Sınır kutusu X×Y×Z (mm) | Katı hacim (cm³) | Tahmini kütle / adet (g) (tahmini) | Baskı yönü (öneri) | Destek (öneri) |
 |---|---|---|---|---|---|---|---|---|
-| 01 | 01_Taban | 1 | ortak | 139.6 × 102.0 × 140.0 (X −69.6…70, Y 0…102) | 256.8 | 148–158 | Y yukarı, flanş tablada | Kısmi: Ø52 boşluk tavanı (köprü ≈47 mm) için |
-| 02 | 02_Govde_Kolon | 1 | ortak | 80 × 123 × 80 (Y 97…220) | 195.5 | 108–117 | Y yukarı, taret tablada | Hayır (koşullu, bkz. 2.2.2) |
-| 03 | 03_Kol1_Omuz_Dirsek | 1 | ortak | 196 × 40 × 37 (X −16…180) | 92.9 | 72–76 | Z yukarı (−Z yanak dış yüzü tablada, kanal ağızları yukarıda) | Evet: dil/gövde alt yüzü ve çatal aralığı |
-| 04 | 04_Kol2_Dirsek_Bilek | 1 | ortak | 176 × 40 × 37 (X −16…160) | 85.9 | 67–70 | Z yukarı (−Z yanak dış yüzü tablada, kanal ağızları yukarıda) | Evet: dil/gövde alt yüzü ve çatal aralığı |
-| 05 | 05_Uc_Efektor | 1 | ortak | 96.5 × 32 × 16 (X −16…80.5) | 29.9 | 25–26 | Z yukarı (düz yüz tablada) | Hayır (koninin alt eğrisi için isteğe bağlı) |
+| 01 | 01_Taban | 1 | ortak | 139.6 × 102.0 × 140.0 (X −69.6…70, Y 0…102) | 257.9 | 148–158 | Y yukarı, flanş tablada | Kısmi: Ø52 boşluk tavanı (köprü ≈47 mm) için |
+| 02 | 02_Govde_Kolon | 1 | ortak | 80 × 123 × 80 (Y 97…220) | 192.0 | 108–117 | Y yukarı, taret tablada | Hayır (koşullu, bkz. 2.2.2) |
+| 03 | 03_Kol1_Omuz_Dirsek | 1 | ortak | 196 × 40 × 37 (X −16…180) | 86.2 | 72–76 | Z yukarı (−Z yanak dış yüzü tablada, tünel tavanları 9 mm köprü) | Evet: dil/gövde alt yüzü ve çatal aralığı (tüneller için destek gerekmez) |
+| 04 | 04_Kol2_Dirsek_Bilek | 1 | ortak | 176 × 40 × 37 (X −16…160) | 80.2 | 67–70 | Z yukarı (−Z yanak dış yüzü tablada, tünel tavanları 9 mm köprü) | Evet: dil/gövde alt yüzü ve çatal aralığı (tüneller için destek gerekmez) |
+| 05 | 05_Uc_Efektor | 1 | ortak | 96.5 × 32 × 16 (X −16…80.5) | 29.2 | 25–26 | Z yukarı (−Z düz yüzü tablada, tünel tavanı 9 mm köprü) | Hayır (koninin alt eğrisi için isteğe bağlı; tünel için gerekmez) |
 | 06 | 06_Mil_Burcu | 1 | ortak | Ø11.5 × 22 (delik Ø8.4) | 1.1 | 1.4 | Y yukarı | Hayır |
 | 07 | — | — | — | 07 kaldırıldı (R3): pot kaplini hazır alınır, bkz. Bölüm 3 K1 | — | — | — | — |
 | 08 | 08_Pot_Braket | 4 | pot | 42 × 42.6 × 24 | 5.0 | 6.2 | Ters: plaka tablada, ayaklar yukarı | Hayır |
@@ -271,24 +272,24 @@ Parça sayıları iki montaj varyantının toplamıdır. **Ortak** parçalar her
 | 11 | 11_Ara_Pul | 6 | ortak | Ø11.5 × 3.5 (delik Ø8.4) | 0.2 | 0.2 | Y yukarı | Hayır |
 | 12 | 12_Taret_Pulu | 1 | ortak | Ø11.5 × 1.0 (delik Ø8.4) | ~0.04 | 0.05 | Y yukarı | Hayır |
 
-Hacimler R3 SolidWorks değerleridir (`REVIZYON_R3.md` A5). Kütle sütunu R3 hacimleriyle yeniden hesaplanmıştır (yöntem aşağıda; A, A_yatay, V_kabuk R2 STL değerleri korunmuştur, bu nedenle ± sapma payı biraz daha geniştir). Kollar (03, 04, 05) −Z yüzü tablaya gelecek biçimde basılır: kablo kanalı ağızları (+Z yüzü) yukarı bakar, dudaklar 1.5 mm kalınlıktadır ve destek gerekmez (A6). Baskı yönü ve destek sütunları plan belgesinde yoktur. Bunlar parça geometrisinden çıkarılan önerilerdir ve gerekçeleri 2.2'deki ilgili parça başlıklarında verilmiştir (bkz. "Notlar / tutarsızlıklar", madde 8).
+01–05 hacimleri R5 SolidWorks değerleridir (`REVIZYON_R5.md` §A; 06–12 R3 değerleridir). Kütle sütunu R3 hacimleriyle hesaplanan yaklaşık değerleri korur (R5 için yeniden hesaplanmadı; yöntem aşağıda; A, A_yatay, V_kabuk R2 STL değerleridir, bu nedenle ± sapma payı geçerlidir). Kollar (03, 04, 05) −Z yüzü tablaya gelecek biçimde basılır: kapalı kablo tünellerinin tavanları 9 mm köprü ile basılır ve destek gerekmez; geçiş bacaları ve portlar dikey ya da yukarı açıktır (`REVIZYON_R5.md` §A). Baskı yönü ve destek sütunları plan belgesinde yoktur. Bunlar parça geometrisinden çıkarılan önerilerdir ve gerekçeleri 2.2'deki ilgili parça başlıklarında verilmiştir (bkz. "Notlar / tutarsızlıklar", madde 8).
 
-**Kütle tahmin yöntemi (tahmini).** PLA yoğunluğu 1.24 g/cm³ alınmıştır. Tam katı kütle = hacim × 1.24 (örn. Taban için 256.8 × 1.24 ≈ 318 g). Gerçek baskı kütlesi dolgu oranına bağlı olduğundan her parça için şu model kullanılmıştır:
+**Kütle tahmin yöntemi (tahmini).** PLA yoğunluğu 1.24 g/cm³ alınmıştır. Tam katı kütle = hacim × 1.24 (örn. Taban için 257.9 × 1.24 ≈ 320 g). Gerçek baskı kütlesi dolgu oranına bağlı olduğundan her parça için şu model kullanılmıştır:
 
 * Kabuk hacmi: V_kabuk = (A − A_yatay) × (0.45 × n_duvar) + A_yatay × 1.0. Burada A, STL'den hesaplanan toplam yüzey alanı (mm²), A_yatay baskı yönüne dik yüzlerin alanı (üst/alt/iç tavan yüzleri), n_duvar çevre duvar sayısı, 0.45 mm çizgi genişliği, 1.0 mm ise 5 üst/alt katmanın (0.2 mm) toplam kalınlığıdır. V_kabuk, parça hacmiyle sınırlanır.
 * Kütle: m = 1.24 × [V_kabuk + f × (V − V_kabuk)]. Burada f dolgu oranıdır (gyroid etkin yoğunluğu nominal oranına eşit alınmıştır).
 * Dolgu oranı aralığı plan belgesinden alınmıştır (taban/kolon %20–25, uzuvlar %35–40, küçük parçalar %100). Aralığın alt ve üst ucu için iki kütle verilir.
 * Bu bir hesap modelidir, dilimleyici çıktısı değildir. Sapma ±%15–20 olabilir (tahmini). Kesin değer dilimleyiciden alınmalıdır.
 
-**STL çapraz kontrol.** `cad/stl` içindeki ikili STL dosyalarının üçgenlerinden hesaplanan hacim ve sınır kutusu SolidWorks değerleriyle uyumludur (STL tesselasyonu hacmi %0.1–0.3 düşük verir). R3 sonrası STL'ler yeniden hesaplanmadı: değişen parçalarda (01–05, 08–10) STL sütunları boş bırakıldı, sınır kutusu R3 tasarım değerinden yazıldı. Değişmeyen 06, 11, 12 için R2 STL değerleri geçerlidir.
+**STL çapraz kontrol.** `cad/stl` içindeki ikili STL dosyalarının üçgenlerinden hesaplanan hacim ve sınır kutusu SolidWorks değerleriyle uyumludur (STL tesselasyonu hacmi %0.1–0.3 düşük verir). R3/R5 sonrası STL'ler yeniden hesaplanmadı: değişen parçalarda (01–05, 08–10) STL sütunları boş bırakıldı, sınır kutusu tasarım değerinden yazıldı. Değişmeyen 06, 11, 12 için R2 STL değerleri geçerlidir.
 
 | No | STL hacmi (cm³) | SolidWorks hacmi (cm³) | STL sınır kutusu X / Y / Z (mm) |
 |---|---|---|---|
-| 01 | — (R3 STL hesaplanmadı) | 256.8 | −69.65…69.90 / 0…102 / ±70 (tasarım değeri; X, Z STL'si R2'den) |
-| 02 | — (R3 STL hesaplanmadı) | 195.5 | ±40 / 97…220 / ±40 (tasarım değeri) |
-| 03 | — (R3 STL hesaplanmadı) | 92.9 | −16…180 / ±20 / ±18.5 (tasarım değeri) |
-| 04 | — (R3 STL hesaplanmadı) | 85.9 | −16…160 / ±20 / ±18.5 (tasarım değeri) |
-| 05 | — (R3 STL hesaplanmadı) | 29.9 | −16…80.47 / ±16 / ±8 (tasarım değeri) |
+| 01 | — (R5 STL hesaplanmadı) | 257.9 | −69.65…69.90 / 0…102 / ±70 (tasarım değeri; X, Z STL'si R2'den) |
+| 02 | — (R5 STL hesaplanmadı) | 192.0 | ±40 / 97…220 / ±40 (tasarım değeri) |
+| 03 | — (R5 STL hesaplanmadı) | 86.2 | −16…180 / ±20 / ±18.5 (tasarım değeri) |
+| 04 | — (R5 STL hesaplanmadı) | 80.2 | −16…160 / ±20 / ±18.5 (tasarım değeri) |
+| 05 | — (R5 STL hesaplanmadı) | 29.2 | −16…80.47 / ±16 / ±8 (tasarım değeri) |
 | 06 | 1.06 | 1.1 | ±5.75 / 0…22 / ±5.75 |
 | 07 | — | kaldırıldı (R3) | — |
 | 08 | — (R3 STL hesaplanmadı) | 5.0 | ±21 / 0…42.6 / ±12 (tasarım değeri) |
@@ -320,9 +321,9 @@ Ortak yardımcı tanımlar (`Olcu` sınıfı):
 | KaplinAlt | 10.1 | Yüzeyden hazır kaplin (K1) alt yüzüne: pul 1.6 + nyloc 8 + boşluk 0.5 |
 | PotBraketPlakaAlt | 39.6 | KaplinAlt + KaplinL (25) + 1 + 3.5 (R2'de 31.6) |
 | TutucuD, MiknatisTutH, AsBraketPlakaAlt | 18, 15.5, 30.5 | R3 mıknatıs tutucu çapı/boyu ve AS5600 braket plaka altı (R2'de 21, 15, 21.5) |
-| KanalIcW, KanalAgizW, KanalDerin, KanalDudak | 6.5, 3.0, 6.0, 1.5 | R3 kablo kanalı kesiti |
+| Kapalı kablo tüneli kesiti (R5) | gövde 9 × 9, yanak 9 × 7 | R3'teki açık oyukların (6.5 / 3.0) yerini aldı; geçiş bacası 9 × 10 |
 
-**Kablo kanalı kesiti (R3, `Kanal()` işlevi, `REVIZYON_R3.md` A6).** Her kanal iki kesimle açılır: `_Ic` (iç genişlik 6.5, yüzeyden 1.5 mm içeride başlar, toplam derinlik 6) ve `_Agiz` (ağız genişliği 3.0, yüzeyden 1.5 mm'lik dudak boyunca). Ağzın iki yanındaki dudaklar 1.5 mm kalındır. Kablolar (26–28 AWG silikon, Ø1–1.2) ağızdan tek tek bastırılarak yerleştirilir, dudaklar onları içeride tutar. Kanal 10 kabloya kadar alır. Kanalların hepsi sensör tarafında (+Z yüzü) açılır, tabandaki arka kanal hariç (−X yüzü). Kollar −Z yüzü tablaya gelecek biçimde basıldığı için kanal ağızları yukarı bakar ve destek gerekmez.
+**Kapalı kablo tünelleri (R5, `REVIZYON_R5.md` §A).** R3'teki 3 mm ağızlı açık oyuklar kaldırılmıştır (kablo dışarıdan görünebiliyor ve Dupont konnektörü oyuğa sığmıyordu). Yerlerine parçaların içinden geçen kapalı tüneller gelmiştir: gövdede 9 × 9, yanakta 9 × 7 kesitlidir. 9 mm genişlik sayesinde jumper kablonun Dupont başlığı (2.5 × 2.5 × 14) ve zil teli tünelden itilerek geçer; geçiş bacası kesiti 9 × 10 olduğundan 14 mm'lik başlık 90° köşeyi dönebilir (köşeyi dönebilecek en uzun parça yaklaşık 27 mm). Kollar −Z yüzü tablaya gelecek biçimde basılır: tünel tavanları 9 mm köprü ile basılır ve destek gerekmez; bacalar ve portlar dikey ya da yukarı açıktır. Kablolar parçalar birleştirilmeden önce tünellerden geçirilir.
 
 #### 2.2.1 01_Taban
 
@@ -340,12 +341,12 @@ Ortak yardımcı tanımlar (`Olcu` sınıfı):
 | Masa_Baglanti_Delikleri | kes | 4 daire | Ø4.5 | R58 daire üzerinde, merkezler (±41.01, ±41.01) → 45°, 135°, 225°, 315° | −1…7 | Etkin Y0–6 (flanş boyunca geçer); a = 58/√2 = 41.01 |
 | Kablo_Cikisi | kes | dikdörtgen | 14 genişlik (Z ±7) | X −72…−24 (sketch x −72…−24, y −7…7) | −1…20 | Etkin Y0–20; flanş kenarından boşluğa kablo kanalı, −X tarafında |
 | Yaw_Durdurucu_Pim | ekle | daire | Ø6 (R3) | (29.5, 0) → X = +29.5, Z = 0 (r = 29.5) | 95.5–102 | Gövdeye 0.5 mm gömülür, taban üst yüzünden (Y96) 6 mm taşar |
-| Kablo_Kanali_Taban (_Ic / _Agiz) | kes | dikdörtgen (Sağ düzlem sketch, sketch x = Z) | iç 6.5 (Z ±3.25) / ağız 3.0 (Z ±1.5) | Z = 0 hattı, gövdenin arka dış yüzü (−X, X = −33) | 19–97 | Derinlik 4.5 (X −33…−28.5), dudak 1.5; etkin Y19–96 (üst ucu taban üstünde açık). Boşluk duvarına (R26) 2.5 mm et kalır. Alt ucu Kablo_Cikisi ile birleşir, kablolar çıkış yarığından dışarı çıkar |
+| Arka kablo portu (R5) | kes | dikdörtgen | 9 × 12 | Arka (−X) duvar, alt boşluğa açılır | 44–56 | R3'teki arka dış yüz oyuğu kaldırıldı; kablolar bu porttan alt boşluğa girer ve içeriden Kablo_Cikisi yarığına iner |
 | AX_TABAN | eksen | Ön ∩ Sağ | — | Y ekseni | — | Montaj eşlemesi |
 
 Türetilmiş değerler: gövde duvarı Ø52–Ø66 arası 7 mm. Alt rulman yuvasının çevresi Ø22.2'dir ve tavan halkası r 11.1–26 aralığındadır. Bu halkanın deliğe değmeyen en uzun köprü açıklığı 2·√(26² − 11.1²) ≈ 47 mm'dir. Taban yalnızca Y yönünde 102 mm yüksekliktedir (pim ucu dahil; R2'de 94, taban 8 mm yükseltildi, böylece pot gövdesinin alt yüzü masadan 8.2 mm yukarıda kalır). X sınırı −69.65 (kablo kanalı nedeniyle flanş dairesi Z = ±7'de kesilir, √(70² − 7²) = 69.65).
 
-**Baskı notu (öneri).** Flanş tablada, Y yukarı. 140 mm çaplı 6 mm'lik flanş için kenar kıvrılması (warping) riskine karşı brim önerilir. Ø52 boşluk tavanı (Y60) köprü/destek gerektirir. Arka (−X) dik kablo kanalı yan yüzdedir, ek destek gerektirmez.
+**Baskı notu (öneri).** Flanş tablada, Y yukarı. 140 mm çaplı 6 mm'lik flanş için kenar kıvrılması (warping) riskine karşı brim önerilir. Ø52 boşluk tavanı (Y60) köprü/destek gerektirir. Arka (−X) duvardaki 9 × 12 kablo portu 9 mm köprü ile basılır, ek destek gerekmez.
 
 #### 2.2.2 02_Govde_Kolon
 
@@ -369,15 +370,16 @@ Sketch düzlemleri: taret ve kolon Üst düzlemde (Y yönünde), yanaklar ve rul
 | Civata_Deligi | kes | daire | Ø8.5 | merkez (0, 0) → Y ekseni | Y 95…124.5 | Etkin Y97–124.5 (taret altından kolon içine, 124.5 = 116.5 + 8; saplama için geçiş deliği) |
 | Somun_Yuvasi_Yandan | kes | dikdörtgen | 13.3 (Z) × 8.3 (Y) | X −42…+7.88 (−R_taret−2 … AF/√3 + 0.2), Z ±6.65 | Y 102–110.3; Z ±6.65 (orta düzlem) | M8 nyloc (13 mm AF, h 8) −X yönünden yandan itilir; köşeler ±X'te, düz yüzler ±Z'de; somun ekseni X = 0 |
 | Yaw_Durdurucu_Kanali | kes | yay şerit (iki yay + iki doğru) | iç r 26.0, dış r 33.0 (radyal genişlik 7) | Merkez (0, 0); +X ekseni etrafında ±145.836° | Y 96…103 | Etkin Y97–103 (6 mm). Pim 6 mm geniş, kanal 7 mm: yanlarda 0.5 mm boşluk. Uç açı = 140 + asin(3/29.5) = 140 + 5.836 = 145.836° |
-| Kablo_Kanali_Kolon (_Ic / _Agiz) | kes | dikdörtgen (Ön düzlem sketch) | iç 6.5 (X ±3.25) / ağız 3.0 (X ±1.5) | X = 0 hattı, kolonun +Z yüzü (Z = 18.5) | Y 111.5–186.5 | Derinlik 6 (Z 12.5–18.5), dudak 1.5. Taretin altından geçer (taret kanalıyla birleşir), üstte yanak gövdesinde biter. Rulman yuvasına (Y 188.9'dan) ≈2.4 mm et kalır |
-| Kablo_Kanali_Taret (_Ic / _Agiz) | kes | dikdörtgen (Üst düzlem sketch, sketch y = −Z) | iç 6.5 (X ±3.25) / ağız 3.0 (X ±1.5) | X = 0 hattı, taret üst yüzü (Y = 116.5), +Z yönünde | Z 12.5…41 | Derinlik 5 (Y 111.5–116.5), dudak 1.5. Dikey kolon kanalından taret kenarına (R40) radyal iner |
+| Omuz potu portu (R5) | kes | dikdörtgen | — | +Z yüzünde | Y 178–187 | Omuz sensörü ve kol kablolarının kolona giriş portu |
+| Kolon dikey tüneli (R5) | kes | dikdörtgen | 9 × 7 | Kolon içinde, z = 10…17 | Y 106–187 | Omuz potu portundan taret radyal tüneline inen kapalı dikey tünel |
+| Taret radyal tüneli (R5) | kes | dikdörtgen | 9 × 7 | Taret içinde, z = 10…41 | Y 106–113 | Kolon dikey tünelinden taretin yan yüzüne açılan kapalı radyal tünel |
 | AX_TABAN | eksen | Ön ∩ Sağ | — | Y ekseni | — | Montaj eşlemesi |
 | DUZ_OMUZ | düzlem | Üst + 200 | — | Y = 200 | — | Omuz pitch düzlemi |
 | AX_ON | eksen | DUZ_OMUZ ∩ Sağ | — | (X 0, Y 200) noktasından Z yönünde | — | Omuz pitch ekseni |
 
-Türetilmiş değerler: çatal iç aralığı 17 (Z ±8.5), dış genişlik 37. Kolon çatalı ile kol dili (16 mm) arasında dil–yanak boşluğu her yanda 0.5 mm. Yaw kanalının kapalı kalan kısmı (arka sektör) 360 − 2×145.836 = 68.33°. Pim ucu Y102, kanal tavanı Y103: 1 mm üst boşluk. Sınır kutusu 80 × 123 × 80 (Y 97…220), hacim 195.5 cm³ (R2'de 210.5; kolon 8 mm kısaldı, L1 = 200 değişmedi). Rulman yuvası taban yüzü Z = ±11.5 olduğundan Ø14 dudak halkasının kalınlığı 3 mm (Z 8.5–11.5).
+Türetilmiş değerler: çatal iç aralığı 17 (Z ±8.5), dış genişlik 37. Kolon çatalı ile kol dili (16 mm) arasında dil–yanak boşluğu her yanda 0.5 mm. Yaw kanalının kapalı kalan kısmı (arka sektör) 360 − 2×145.836 = 68.33°. Pim ucu Y102, kanal tavanı Y103: 1 mm üst boşluk. Sınır kutusu 80 × 123 × 80 (Y 97…220), hacim 192.0 cm³ (R3'te 195.5, R2'de 210.5; kolon 8 mm kısaldı, L1 = 200 değişmedi). Rulman yuvası taban yüzü Z = ±11.5 olduğundan Ø14 dudak halkasının kalınlığı 3 mm (Z 8.5–11.5).
 
-**Baskı notu (öneri).** Taret tablada, Y yukarı, kolon dikey. Kolonun +Z yüzündeki dikey kanal yan yüzde, taret üstündeki radyal kanal yukarı bakan yüzdedir; ikisi de destek gerektirmez. Taret altındaki yay kanalı tablaya açıktır (tavanı 7 mm köprü). Somun yuvasının tavanı Z yönünde 13.3 mm köprüdür. Yatay Ø22.2 ve Ø14 delik tavanlarında hafif sarkma beklenir. Planda kolon omuz yuvaları için 0.12–0.16 mm katman önerilir.
+**Baskı notu (öneri).** Taret tablada, Y yukarı, kolon dikey. Kolon içindeki dikey tünel dikeydir; taret içindeki radyal tünelin tavanı 9 mm köprü ile basılır ve destek gerekmez. Taret altındaki yay kanalı tablaya açıktır (tavanı 7 mm köprü). Somun yuvasının tavanı Z yönünde 13.3 mm köprüdür. Yatay Ø22.2 ve Ø14 delik tavanlarında hafif sarkma beklenir. Planda kolon omuz yuvaları için 0.12–0.16 mm katman önerilir.
 
 #### 2.2.3 03_Kol1_Omuz_Dirsek (L = L2 = 160) ve 04_Kol2_Dirsek_Bilek (L = L3 = 140)
 
@@ -400,16 +402,18 @@ Tablodaki "Kol1 / Kol2" sütunları L = 160 ve L = 140 için hesaplanmış değe
 | Sensor_Vidalari_A | kes | 2 daire | Ø2.6 (M3 kılavuz) | (L, ±16) → X = L, Y = ±16 | 9.5…19.5 | Etkin Z 9.5–18.5 (9 mm) |
 | Sensor_Vidalari_B | kes | 2 daire | Ø2.6 | (L, ±16) | −19.5…−9.5 | Etkin Z −18.5…−9.5 |
 | Mil_Deligi | kes | daire | Ø8.3 | merkez (0, 0) | ±30 (orta düzlem, 60) | Dil göbeğinden M8 cıvata geçer |
-| Kablo_Kanali_Yanak (_Ic / _Agiz) | kes | dikdörtgen (Ön düzlem sketch, kanal X boyunca) | iç 6.5 (Y ±3.25) / ağız 3.0 (Y ±1.5) | Y = 0 hattı, yanak dış yüzü (Z = +18.5) | X (L − 37)…(L − 13.5) | X 123…146.5 / 103…126.5. Derinlik 6 (Z 12.5–18.5), dudak 1.5. Rulman yuvasına (R11.1) ≥2.2 mm et kalır |
-| Kablo_Kanali_Govde (_Ic / _Agiz) | kes | dikdörtgen (Ön düzlem sketch) | iç 6.5 (Y ±3.25) / ağız 3.0 (Y ±1.5) | Y = 0 hattı, gövde yan yüzü (Z = +8) | X 24…(L − 30) | X 24…130 / 24…110. Derinlik 6 (Z 2–8), dudak 1.5. Arka uç x = 24, üst uzvun çatal diskinin (R20) dışındadır |
-| Kablo_Gecis_Cebi | kes | dikdörtgen | X (L − 37)…(L − 30) × Y ±3.25 | Y = 0 hattı | Z 2…19.5 | X 123…130 / 103…110. Yanak kanalını gövde kanalına bağlar |
+| Pot portu (R5) | kes | dikdörtgen | 8.5 × 9 | Yanak dış yüzü, X (L − 22)…(L − 13.5) | +Z yüzü | X 138…146.5 / 118…126.5; kablo buradan yanak tüneline girer |
+| Yanak tüneli (R5) | kes | dikdörtgen | 9 × 7 | X (L − 35)…(L − 13.5) | Z 10…17 | X 125…146.5 / 105…126.5; kapalı yanak tüneli |
+| Geçiş bacası (R5) | kes | dikdörtgen | 9 × 10 | X (L − 35)…(L − 25) | Z −4.5…17 | X 125…135 / 105…115; yanak tünelinden gövde tüneline iner (14 mm Dupont başlık 90° köşeyi döner) |
+| Gövde tüneli (R5) | kes | dikdörtgen | 9 × 9 | X 24…(L − 25) | Z ±4.5 | X 24…135 / 24…115; kapalı gövde tüneli |
+| Gövde yan portu (R5) | kes | dikdörtgen | — | X 24…34 | +Z yüzü | Kablo buradan çıkıp servis halkasıyla üst uzva geçer |
 | AX_ARKA | eksen | Üst ∩ Sağ | — | Arka eksen (dil, X 0) Z yönünde | — | Montaj eşlemesi |
 | DUZ_ON_EKSEN | düzlem | Sağ + L | — | X = L | — | Ön eksen düzlemi |
 | AX_ON | eksen | DUZ_ON_EKSEN ∩ Üst | — | Ön eksen (X = L, Y = 0) Z yönünde | — | Montaj eşlemesi |
 
-Kol1 sınır kutusu: X −16…180 (196), Y ±20 (40), Z ±18.5 (37). Kol2: X −16…160 (176), Y ±20, Z ±18.5. R3 hacimleri: Kol1 92.9 cm³ (R2'de 97.5), Kol2 85.9 cm³ (R2'de 89.8); fark kablo kanallarındandır. Dil ile rulman iç bileziği arasına, dilin her iki yüzünde 11_Ara_Pul (3.5 mm) girer (8 + 3.5 = 11.5 = DudakDis). Dil göbeği Z ±8, yanak iç aralığı ±8.5: 0.5 mm boşluk.
+Kol1 sınır kutusu: X −16…180 (196), Y ±20 (40), Z ±18.5 (37). Kol2: X −16…160 (176), Y ±20, Z ±18.5. R5 hacimleri: Kol1 86.2 cm³ (R3'te 92.9, R2'de 97.5), Kol2 80.2 cm³ (R3'te 85.9, R2'de 89.8); fark kapalı kablo tünellerindendir. Dil ile rulman iç bileziği arasına, dilin her iki yüzünde 11_Ara_Pul (3.5 mm) girer (8 + 3.5 = 11.5 = DudakDis). Dil göbeği Z ±8, yanak iç aralığı ±8.5: 0.5 mm boşluk.
 
-**Baskı notu (öneri).** Z yukarı basımda tüm rulman yuvaları ve Ø8.3 mil deliği dairesel çıkar. Ancak dil göbeği ve gövde plakasının alt yüzü (Z = −8) alttaki yanağın dış yüzünden (Z = −18.5) 10.5 mm yukarıda kalır ve üst yanağın alt yüzü çatal aralığı (17 mm) üzerinde asılıdır. Her ikisi için destek gerekir (bkz. Notlar, madde 8). R3 baskı yönü: kollar −Z yüzü (yanak dış yüzü) tablaya gelecek biçimde basılır. Böylece +Z yüzündeki kablo kanallarının ağızları yukarı bakar, dudaklar 1.5 mm kalındır (yan başına 1.75 mm taşma: (6.5 − 3.0)/2) ve kanallar için destek gerekmez.
+**Baskı notu (öneri).** Z yukarı basımda tüm rulman yuvaları ve Ø8.3 mil deliği dairesel çıkar. Ancak dil göbeği ve gövde plakasının alt yüzü (Z = −8) alttaki yanağın dış yüzünden (Z = −18.5) 10.5 mm yukarıda kalır ve üst yanağın alt yüzü çatal aralığı (17 mm) üzerinde asılıdır. Her ikisi için destek gerekir (bkz. Notlar, madde 8). R5 baskı yönü: kollar −Z yüzü (yanak dış yüzü) tablaya gelecek biçimde basılır. Kapalı kablo tünellerinin tavanları 9 mm köprü ile basılır ve destek gerekmez; geçiş bacası ve portlar dikey ya da yukarı açıktır.
 
 #### 2.2.4 05_Uc_Efektor
 
@@ -424,12 +428,13 @@ Kol1 sınır kutusu: X −16…180 (196), Y ±20 (40), Z ±18.5 (37). Kol2: X �
 | Uc_Pim_Deligi | kes | Sağ, extrude (X yönünde) | daire | Ø3.1 (R1.55) | (Y 0, Z 0) ekseni X | X 58…81.469 (etkin: koni ucu X 80.469'da delik açılır) |
 | Buton_Deligi | kes | Üst, extrude (Y yönünde) | daire | Ø7.2 | (40, 0) → X = 40, Z = 0 | Y ±13 (orta düzlem), üst yüzden geçer |
 | Buton_Cebi | kes | Üst, extrude | daire | Ø12 (R6.0) | (40, 0) | Y −13…9.5 (alt yüzden 21.5 mm derinlik) |
-| Kablo_Kanali (_Ic / _Agiz) | kes | Ön, extrude | dikdörtgen | iç 6.5 (Y ±3.25) / ağız 3.0 (Y ±1.5) | Y = 0 hattı, gövde yan yüzü (Z = +8), X 24…40 | Z 2–8 (derinlik 6), dudak 1.5. Buton cebine (X = 40, R6) açılır |
+| Gövde tüneli (R5) | kes | Ön, extrude | dikdörtgen | 9 × 9 | Buton cebinden X = 24'e kadar | Z ±4.5 (kapalı tünel) |
+| Yan port (R5) | kes | Ön, extrude | dikdörtgen | — | X 24…32 | +Z yüzü (servis halkasıyla bileğe çıkış) |
 | AX_ARKA | eksen | Üst ∩ Sağ | — | Bilek ekseni (Z yönünde) | — | — |
 
-Türetilmiş: koni kesik ucunda R3.05 (Ø6.1) ve pim deliği Ø3.1: uçta 1.5 mm duvar (pimR + 1.5). Buton cebi üst yüzden Y9.5'e kadar çıkar: üstte Y9.5…12 arası 2.5 mm'lik tavan (buton paneli; PBS-110 panel kalınlığı en fazla 3.0 mm olduğundan sınırda kalmasın diye 3 mm'den indirildi, R2) kalır ve içinde Ø7.2 buton deliği vardır. Pim deliği derinliği: X 58'den koni ucuna 22.47 mm; Ø3×30 mm'lik pim (çubuktan kesilmiş) X 60…90 arasında durur, 20.47 mm delikte, 9.53 mm dışarıda. Sınır kutusu: X −16…80.47, Y ±16, Z ±8 (plan: 96.5 × 32 × 16). R3 hacmi 29.9 cm³ (R2'de 30.3; buton kablo kanalı).
+Türetilmiş: koni kesik ucunda R3.05 (Ø6.1) ve pim deliği Ø3.1: uçta 1.5 mm duvar (pimR + 1.5). Buton cebi üst yüzden Y9.5'e kadar çıkar: üstte Y9.5…12 arası 2.5 mm'lik tavan (buton paneli; PBS-110 panel kalınlığı en fazla 3.0 mm olduğundan sınırda kalmasın diye 3 mm'den indirildi, R2) kalır ve içinde Ø7.2 buton deliği vardır. Pim deliği derinliği: X 58'den koni ucuna 22.47 mm; Ø3×30 mm'lik pim (çubuktan kesilmiş) X 60…90 arasında durur, 20.47 mm delikte, 9.53 mm dışarıda. Sınır kutusu: X −16…80.47, Y ±16, Z ±8 (plan: 96.5 × 32 × 16). R5 hacmi 29.2 cm³ (R3'te 29.9, R2'de 30.3; kapalı kablo tüneli).
 
-**Baskı notu (öneri).** Z yukarı, Z = −8 düz yüzü tablada (parçanın en alçak yüzü bu düz yüzdür); buton kablo kanalı +Z yüzünde olduğundan ağzı yukarı bakar, destek gerekmez. Pim deliği ve buton cebi yataydır, hafif sarkma olabilir. Konik uç Z ±8 içinde kalır.
+**Baskı notu (öneri).** Z yukarı, Z = −8 düz yüzü tablada (parçanın en alçak yüzü bu düz yüzdür); kapalı kablo tünelinin tavanı 9 mm köprü ile basılır ve yan port yukarı açıktır, tünel için destek gerekmez. Pim deliği ve buton cebi yataydır, hafif sarkma olabilir. Konik uç Z ±8 içinde kalır.
 
 #### 2.2.5 06_Mil_Burcu
 
@@ -528,7 +533,7 @@ Tasarım değerleri koddan alınmıştır. "Karşı parça" sütunundaki nominal
 | Burç/pul deliği | 06, 11, 12 | Ø8.4 | M8 Ø8 | +0.40 | Boşluklu | Sabit 8.4 (Olcu.MilDelik 8.3 değil) |
 | Mıknatıs tutucu mil deliği | 09 (Mil_Deligi) | Ø8.2 × 12 | M8 mil dış ucu Ø8 | +0.20 | Hafif boşluklu, M3 set vidası ile sabitlenir | R3: altıgen lokma kaldırıldı |
 | Taret somun yuvası | 02 (Somun_Yuvasi_Yandan) | 13.3 × 8.3 | M8 nyloc AF 13, h 8 | +0.30 / +0.30 | Boşluklu | Somun yandan sürülür; ters dönmez |
-| Kablo kanalı | 01, 02, 03, 04, 05 (Kablo_Kanali_*) | iç 6.5, ağız 3.0, derinlik 6, dudak 1.5 | Silikon kablo 26–28 AWG, Ø1–1.2 | — | Kablo ağızdan bastırılarak girer, dudak tutar | En fazla 10 kablo; taban arka kanalı derinlik 4.5, taret kanalı 5 |
+| Kapalı kablo tüneli (R5) | 01, 02, 03, 04, 05 | gövde 9 × 9, yanak 9 × 7, geçiş bacası 9 × 10; taban arka portu 9 × 12 | Dupont başlık (2.5 × 2.5 × 14), silikon kablo / zil teli | — | Kablolar parçalar birleştirilmeden önce tünelden itilerek geçirilir | 9 × 10 kesitte 14 mm'lik başlık 90° köşeyi döner (en uzun ~27 mm); tavanlar 9 mm köprü |
 | Pot burç deliği | 08 (Pot_Burc_Deligi) | Ø7.4 | M7×0.75 pot burcu (6.2–6.5 mm) | +0.40 | Boşluklu | Pot somunu plaka altında, 3.5 mm'lik aralıkta kalır |
 | Pot tırnak deliği | 08 (Pot_Tirnak_Deligi) | Ø3.2, merkezden 7.8 | Pot anti-rotasyon tırnağı (datasheet panel deliği Ø3) | +0.20 | Boşluklu | Tırnak ölçüsü datasheet çiziminden; kumpasla doğrulanmalı |
 | M3 kılavuz | 01, 02, 03, 04 (Sensor_*_Vidalari) | Ø2.6 | M3 vida (nominal Ø3, çekirdek ≈ 2.5) | −0.40 (dişli) | Plastiğe diş açar | 9 mm derinlik; V1 M3×45'te 5.6, V2 M3×35'te 4.7 mm kavrama |
@@ -546,7 +551,7 @@ Tasarım değerleri koddan alınmıştır. "Karşı parça" sütunundaki nominal
 
 * **Yuva kuponu:** 40 × 14 × 7 plaka içinde dört delik: Ø22.0, Ø22.1, Ø22.2, Ø22.3. 608ZZ rulman elle bastırılır, "hafif pres" geçme sağlayan çap seçilir.
 * **Mil/cıvata kuponu:** 40 × 14 × 7 plaka içinde delikler: Ø8.1, Ø8.2 (mıknatıs tutucu mil deliği), Ø8.3, Ø8.5 (M8 cıvata geçişi), Ø3.0, Ø3.1 (pim). Ölçü, yazıcının küçük deliklerdeki büzülmesini gösterir.
-* **Kablo kanalı kuponu:** 20 mm uzunlukta, iç 6.5 / ağız 3.0 / derinlik 6 / dudak 1.5 kesitli kısa kanal. Kablonun ağızdan bastırılıp bastırılamadığı ve dudağın tutup tutmadığı denenir.
+* **Kapalı kablo tüneli kuponu (R5):** 20 mm uzunlukta 9 × 9 ve 9 × 7 kesitli kısa köprü kuponu. 9 mm tavan köprüsünün sarkmadan basıldığı ve Dupont başlığın (2.5 × 2.5 × 14) tünelden rahat geçtiği denenir.
 * **M3 kılavuz kuponu:** 10 mm kalınlıkta Ø2.5, Ø2.6, Ø2.7 delikler, 9 mm derinliğe M3 vida sürülür.
 
 Kupon sonuçlarına göre gerekirse `Olcu.RulmanD`, `MilDelik` ve ilgili sabitler değiştirilip üreteç yeniden çalıştırılır (`build.ps1`).
@@ -562,7 +567,7 @@ Kupon sonuçlarına göre gerekirse `Olcu.RulmanD`, `MilDelik` ve ilgili sabitle
 | Parça grubu | Parçalar | Nozul / katman | Duvar | Dolgu | Not |
 |---|---|---|---|---|---|
 | A: Taban ve kolon | 01, 02 | 0.4 / 0.2 (kolon yuvaları 0.12–0.16) | 4 | %20–25 gyroid | Büyük taban için brim (öneri); kolonda 0.16 mm tahmini süre hesabına alındı |
-| B: Uzuvlar | 03, 04, 05 | 0.4 / 0.2 | 5 | %35–40 gyroid | Rulman yuvaları dairesel çıksın diye Z yukarı basım, −Z yüzü tablada; kanal ağızları yukarı bakar (öneri) |
+| B: Uzuvlar | 03, 04, 05 | 0.4 / 0.2 | 5 | %35–40 gyroid | Rulman yuvaları dairesel çıksın diye Z yukarı basım, −Z yüzü tablada; tünel tavanları 9 mm köprü ile desteksiz basılır (öneri) |
 | C: Tutucu, burç, pullar | 06, 09, 11, 12 | 0.4 / 0.2 | — | %100 | Plan: %100 dolgu. Pullar PETG de olabilir (07 R3'te kaldırıldı) |
 | D: Braketler | 08, 10 | 0.4 / 0.2 | 5 (öneri) | %100 (öneri) | Plan dolgu belirtmez; vida bağlantısı taşıdığı için %100 önerildi |
 
@@ -585,7 +590,7 @@ Kupon sonuçlarına göre gerekirse `Olcu.RulmanD`, `MilDelik` ve ilgili sabitle
 | 11 | Ara_Pul | 6 | 3.2 | 1.0 | 0.2 (tam dolu) | %100 | 0.2 | 0.02 |
 | 12 | Taret_Pulu | 1 | 1.6 | 1.0 | 0.05 (tam dolu) | %100 | 0.06 | 0.01 |
 
-**R3 notu:** 01–05 için A, A_yatay ve V_kabuk R2 STL değerleridir (R3 sonrası yeniden hesaplanmadı). Kütle ve süre, bu kabuk hacimleri korunup toplam hacim R3 SolidWorks değerine (256.8, 195.5, 92.9, 85.9, 29.9 cm³) çekilerek yeniden hesaplanmıştır, bu yüzden "~" ile işaretlidir (kanal ve yükselme nedeniyle kabuk hacmi de değişmiş olabilir, ±%15–20 sapma payı geçerlidir). 08–10 braket ve tutucuları tam dolu kabul edilmiştir (kütle = hacim × 1.24; süre = kütle × 0.0616 h/g, bu bölümün süre modeliyle). Aşağıdaki A ve A_yatay açıklaması R2 STL değerleri içindir: A ve A_yatay değerleri `cad/stl/*.STL` dosyalarından hesaplanmıştır. A_yatay, Y (parça 01, 02, 06–12) veya Z (parça 03, 04, 05) ekseni baskı yönü alınarak, normali bu eksenle 0.95'ten fazla hizalanan yüzlerin toplam alanıdır. Küçük parçalarda "tam dolu" kabuğun hacmi aştığı, yani parçanın tamamen duvar ve kabuktan oluştuğu anlamına gelir.
+**R3/R5 notu:** 01–05 için A, A_yatay ve V_kabuk R2 STL değerleridir (R3 ve R5 sonrası yeniden hesaplanmadı). Yukarıdaki kütle ve süre tablosu R3 hacimleriyle (256.8, 195.5, 92.9, 85.9, 29.9 cm³) hesaplanan yaklaşık değerleri korur; R5 SolidWorks hacimleri (257.9, 192.0, 86.2, 80.2, 29.2 cm³) 2.1 tablolarına işlenmiştir, kütle/süre R5 için yeniden hesaplanmamıştır (±%15–20 sapma payı geçerlidir). 08–10 braket ve tutucuları tam dolu kabul edilmiştir (kütle = hacim × 1.24; süre = kütle × 0.0616 h/g, bu bölümün süre modeliyle). Aşağıdaki A ve A_yatay açıklaması R2 STL değerleri içindir: A ve A_yatay değerleri `cad/stl/*.STL` dosyalarından hesaplanmıştır. A_yatay, Y (parça 01, 02, 06–12) veya Z (parça 03, 04, 05) ekseni baskı yönü alınarak, normali bu eksenle 0.95'ten fazla hizalanan yüzlerin toplam alanıdır. Küçük parçalarda "tam dolu" kabuğun hacmi aştığı, yani parçanın tamamen duvar ve kabuktan oluştuğu anlamına gelir.
 
 **Toplam filament (tahmini).** 1.75 mm filament kesit alanı π·0.875² = 2.405 mm². 1 m filament = 2.405 × 1000 mm³ = 2.405 cm³ → 2.98 g (PLA 1.24). Dolayısıyla uzunluk (m) = kütle (g) / 2.98.
 
@@ -659,11 +664,12 @@ Plan/istek ile kod arasındaki farklar ve kod içindeki dikkat çeken noktalar (
 14. **Kilit dosyaları.** `cad\parcalar` içinde `~$01_Taban.SLDPRT` ... `~$09_Miknatis_Tutucu.SLDPRT` SolidWorks kilit dosyaları vardır (parçalar SolidWorks'te açık veya düzgün kapatılmamış). Dosya listesi (2.5) bunları dışlar.
 15. **Tahmini değerler.** Kütle, filament uzunluğu ve süre değerleri bir hesap modelinden gelir (2.1 ve 2.4), dilimleyici çıktısı değildir. Baskı sıcaklıkları genel PLA değerleridir. Kupon ölçüleri öneridir. Plan belgesinde bunların karşılığı yoktur.
 16. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. R2'de pot braketi tırnak deliği ve plaka altı değişti.
-17. **R3 revizyonu (2026-11-29):** bkz. `docs/piyasa/REVIZYON_R3.md`. Taban 8 mm yükseldi (Y değerleri A4'e göre), 07_Pot_Kaplin kaldırıldı (hazır kaplin K1, bkz. Bölüm 3), 08, 09, 10 yeni ölçülere geçti, 01–05'e kablo kanalları eklendi. Hacimler R3 SolidWorks değerleridir. A, A_yatay, V_kabuk, STL hacim ve sınır kutuları R3 sonrası yeniden hesaplanmamıştır (R2 değerleri "(R2)" veya "hesaplanmadı" ile işaretlidir). Kütle, filament ve süre toplamları R3 hacimlerinden, PLA 1.24 g/cm³ ile yaklaşık olarak yeniden hesaplanmıştır ("~"). `cad/stl` içeriği R3 sonrası dilimleyicide yeniden doğrulanmalıdır.
+17. **R3 revizyonu (2026-11-29):** bkz. `docs/piyasa/REVIZYON_R3.md`. Taban 8 mm yükseldi (Y değerleri A4'e göre), 07_Pot_Kaplin kaldırıldı (hazır kaplin K1, bkz. Bölüm 3), 08, 09, 10 yeni ölçülere geçti, 01–05'e açık kablo kanalları eklendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 18). A, A_yatay, V_kabuk, STL hacim ve sınır kutuları R3 sonrası yeniden hesaplanmamıştır (R2 değerleri "(R2)" veya "hesaplanmadı" ile işaretlidir). Kütle, filament ve süre toplamları R3 hacimlerinden, PLA 1.24 g/cm³ ile yaklaşık olarak hesaplanmıştır ("~"). `cad/stl` içeriği dilimleyicide yeniden doğrulanmalıdır.
+18. **R5 revizyonu (2026-12-02):** bkz. `docs/piyasa/REVIZYON_R5.md`. R3'teki açık kablo oyukları kaldırılarak 01–05 parçalarına kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, geçiş bacası 9 × 10; tabanda 9 × 12 arka port) eklendi; SolidWorks hacimleri güncellendi (01: 257.9, 02: 192.0, 03: 86.2, 04: 80.2, 05: 29.2 cm³). Kollar −Z yüzü tablada basılır, tünel tavanları 9 mm köprü ile desteksiz basılır. Kütle/süre ve STL çapraz kontrolü R5 için yeniden hesaplanmadı.
 
 ## 3. Standart Mekanik Parçalar, Bağlantı Elemanları ve Montaj
 
-Bu bölümde kolda kullanılan standart (satın alınan) parçalar, her mafsalın sıkma yığını (stack-up), hangi parçanın hangi uzuvla döndüğü, montaj sırası, kablo yönlendirme ve bakım anlatılır. Bölüm R3 revizyonuna göre güncellenmiştir (bkz. `docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`). Tüm ölçüler mm, açılar derecedir. Pitch mafsallarında eksen z, taban (yaw) mafsalında eksen Y yönündedir (CAD'de Y yukarı). Konumlar `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sabitlerinden ve `PitchDonanim()` / `Montaj()` fonksiyonlarından hesaplanmıştır. Standart parça ölçüleri genel bilgiye dayanır; emin olunmayanlar "(doğrulanmadı)" ile işaretlidir.
+Bu bölümde kolda kullanılan standart (satın alınan) parçalar, her mafsalın sıkma yığını (stack-up), hangi parçanın hangi uzuvla döndüğü, montaj sırası, kablo yönlendirme ve bakım anlatılır. Bölüm R3 revizyonuna (bkz. `docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) ve R5 revizyonuna (bkz. `docs/piyasa/REVIZYON_R5.md`, kapalı kablo tünelleri) göre güncellenmiştir. Tüm ölçüler mm, açılar derecedir. Pitch mafsallarında eksen z, taban (yaw) mafsalında eksen Y yönündedir (CAD'de Y yukarı). Konumlar `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sabitlerinden ve `PitchDonanim()` / `Montaj()` fonksiyonlarından hesaplanmıştır. Standart parça ölçüleri genel bilgiye dayanır; emin olunmayanlar "(doğrulanmadı)" ile işaretlidir.
 
 Kullanılan kod sabitleri: yanak dış yüzü `YanakDis` = 18.5, yanak iç yüzü `YanakIc` = 8.5, rulman iç yüzü `DudakDis` = 11.5, dil genişliği `Dil` = 16, ara pul `AraPulT` = 3.5, pul `PulKal` = 1.6, nyloc yüksekliği `NylocH` = 8, rulman `RulmanB` = 7, kaplin boyu `KaplinL` = 25, kaplin–somun boşluğu `KaplinBosluk` = 0.5, kaplin altı `KaplinAlt` = 10.1 (yüzeyden), pot braketi plaka altı `PotBraketPlakaAlt` = 39.6, mil taşması `MilTasma` = 11.3.
 
@@ -787,7 +793,7 @@ Bu düzenin nedeni şudur: C1 cıvata / C2 saplama, nyloc somunlar, pullar ve ar
 
 ### 3.4 Adım adım montaj talimatı
 
-Genel kural: Sıkma momenti yaklaşık 1–1.5 N·m (elle; PLA ezilmesin). Önce tüm kuru montajı yapın, ardından sıkın. Tabanı masaya bağlamadan önce yaw mafsalını ve alt boşluktaki kaplin set vidalarını kurun (alt boşluğa yalnız alttan erişilir).
+Genel kural: Sıkma momenti yaklaşık 1–1.5 N·m (elle; PLA ezilmesin). Önce tüm kuru montajı yapın, ardından sıkın. **R5 kablo kuralı:** Kabloları parçaları birleştirmeden önce kapalı tünellerden geçirin (bkz. 3.4.1). Tabanı masaya bağlamadan önce yaw mafsalını ve alt boşluktaki kaplin set vidalarını kurun (alt boşluğa yalnız alttan erişilir).
 
 | Adım | İş | Kullanılan parça kodları ve adetler | Sıkma / not |
 |---|---|---|---|
@@ -802,43 +808,45 @@ Genel kural: Sıkma momenti yaklaşık 1–1.5 N·m (elle; PLA ezilmesin). Önce
 | 8 | Taban kaplini ve potu: kaplinin Ø8 tarafını saplamanın alt ucuna geçirin (alt somunun 0.5 mm aşağısında, yani kaplin Y 24.9…49.9; saplama kapline 11.3 mm girer) ve Ø8 tarafı set vidalarını sıkın. Ardından taban potunu braketle (V1 ×2, M3×45) taban tavanına (Y = 60) vidalayın, pot milini kaplinin Ø6.35 tarafına sokun ve θ1 = 0'da (pim yay kanalında ortada, pot orta konumda) pot tarafı set vidasını sıkın. Bu set vidaları yalnız alttan erişilebilir olduğu için tabanı masaya bağlamadan (adım 10'dan önce), ters çevrilmiş halde ayarlanır. AS5600 varyantında yalnız mıknatıs tutucu ve V3 | K1 ×1, V1 ×2 (veya V2 ×2, V3 ×1), Y1 | Elle; 1.5 mm alyen. Masaya bağlandıktan sonra bu vidalar ayarlanamaz |
 | 9 | Uç pimi: Ø3 çubuktan 30 mm kesilmiş pimi, ucu bilek ekseninden tam 90 mm olacak şekilde yapıştırın; mesafeyi kumpasla ölçüp firmware'e girin | D1 ×1, Y2 | — |
 | 10 | Masaya bağlama: tabanı (Ø140 flanş) masaya yerleştirin, flanş deliklerinden (4×Ø4.5, R58) bağlayın | V5 ×4 (4×20 sunta vidası + M4 pul; metal masada M4×20 cıvata + somun) | Zorunlu; vidasız kol devrilir. Taban kaplin set vidaları bu adımdan önce ayarlanmış olmalıdır (adım 8) |
-| 11 | Kablolama ve kalibrasyon: kabloları aşağıdaki "Kablo yönlendirme" başlığına göre kanallara yerleştirip bağlayın, sıfır pozu ve kazanç ayarını yapın (RAPOR.md §9 adım 6) | Y3 | — |
+| 11 | Kablolama ve kalibrasyon: parçalar birleştirilmeden önce kapalı tünellerden geçirilen kabloların (bkz. 3.4.1) mafsal servis halkalarını toplayıp bağlayın, sıfır pozu ve kazanç ayarını yapın (RAPOR.md §9 adım 6) | Y3 | — |
 
 #### 3.4.1 Kablo yönlendirme
 
-Sensör kabloları parçalara eklenen kablo kanallarında gizlenir. Kanalların hepsi sensör tarafında (+Z yüzü) bulunur.
+R5 revizyonunda R3'teki açık kablo oyukları (3 mm ağızlı) kaldırılmış, yerlerine parçaların içinden geçen **kapalı kablo tünelleri** eklenmiştir.
 
-**Kanal kesiti:** Kanalın ağzı 3 mm, iç genişliği 6.5 mm, toplam derinliği 6 mm; ağzın iki yanındaki dudaklar 1.5 mm kalındır. Kablolar (26–28 AWG silikon, Ø1–1.2) ağızdan tek tek bastırılarak yerleştirilir ve dudaklar onları içeride tutar. Kanal 10 kabloya kadar alır. Taret kanalının derinliği 5, taban kanalının 4.5'tir (aşağıdaki tabloya bakın).
+**Tünel kesiti:** Gövdede 9 × 9, yanakta 9 × 7, geçiş bacasında 9 × 10 kesitlidir. Bu kesit, jumper kablonun Dupont başlığının (2.5 × 2.5 × 14) ve zil telinin tünelden itilerek geçmesine izin verir; 9 × 10 geçiş bacasında 14 mm'lik başlık 90° köşeyi dönebilir (köşeyi dönebilecek en uzun parça yaklaşık 27 mm).
 
-**Kanal konumları:**
+**Tünel ve port konumları:**
 
-| Parça | Kanal | Konum |
+| Parça | Tünel / port | Konum |
 |---|---|---|
-| 03/04 Kol | Yanak kanalı | Yanak dış yüzünde (z = 18.5), y = 0 hattında, x = L−37…L−13.5. Rulman yuvasına en az 2.2 mm et kalır |
-| 03/04 Kol | Geçiş cebi | x = L−37…L−30, z = 2…19.5. Yanak kanalını gövde kanalına bağlar |
-| 03/04 Kol | Gövde kanalı | Gövde yan yüzünde (z = 8), x = 24…L−30 |
-| 05 Uç efektör | Buton kanalı | Gövde yan yüzünde, x = 24…40. Buton cebine açılır |
-| 02 Kolon | Dikey kanal | Kolonun +Z yüzünde, Y = 111.5…186.5. Taretin altından geçer |
-| 02 Taret | Radyal kanal | Taret üst yüzünde, +Z yönünde, z = 12.5…41, derinlik 5 |
-| 01 Taban | Arka dikey kanal | Arka dış yüzde (−X), Y = 19…97, derinlik 4.5 (boşluğa 2.5 mm duvar kalır). Kablo çıkış yarığına iner |
+| 03/04 Kol | Pot portu | Yanak dış yüzünde, x = L−22…L−13.5, 8.5 × 9 |
+| 03/04 Kol | Yanak tüneli | x = L−35…L−13.5, z = 10…17 (kesit 9 × 7) |
+| 03/04 Kol | Geçiş bacası | x = L−35…L−25, z = −4.5…17; yanak tünelinden gövde tüneline iner |
+| 03/04 Kol | Gövde tüneli | x = 24…L−25, kesit ±4.5 (9 × 9) |
+| 03/04 Kol | Gövde yan portu | +Z yüzü, x = 24…34; buradan servis halkasıyla üst uzva geçer |
+| 05 Uç efektör | Gövde tüneli ve yan port | Buton cebinden x = 24'e kadar tünel; x = 24…32'de yan port |
+| 02 Kolon | Omuz potu portu | +Z yüzünde, Y = 178…187 |
+| 02 Kolon | Dikey tünel | Kolon içinde, Y = 106…187, z = 10…17 |
+| 02 Taret | Radyal tünel | Taret içinde, Y = 106…113, z = 10…41; taretin yan yüzüne açılır |
+| 01 Taban | Arka port | Arka (−X) duvarda 9 × 12, Y = 44…56; alt boşluğa açılır (R3 dış oyuğu kaldırıldı) |
 
-**Kablo yolu:**
+**Kablo yolu (kablolar parçaları birleştirmeden önce tünellerden geçirilir):**
 
-1. Pot ayakları uzuvun arka tarafına bakar (kolonda aşağıya). Kablolar oradan yanak kanalına girer.
-2. Yanak kanalından geçiş cebi üzerinden gövde kanalına geçer.
-3. Gövde kanalının arka ucuna (x = 24) kadar ilerler. Bu nokta üst uzvun çatal diskinin (R20) dışında kalır.
-4. Mafsalı **8–10 cm servis halkasıyla** geçip üst uzvun yanak kanalına girer.
-5. Kolonda dikey kanaldan inip taret kanalına geçer.
-6. Taret kenarından **~20 cm yaw servis halkası** ile tabanın arka kanalına iner.
-7. Kablo çıkış yarığından (tabanın yan tarafında, 14 mm genişlikte) dışarı çıkar. Taban potunun kabloları boşluğun içinden doğrudan bu yarığa gider.
+1. Uç efektörde (05) buton kabloları buton cebinden gövde tüneline itilir ve x = 24…32'deki yan porttan çıkar.
+2. 03/04 kollarda kablolar pot portundan (x = L−22…L−13.5) yanak tüneline girer, geçiş bacasından gövde tüneline iner ve gövde yan portundan (x = 24…34, +Z yüzü) çıkar.
+3. Mafsalları **8–10 cm servis halkasıyla** (dışarıda kalacak şekilde) geçip bir sonraki uzvun portuna girer.
+4. Kolonda (02) omuz potu portundan (Y = 178…187) giren kablolar dikey tünelden (Y = 106…187) iner, taret içindeki radyal tünelden (z = 10…41) taret yan yüzüne çıkar.
+5. Taret kenarından **~20 cm yaw servis halkası** (dışarıda kalacak şekilde) ile tabanın arka (−X) duvarındaki 9 × 12 portundan (Y = 44…56) alt boşluğa girer.
+6. Kablolar alt boşluğun içinden tabandaki 14 mm genişlikli kablo çıkış yarığına iner ve dışarı çıkar. Taban potunun kabloları boşluğun içinden doğrudan bu yarığa gider.
 
-Döner mafsallarda slip-ring olmadığı için servis halkaları dışarıda kalır. Kabloyu çatal aralığından (dil–yanak boşluğu) geçirmeyin. Halkalar küçük kablo bağıyla (2.5×100, ~10 adet) toplanır; bağı kanalın dışında, halkanın iki ucunda atın ve mafsal hareketini kısıtlamayacak kadar gevşek bırakın.
+Döner mafsallarda slip-ring olmadığı için servis halkaları dışarıda kalır. Kabloyu çatal aralığından (dil–yanak boşluğu) geçirmeyin. Halkalar küçük kablo bağıyla (2.5×100, ~10 adet) toplanır; bağı tünelin dışında, halkanın iki ucunda atın ve mafsal hareketini kısıtlamayacak kadar gevşek bırakın.
 
 **Kablo sayısı (en kalabalık kesit, kolon):**
 * Pot varyantı: 3 wiper + 5V + GND + buton = 6 kablo.
 * AS5600 varyantı: 3×(SDA, SCL) + VCC + GND + buton = 9 kablo. Her AS5600 kendi TCA9548A kanalına gittiği için SDA/SCL hatları ortak kullanılamaz.
 
-**Baskı yönü:** Kollar −Z yüzü tablaya gelecek şekilde basılır; böylece kanal ağızları yukarı bakar, dudaklar yalnızca 1.5 mm çıkıntı yapar ve destek gerekmez.
+**Baskı yönü:** Kollar −Z yüzü tablaya gelecek şekilde basılır; tünel tavanları 9 mm köprü ile basılır ve destek gerekmez. Bacalar ve portlar dikey ya da yukarı açıktır.
 
 Bir adımın tamamlanmasından sonra toplam kontrol: R1 8, K1 4 (pot), C1 3, C2 1, S1 5 (adım 2: 2; adım 3–5: 3), P1 7 (adım 2: 1; adım 3–5: 6), V1 8 (veya V2 8), V3 4 (yalnız AS5600), V5 4, D1 1, Y3 ~10 — Bölüm 3.1 tablosu ile aynıdır.
 
@@ -866,7 +874,7 @@ Dönme ve boşluk testi: Mafsalları elle döndürün; takılma veya gıcırtı 
 * **Boşluk kontrolü:** Her mafsalı eksen yönünde itip çekin; eksenel oynama olmamalı. Oynama varsa nyloc somunu yeniden sıkın veya 0.1–0.2 mm şim ekleyin. Radyal oynama için uzuvu uçtan yan yönde zorlayın.
 * **Periyodik sıfır kontrolü:** Her ölçüm oturumundan önce kolu sıfır pozuna getirin (tamamen yatay ve ileri; omuz için dikey) ve ham sensör değerlerini kontrol edin. Sapma varsa SIFIRLA ile yeniden sıfırlayın, kaplin set vidalarının kaymadığından emin olun.
 * **Sıkma kontrolü:** Düzenli olarak nyloc somunları, kaplin (K1) ve mıknatıs tutucu (V3) set vidalarını ve M3 braket vidalarını kontrol edin. Nyloc somun yeniden kullanıldıkça kilit etkisi azalır; birkaç kez söküldükten sonra değiştirin (genel bilgi).
-* **Kablo kontrolü:** Servis halkalarının mafsal hareketinde gerilmediğini ve kanallardan çıkmadığını görsel olarak kontrol edin.
+* **Kablo kontrolü:** Servis halkalarının mafsal hareketinde gerilmediğini ve tünel portlarında sürtünmediğini görsel olarak kontrol edin.
 * **Rulmanlar:** Temiz tutun, aşırı yağlamayın; gıcırtı veya sertleşme görülürse rulmanı değiştirin.
 * **PLA ezilmesi / sünme:** Yuva ve pul çevresinde çatlak ya da şekil değişimi için görsel kontrol yapın; uzun süre aşırı sıkılı bırakılan parçalar sünebilir (doğrulanmadı).
 * **Yer çekimi:** Mafsallar serbesttir; kol bırakılınca düşer (RAPOR.md §11). Kayıt anında kol elle tutulmalıdır.
@@ -884,7 +892,8 @@ Dönme ve boşluk testi: Mafsalları elle döndürün; takılma veya gıcırtı 
 9. **Pot gövdesi yüksekliği (9.2) ve ölçüleri:** `STD_Pot_WH148_L15` modelindeki datasheet ölçüsüdür (Ø17 flanş × 9.2, burç 6.5, mil 15, tırnak, radyal bacaklar); gerçek pot gövdesi, somun ölçüsü ve bacakların gövde ön yüzünden yüksekliği (2–4 mm) kumpasla doğrulanmalıdır (doğrulanmadı).
 10. **Tork değerleri:** Planda M8 için 1–1.5 N·m verilmiştir; M3 vidalar (0.3–0.5 N·m) ve M4 masa vidası için değer plan veya kaynaklarda yoktur, "tahmini" olarak yazılmıştır.
 11. **Kaplin tedariki:** Birçok mağaza sayfası otomatik okumaya kapalı olduğundan fiyat ve ölçüler arama özetinden alınmıştır (bkz. `docs/piyasa/04_kaplin.md`). Yedek: Direnc.net 6.3×8.
-12. **R2 ve R3 revizyonları (2026-11-29):** R2'de pot L15 (L20 de uyar), Ø3 çubuktan kesilen uç pimi, sunta vidalı masa bağlantısı ve DIN 125-A pul güncellendi. R3'te hazır kaplin K1 getirildi, 07_Pot_Kaplin kaldırıldı, C1 M8×60 DIN 933'e, taban cıvatası M8 saplamaya geçti, taban 8 mm yükseltildi, kablo kanalları eklendi (bkz. docs/piyasa/REVIZYON_R3.md). Doğrulanamayanlar: kaplin set vidası konumu/ölçüsü, pot somun ölçüsü, bacakların gövde yüksekliği (parçalar gelince kumpasla ölçülmeli).
+12. **R2 ve R3 revizyonları (2026-11-29):** R2'de pot L15 (L20 de uyar), Ø3 çubuktan kesilen uç pimi, sunta vidalı masa bağlantısı ve DIN 125-A pul güncellendi. R3'te hazır kaplin K1 getirildi, 07_Pot_Kaplin kaldırıldı, C1 M8×60 DIN 933'e, taban cıvatası M8 saplamaya geçti, taban 8 mm yükseltildi, açık kablo kanalları eklendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 13; `docs/piyasa/REVIZYON_R3.md`). Doğrulanamayanlar: kaplin set vidası konumu/ölçüsü, pot somun ölçüsü, bacakların gövde yüksekliği (parçalar gelince kumpasla ölçülmeli).
+13. **R5 revizyonu (2026-12-02):** `docs/piyasa/REVIZYON_R5.md` uygulanmıştır. R3 açık kablo oyukları kaldırılıp yerlerine kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, geçiş bacası 9 × 10; tabanda 9 × 12 arka port) getirilmiştir. Kablolar parçalar birleştirilmeden önce tünellerden geçirilir; servis halkaları dışarıda kalır.
 
 ## 4. Elektronik Donanım
 
@@ -939,7 +948,7 @@ Fiyatlar Türkiye piyasası için **yaklaşık** aralıklardır ve hızla deği�
 |---|---|---|---|---|---|---|
 | KAYDET butonu | PBS-110 mini push buton | Anlık (momentary), INPUT_PULLUP ile GND'ye (D2 veya GPIO27) | Montaj deliği Ø7 (kodda Ø7.2 delik, altında Ø12 cep; üst panel 2.5 mm, PBS-110 panel kalınlığı en fazla 3.0 mm) | 1 | `05_Uc_Efektor`: üstten Ø7.2 `Buton_Deligi`, alttan Ø12 `Buton_Cebi`, X = 40 mm (bilek ekseninden) | ~5–15 TL (tahmini) |
 | SIFIRLA butonu | Mini push buton (tip belirtilmedi) | INPUT_PULLUP ile GND'ye (D3 veya GPIO26) | Doğrulanmadı | 1 | Taban kutusu / kart yanı (kodda deliği yok) | ~5–15 TL (tahmini) |
-| Kablo | 26–28 AWG silikon esnek kablo (Ø1–1.2 mm), tek tek çekilir | Düşük akım (mA), voltaj düşümü ihmal edilebilir | 26 AWG ~0.13 mm², 28 AWG ~0.08 mm² (genel standart değerler) | Toplam damar uzunluğu ~5 m (P) / ~7 m (M) (tahmini, bkz. 4.3.3) | Parçalardaki kablo kanallarına (ağız 3 mm, iç genişlik 6.5 mm, derinlik 6 mm) bastırılır; eklemlerde 8–10 cm servis halkası, yaw'da ~20 cm servis halkası bırakılır | ~50–150 TL (tahmini) |
+| Kablo | 26–28 AWG silikon esnek kablo (Ø1–1.2 mm) veya jumper/zil teli | Düşük akım (mA), voltaj düşümü ihmal edilebilir | 26 AWG ~0.13 mm², 28 AWG ~0.08 mm² (genel standart değerler); Dupont başlık 2.5 × 2.5 × 14 | Toplam damar uzunluğu ~5 m (P) / ~7 m (M) (tahmini, bkz. 4.3.3) | Parçalardaki kapalı kablo tünellerinden (gövde 9 × 9, yanak 9 × 7; montajdan önce) itilerek geçirilir; eklemlerde 8–10 cm, yaw'da ~20 cm servis halkası dışarıda bırakılır | ~50–150 TL (tahmini) |
 | Kablo bağı | Küçük, 2.5 × 100 | Servis halkalarını toplar | 2.5 × 100 mm | ~10 | Mafsallardaki ve yaw'daki servis halkaları | ~10–30 TL (tahmini) |
 | Bağlantı malzemesi | Header, jumper kablo, kablo bağı, delikli pertinaks veya breadboard | — | — | Gerektiği kadar | Taban kutusu | ~50–150 TL (tahmini) |
 | USB kablo | Kartın konnektörüne uygun (Uno R4: USB-C; Nano klon: Mini-USB veya Micro-USB; ESP32 DevKit: genelde Micro-USB; konnektör tipi kart üreticisine göre değişir, doğrulanmadı) | Veri + güç, PC'ye seri bağlantı | — | 1 | PC–kart arası | ~30–100 TL (tahmini) |
@@ -1065,40 +1074,43 @@ OUT ve GPO pinleri boş kalır. Firmware kanal seçimi için TCA9548A'ya (0x70) 
 
 Sinyaller düşük akımlıdır (pot ~0.5 mA/adet; I²C ve AS5600 yalnız birkaç mA mertebesi, AS5600 akımı datasheet'ten doğrulanmadı), bu yüzden kesit mekanik esneklik ve eklemlerdeki bükülme için seçilir, akım için değil.
 
-Kablolar 26–28 AWG silikon kablodur (Ø1–1.2 mm) ve R3'te parçalara eklenen kablo kanallarına yerleştirilir. Kanalın ağzı 3 mm, iç genişliği 6.5 mm, toplam derinliği 6 mm'dir; ağzın iki yanındaki 1.5 mm kalınlıktaki dudaklar kabloları içeride tutar. Kablolar ağızdan tek tek bastırılır; bir kanal 10 kabloya kadar alır. Kanalların hepsi sensör tarafındaki (+Z) yüzdedir ve kollar −Z yüzü tablaya gelecek şekilde basıldığı için destek gerekmez.
+Kablolar 26–28 AWG silikon kablo (Ø1–1.2 mm), jumper kablo ya da zil teli olarak çekilir ve R5'te parçalara eklenen **kapalı kablo tünellerinden** geçirilir (R3'teki 3 mm ağızlı açık oyuklar kaldırıldı). Gövde tünelleri 9 × 9, yanak tünelleri 9 × 7, geçiş bacaları 9 × 10 kesitlidir; bu sayede jumper kablonun Dupont başlığı (2.5 × 2.5 × 14) ve zil teli tünelden itilerek geçer ve 14 mm'lik başlık 90° köşeyi dönebilir (köşeyi dönebilecek en uzun parça yaklaşık 27 mm). Kollar −Z yüzü tablaya gelecek şekilde basılır; tünel tavanları 9 mm köprü ile basılır ve destek gerekmez. Kablolar parçalar birleştirilmeden önce tünellerden geçirilir.
 
-**Kablo kanalları.**
+**Kapalı kablo tünelleri.**
 
-| Parça | Kanal | Konum |
+| Parça | Tünel / port | Konum |
 |---|---|---|
-| 03/04 Kol | Yanak kanalı | Yanak dış yüzünde (z = 18.5), y = 0 hattında, x = L−37…L−13.5 |
-| 03/04 Kol | Geçiş cebi | x = L−37…L−30, z = 2…19.5; yanak kanalını gövde kanalına bağlar |
-| 03/04 Kol | Gövde kanalı | Gövde yan yüzünde (z = 8), x = 24…L−30 |
-| 05 Uç efektör | Buton kanalı | Gövde yan yüzünde, x = 24…40; buton cebine açılır |
-| 02 Kolon | Dikey kanal | Kolonun +Z yüzünde, Y = 111.5…186.5; taretin altından geçer |
-| 02 Taret | Radyal kanal | Taret üst yüzünde, +Z yönünde, z = 12.5…41, derinlik 5 |
-| 01 Taban | Arka dikey kanal | Arka dış yüzde (−X), Y = 19…97, derinlik 4.5; kablo çıkış yarığına iner |
+| 03/04 Kol | Pot portu | Yanak dış yüzünde, x = L−22…L−13.5, 8.5 × 9 |
+| 03/04 Kol | Yanak tüneli | x = L−35…L−13.5, z = 10…17 (kesit 9 × 7) |
+| 03/04 Kol | Geçiş bacası | x = L−35…L−25, z = −4.5…17; yanak tünelini gövde tüneline bağlar |
+| 03/04 Kol | Gövde tüneli | x = 24…L−25, kesit ±4.5 (9 × 9) |
+| 03/04 Kol | Gövde yan portu | +Z yüzü, x = 24…34; servis halkasıyla üst uzva çıkış |
+| 05 Uç efektör | Gövde tüneli ve yan port | Buton cebinden x = 24'e kadar tünel; x = 24…32'de yan port |
+| 02 Kolon | Omuz potu portu | +Z yüzünde, Y = 178…187 |
+| 02 Kolon | Dikey tünel | Kolon içinde, Y = 106…187, z = 10…17 |
+| 02 Taret | Radyal tünel | Taret içinde, Y = 106…113, z = 10…41; taretin yan yüzüne açılır |
+| 01 Taban | Arka port | Arka (−X) duvarda 9 × 12, Y = 44…56; alt boşluğa açılır |
 
-**Kablo yolu.** (1) Pot ayakları uzvun arka tarafına bakar; kablolar oradan yanak kanalına girer. (2) Yanak kanalından geçiş cebiyle gövde kanalına geçer ve gövde kanalının arka ucuna (x = 24) kadar ilerler. (3) Mafsalı 8–10 cm servis halkasıyla geçip üst uzvun yanak kanalına girer. (4) Kolonda dikey kanaldan inip taret kanalına geçer. (5) Taret kenarından ~20 cm yaw servis halkasıyla tabanın arka kanalına iner ve kablo çıkış yarığından dışarı çıkar. Taban potunun kabloları boşluğun içinden doğrudan bu yarığa gider. Döner mafsallarda slip-ring olmadığı için servis halkaları dışarıda kalır ve kablo bağıyla toplanır.
+**Kablo yolu.** Kablolar parçaları birleştirmeden önce tünellerden geçirilir. (1) 03/04 kollarda kablo pot portundan (x = L−22…L−13.5) yanak tüneline girer, geçiş bacasından gövde tüneline iner ve gövde yan portundan (x = 24…34, +Z yüzü) çıkar. (2) Uç efektörde (05) buton cebinden x = 24'e kadar tünelden geçip x = 24…32 yan portundan çıkar. (3) Mafsalları 8–10 cm servis halkasıyla geçip üst uzvun portuna girer. (4) Kolonda (02) omuz potu portundan (Y = 178…187) dikey tünele (Y = 106…187) iner, taret içindeki radyal tünelden (z = 10…41) taret yan yüzüne çıkar. (5) Taret kenarından ~20 cm yaw servis halkasıyla tabanın arka (−X) duvarındaki 9 × 12 portundan (Y = 44…56) alt boşluğa girer ve içeriden kablo çıkış yarığına iner. Taban potunun kabloları boşluğun içinden doğrudan bu yarığa gider. Döner mafsallarda slip-ring olmadığı için servis halkaları dışarıda kalır ve kablo bağıyla toplanır.
 
 **Kablo sayısı (en kalabalık kesit, kolon):**
 * Varyant P: 3 wiper (omuz, dirsek, bilek) + 5V + GND + KAYDET butonu = **6 kablo**.
 * Varyant M: 3 AS5600 × (SDA, SCL) + VCC + GND + KAYDET butonu = **9 kablo**. Her AS5600 kendi TCA9548A kanalına gittiği için SDA/SCL hatları ortak kullanılamaz.
-* Her iki sayı da kanalın 10 kablo kapasitesinin içindedir.
+* Her iki sayı da 9 × 9 / 9 × 7 kapalı tünellere rahatça sığar.
 
-**Uzunluk tahmini.** Yol uzunlukları kanal ölçülerinden toplanmış, kalan kısımlar yuvarlanmıştır; mafsal ve eksen içi dolaşım payı (tahmini) dahil değildir. Taban arka kanalı 78 mm (Y 19…97), taret radyal kanalı 28.5 mm (z 12.5…41), kolon dikey kanalı 75 mm (Y 111.5…186.5), yaw servis halkası ~200 mm; Kol-1 gövde kanalı 106 mm (L = 160, x = 24…130), Kol-2 gövde kanalı 86 mm (L = 140, x = 24…110); mafsal servis halkası 80–100 mm.
+**Uzunluk tahmini.** Yol uzunlukları parça ölçülerinden toplanmış, kalan kısımlar yuvarlanmıştır; mafsal ve eksen içi dolaşım payı (tahmini) dahil değildir. R5 tünel boyları: kolon dikey tüneli 81 mm (Y 106…187), taret radyal tüneli 31 mm (z 10…41), Kol-1 gövde tüneli 111 mm (L = 160, x = 24…135), Kol-2 gövde tüneli 91 mm (L = 140, x = 24…115), mafsal servis halkası 80–100 mm, yaw servis halkası ~200 mm. Aşağıdaki yuvarlanmış tablo değerleri R3'ten korunan yaklaşıklardır.
 
 | Bölüm | Önerilen kablo | Tahmini uzunluk (taban çıkış yarığından) |
 |---|---|---|
 | Taban (θ1) sensörü | 26–28 AWG silikon | ~0.1–0.2 m (tahmini; boşluk içinden doğrudan yarığa) |
-| Omuz (θ2) sensörü | 26–28 AWG silikon | ~0.4 m (tahmini; 78 + 200 + 28.5 + 75 ≈ 380 mm + omuz yanağına payı) |
-| Dirsek (θ3) sensörü | 26–28 AWG silikon | ~0.6 m (tahmini; omuz hattı + mafsal halkası ~90 mm + Kol-1 kanalları ~130 mm) |
-| Bilek (θ4) sensörü | 26–28 AWG silikon | ~0.85 m (tahmini; dirsek hattı + halka ~90 mm + Kol-2 kanalları ~110 mm) |
-| Uç efektör KAYDET butonu | 26–28 AWG silikon | ~1 m (tahmini; bilek hattı + halka + buton kanalı) |
+| Omuz (θ2) sensörü | 26–28 AWG silikon | ~0.4 m (tahmini; taban alt boşluğu + yaw halkası ~200 mm + taret ve kolon tünelleri) |
+| Dirsek (θ3) sensörü | 26–28 AWG silikon | ~0.6 m (tahmini; omuz hattı + mafsal halkası ~90 mm + Kol-1 tünelleri) |
+| Bilek (θ4) sensörü | 26–28 AWG silikon | ~0.85 m (tahmini; dirsek hattı + halka ~90 mm + Kol-2 tünelleri) |
+| Uç efektör KAYDET butonu | 26–28 AWG silikon | ~1 m (tahmini; bilek hattı + halka + uç efektör tüneli) |
 | P: sensör demeti | 3 wiper + ortak 5V/GND + buton | kolonda 6 kablo; toplam damar uzunluğu ~5 m (tahmini, 5V ve GND'nin ortak hatla bilek/butona kadar gittiği varsayımıyla) |
 | M: sensör demeti | 3 × (SDA, SCL) + VCC + GND + buton; DIR lehim ile GND'ye | kolonda 9 kablo; toplam damar uzunluğu ~7 m (tahmini); >50 cm hatlarda bükümlü çift |
 
-Eklemlerde (rulmanlı mafsallar) 8–10 cm servis halkası, yaw'da ~20 cm servis halkası bırakılır; kablolar eksen dönüşünde kıstırılmayacak şekilde kanallardan geçirilir. Mafsallardaki halkalar için küçük kablo bağı (2.5 × 100, ~10 adet) kullanılır.
+Eklemlerde (rulmanlı mafsallar) 8–10 cm servis halkası, yaw'da ~20 cm servis halkası dışarıda bırakılır; kablolar parçalar birleştirilmeden önce eksen dönüşünde kıstırılmayacak şekilde tünellerden geçirilir. Mafsallardaki halkalar için küçük kablo bağı (2.5 × 100, ~10 adet) kullanılır.
 
 ### 4.4 Yazılım özeti
 
@@ -1208,11 +1220,13 @@ Küçük açı hataları için uç konum hatası |δp| ≤ Σ dᵢ·|δθᵢ| il
 
 ### 4.6 Elektronik kutusu ve LCD ekran (R4)
 
-Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D baskı bir kutuya toplanır. 20×4 LCD ekran kutunun kapağına gömülüdür. Ayrıntılı şartname `docs/KUTU_TASARIM.md` dosyasında, geometri `cad/uretec/RobotKolUretec.cs` içindeki `KutuOlcu` sınıfında. Kutu `RobotKolUretec.exe <cad> kutu` komutuyla üretilir.
+Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D baskı bir kutuya toplanır. 20×4 LCD ekran kutunun kapağına gömülüdür. Ayrıntılı şartname `docs/KUTU_TASARIM.md` dosyasında (R5 değişiklikleri §8 ve `docs/piyasa/REVIZYON_R5.md` §B), geometri `cad/uretec/RobotKolUretec.cs` içindeki `KutuOlcu` sınıfında. Kutu `RobotKolUretec.exe <cad> kutu` komutuyla üretilir.
 
 ![Kutu, kapak kapalı](cad/montaj/gorsel_Kutu_Uno_izometrik.png)
 
 ![Kutunun içi, üstten (kapak ve LCD gizli)](cad/montaj/gorsel_Kutu_Uno_ust.png)
+
+![Kutu, kapak açık (110°)](cad/montaj/gorsel_Kutu_kapak_acik.png)
 
 **Ekran nereye konmalı?** Kutunun kapağına. Ayrı bir ekran kutusu ikinci bir muhafaza, ikinci bir kablo demeti ve uzun bir I²C hattı demektir. Kapakta ise LCD karta 4 kısa kabloyla (5V, GND, SDA, SCL) bağlanır ve kutu kolun yanında masada durduğu için ekran rahat okunur.
 
@@ -1232,16 +1246,15 @@ Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D
 
 #### Kutu (13_Kutu_Govde) ve kapak (14_Kutu_Kapak)
 
-- **Ölçüler:** Dış 175 × 120 × 57.5. Kapakla 60.5. İç 170 × 115 × 55. Duvar 2.5. 220 × 220 tablaya sığar.
+- **Ölçüler ve hacimler:** Dış 175 × 120 × 57.5. Kapakla 60.5. İç 170 × 115 × 55. Duvar 2.5. 220 × 220 tablaya sığar. R5 SolidWorks hacimleri: `13_Kutu_Govde` 147.1 cm³, `14_Kutu_Kapak` 56.6 cm³, `16_Kutu_Kanal_Kapagi_Sag` 2.8 cm³, `17_Kutu_Kanal_Kapagi_Arka` 2.6 cm³. Arka iki köşe kolonu, iç kablo kanallarının köşede birleşmesi ve menteşe için kaldırılmıştır.
 - **Yerleşim (üstten bakınca):** Arduino sol arkada, pil yatağı sol önde, breadboard sağ ortada, kablo girişi sağ duvarda arkada. Uno 4 ayak üstünde durur (Ø6 × 6, M3×6).
 - **Pil yatağı:** 8 mm yüksek çerçevede durur; tabandaki 4 yarıktan geçen kablo bağıyla bağlanır. Breadboard 1.5 mm'lik çerçeveli cebe çift taraflı bantla yapışır.
 - **Kod yükleme:** Sol duvarda **USB penceresi** 19 × 18.5 ve **DC jack penceresi** 12 × 13 var. Kart kutudan çıkarılmadan kod atılır. Pencere hem Uno'nun USB-B fişine hem plakadaki Nano'nun mini-USB fişine uyar.
-- **Koldan gelen kablolar:** Sağ duvardaki **Ø12 kablo girişinden** girer. İçerideki **kulağa** kablo bağıyla sabitlenirler; böylece çekilince Arduino pinlerinden kopmazlar.
+- **Koldan gelen kablolar ve iç kablo kanalları (R5):** Eski Ø12 kablo girişi ve kablo bağı kulağı kaldırıldı. Yerine sağ duvarda doğrudan **K1** kanalına açılan **11 × 8 dikdörtgen pencere** (sy 92…103, Y 1…9) açıldı. Tabanda U kesitli, 1.5 mm duvarlı ve 9 mm yüksekliğinde iki iç kablo kanalı bulunur: **K1** (sağ duvar boyunca, iç genişlik 8.5 mm, ön ucu sy 10'da anahtar ve pile açık) ve **K2** (arka duvar boyunca, iç genişlik 8 mm, sol ucu sx 78'de Uno dijital header'ına açık). K1 ve K2 sağ arka köşede L şeklinde birleşir; duvarlarında breadboard'a ve öne bakan 6 mm'lik **tarak çıkışları** vardır (K1'de sy 30…36 ve 75…81; K2'de sx 100…106 ve 125…131). Kanalların üstüne ayrı basılan ve yerine oturan iki kapak kapanır: `16_Kutu_Kanal_Kapagi_Sag` ve `17_Kutu_Kanal_Kapagi_Arka` (kalınlık 1.6 mm, altında 1.5 mm yön veren dil).
 - **Güç ve buton:** Ön duvarda KCD1 güç anahtarı. Kapakta Ø7.2 **SIFIRLA** butonu (PBS-110).
-- **Kapak:** 4 köşe kolonuna M3×10 vidayla bağlanır. LCD, kapağın altındaki 4 ayağa (9.5 yüksek) M2.5×6 vidayla tutturulur; ekran 82 × 32 pencereden görünür.
-  - **İçeriye erişim:** 4 vida sökülünce kapak, LCD'nin 20 cm'lik Dupont kablosu bağlıyken kutunun yanına yatırılır. Bütün kablolar açıkta kalır.
+- **Menteşeli kapak ve mıknatıslı kilit (R5):** Eski 4 adet M3×10 kapak vidası (ve kapaktaki vida delikleri/havşaları) kaldırıldı. Kapak arka kenarda **2 menteşe** (Menteşe A ve B, eksen sy = 122, Y = 54) ile gövdeye bağlanır; her menteşede gövde–kapak–gövde sırasıyla 3 parmak (aralarında 0.5 mm boşluk), Ø8 silindir ve Ø3.3 delik vardır. Pim olarak **2× M3×30 imbus vida** ve **2× M3 fiberli somun** kullanılır. Kapak arka kenarından açılır ve SolidWorks'te LCD bağlıyken **110°'ye kadar** (0°, 30°, 60°, 90°, 110°) girişim 0 olarak test edilmiştir. Kapağı kapalı tutmak için ön iki köşe kolonunda ve kapağın altında (merkezler (4, 4) ve (166, 4), Ø6.2 cepler) toplam **4× Ø6×2 neodimyum mıknatıs** (çekecek kutup yönünde yapıştırılır) bulunur. Ön duvarın üst kenarında kapağı kaldırmak için **20 × 5 parmak tutamağı** (sx 75…95, Y 50…55) vardır. LCD, kapağın altındaki 4 ayağa (9.5 yüksek) M2.5×6 vidayla tutturulur; ekran 82 × 32 pencereden görünür. Kapak üst yüzü tablaya gelecek şekilde ters basılır.
 - **Nano kullanılırsa:** 15_Nano_Plakasi Uno ayaklarına M3×8 ile vidalanır. Mini breadboard plakadaki cebe, Nano da breadboard'a takılır; mini-USB soketi aynı pencereye bakar.
-- **Doğrulama:** SolidWorks'te iki montaj üretildi (`00_Kutu_Montaj_Uno`, `00_Kutu_Montaj_Nano`). İkisinde de girişim 0.
+- **Doğrulama:** SolidWorks'te iki montaj üretildi (`00_Kutu_Montaj_Uno`, `00_Kutu_Montaj_Nano`). İkisinde de girişim 0; menteşe testi 110°'ye kadar girişim 0 verdi. Doğrulanmayanlar: mıknatıs tutma kuvveti (kapak, LCD ile birlikte tahmini ~80 g) ve menteşe parmaklarının baskı toleransı (sıkı gelirse Ø3.3 delikler 3.4'e büyütülür).
 
 #### Besleme
 
@@ -1273,12 +1286,14 @@ AB=123.4mm  [A kayit]
 7. **Pot braketinde gövde yuvası yok.** `Pot_Burc_Deligi` Ø7.4 ve Ø3.2 yuvarlak `Pot_Tirnak_Deligi` (merkezden 7.8 mm) vardır; Ø17 flanşlı pot gövdesi için ayrı bir yuva kodda bulunmaz, gövde plakanın dışında oturur (`PotModel`: Ø17 flanş × 9.2, burç 6.5 mm, mil Ø6 toplam 15 mm, L15). Analiz belgesindeki "yuva Ø16.5–16.8" önerisi uygulanmamıştır. Plaka kalınlığı 3 mm olduğu için analizdeki "≤ ~4 mm" koşuluyla uyumludur.
 8. **Buton cebi.** Kodda `Buton_Deligi` Ø7.2 (PBS-110 Ø7 montaj deliği için), `Buton_Cebi` Ø12 (R = 6) alttan, üst yüzde 2.5 mm et (buton paneli) bırakacak şekilde kesilir (R2: 3 → 2.5 mm, PBS-110 panel kalınlığı en fazla 3.0 mm); bu et kalınlığı kodun `g − 2.5` ifadesinden çıkarılmıştır, SolidWorks modelinde ölçülerek doğrulanmalıdır. Buton pozisyonu bilek ekseninden X = 40 mm'dir. SIFIRLA butonu için CAD'de delik yoktur.
 9. **OLED.** Spec ve `BAGLANTI.md` opsiyonel SSD1306 (A4/A5) tanımlar, mevcut firmware kullanmaz; bu yüzden malzeme listesine alınmamıştır.
-10. **Fiyat ve kablo uzunlukları** tamamen tahminidir; AS5600 modül aralığı (~90–300 TL) dışındaki fiyatlar `SENSOR_MCU_ANALIZ.md` içinde bile "doğrulanmadı" olarak işaretlidir. Kablo uzunlukları R3'te kablo kanalı yoluna göre yeniden tahmin edilmiştir (taban çıkış yarığı → bilek ~0.85 m, butona ~1 m; kanal parça uzunlukları + servis halkaları); kanal içi ve eksen çevresi dolaşım payları dahil değildir.
+10. **Fiyat ve kablo uzunlukları** tamamen tahminidir; AS5600 modül aralığı (~90–300 TL) dışındaki fiyatlar `SENSOR_MCU_ANALIZ.md` içinde bile "doğrulanmadı" olarak işaretlidir. Kablo uzunlukları R3'te kablo yoluna göre tahmin edilmiştir (taban çıkış yarığı → bilek ~0.85 m, butona ~1 m); R5'te kapalı kablo tünellerine geçilmiş, yuvarlanmış yaklaşık uzunluklar korunmuştur. Tünel içi ve eksen çevresi dolaşım payları dahil değildir.
 11. **Vida adetleri (R3).** Pot braketi için M3×45 × 8 ve AS5600 braketi için M3×35 × 8 (4 braket × 2 vida). Baskı kaplin kalktığı için V4 (M3×8 mil set vidası) kaldırılmıştır; hazır kaplin kendi vidalarıyla gelir (satıcılar "her tarafta 2× M3" der, doğrulanmadı). V3 (M3×5 set vidası, 4 adet) yalnız AS5600 varyantında mıknatıs tutucunun mil set vidasıdır.
 12. **Kablo bağlantı noktası.** BAGLANTI.md'de DIR = GND "saat yönü artan" olarak tanımlanır; analiz belgesi yön tanımının satıcıya göre çeliştiğini belirtir. Montajdan sonra `J` satırıyla işaret kontrolü (4.5.3, adım 2) zorunludur.
 13. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. Pot WH148 B10K L15 (L20 de uyar), Ø17 flanş, braket/kaplin ölçüleri, M3×5 lokma set vidası, buton paneli 2.5 mm ve Nano klon ölçüsü güncellendi. Doğrulanamayanlar: pot lineerliği/elektriksel açı ve somun ölçüsü, bacakların gövde yüksekliği, AS5600 kart ölçüleri (parçalar gelince kumpasla ölçülmeli).
 
-14. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` ve `docs/piyasa/04_kaplin.md` uygulanmıştır: hazır kaplin (D19×L25, 6.35×8, M3 set), braket ölçüleri, mıknatıs tutucu ve kablo kanalları güncellendi. Teslimde ölçülecekler: kaplinin set vidası konumu/ölçüsü ve delik derinliği, Ø8 deliğin M8 dişe oturması; R2'den kalan ölçümler (pot bacak yüksekliği, M7 somunu, PBS-110 boyu, AS5600 çip konumu) hâlâ geçerlidir.
+14. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` ve `docs/piyasa/04_kaplin.md` uygulanmıştır: hazır kaplin (D19×L25, 6.35×8, M3 set), braket ölçüleri, mıknatıs tutucu ve açık kablo kanalları güncellendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 15). Teslimde ölçülecekler: kaplinin set vidası konumu/ölçüsü ve delik derinliği, Ø8 deliğin M8 dişe oturması; R2'den kalan ölçümler (pot bacak yüksekliği, M7 somunu, PBS-110 boyu, AS5600 çip konumu) hâlâ geçerlidir.
+
+15. **R5 revizyonu (2026-12-02):** `docs/piyasa/REVIZYON_R5.md` ve `docs/KUTU_TASARIM.md` §8 uygulanmıştır. Robot kolda R3 açık oyukları yerine kapalı kablo tünelleri (9 × 9 gövde, 9 × 7 yanak, tabanda 9 × 12 arka port) getirildi. Elektronik kutusunda menteşeli kapak (2 menteşe, M3×30 + M3 fiberli somun, 110° test edildi), 4× Ø6×2 mıknatıslı kilit, 20 × 5 parmak tutamağı, L birleşimli K1/K2 iç kanalları + 16/17 kapakları ve 11 × 8 sağ duvar giriş penceresi eklendi; 4× M3×10 kapak vidası, Ø12 delik ve kablo bağı kulağı kaldırıldı. Doğrulanmayanlar: mıknatıs tutma kuvveti (~80 g kapak+LCD) ve menteşe parmaklarının baskı toleransı.
 
 ## 5. Ana Malzeme Listesi (BOM)
 
@@ -1306,8 +1321,10 @@ Bu liste projedeki **bütün** parçaları tek tabloda toplar. Ayrıntılı öl�
 | 08 | Pot braketi | Plaka 42×24×3, yükseklik 42.6 (plaka altı 39.6), Ø7.4 burç deliği, Ø3.2 tırnak deliği (merkezden 7.8) | PLA, %100 | 4 | P |
 | 09 | Mıknatıs tutucu | Ø18 × 15.5, alttan Ø8.2×12 mil deliği + M3 set vidası, Ø6.15×2.5 mıknatıs cebi | PLA, %100 | 4 | M |
 | 10 | AS5600 braketi | Plaka 42×24×3, yükseklik 33.5 (plaka altı 30.5), pin yarığı | PLA, %100 | 4 | M |
-| 13 | Elektronik kutusu gövdesi (R4) | Dış 175 × 120 × 57.5, duvar 2.5; Uno ayakları, pil çerçevesi, breadboard cebi, USB/DC pencereleri, KCD1 kesimi, Ø12 kablo girişi + kablo bağı kulağı | PLA, 3 duvar, %20 | 1 | Ortak |
-| 14 | Kutu kapağı (R4) | 175 × 120 × 3; LCD penceresi 82 × 32, 4 LCD ayağı (9.5), SIFIRLA Ø7.2, 4 köşe M3 havşalı | PLA, %20 | 1 | Ortak |
+| 13 | Elektronik kutusu gövdesi (R4/R5) | Dış 175 × 120 × 57.5 (+ arka menteşe parmakları), duvar 2.5; Uno ayakları, pil çerçevesi, breadboard cebi, USB/DC pencereleri, anahtar kesimi, iç kablo kanalları K1/K2 ve 11 × 8 kablo giriş penceresi, 2 menteşe, mıknatıs cepleri, parmak tutamağı | PLA, 3 duvar, %20 | 1 | Ortak |
+| 14 | Kutu kapağı (R4/R5) | 175 × 120 × 3, **menteşeli**; LCD penceresi 82 × 32, 4 LCD ayağı (9.5), SIFIRLA Ø7.2, 2 mıknatıs cebi | PLA, %20 | 1 | Ortak |
+| 16 | Kutu kanal kapağı, sağ (R5) | 11.1 × 94 × 1.6, altında yön veren dil | PLA | 1 | Ortak |
+| 17 | Kutu kanal kapağı, arka (R5) | 91.8 × 10.8 × 1.6, altında yön veren dil | PLA | 1 | Ortak |
 | 15 | Nano plakası (R4, yalnız Nano) | 69 × 63 × 3, Uno ayaklarına vidalanır, 170'lik breadboard cebi | PLA, %40 | 1 | Nano kullanılırsa |
 
 Toplam filament (tahmini, §2.4):
@@ -1365,7 +1382,7 @@ Kaplin ve vida boylarıyla ilgili notlar (R3):
 | Mini breadboard | 170 delik, 47 × 35 × 8.5 | 1 | Ortak |
 | Opsiyonel | 2S BMS (HX-2S), 5 V step-down, 2S 8.4 V şarj cihazı | — | Ortak |
 | Kablo | 26–28 AWG silikon tek damar, renkli; kablo kanallarından geçer. Pot varyantı kolonda 6 damar, AS5600 varyantı 9 damar; uzuv başına + servis halkaları ~0.6–1 m (tahmini) | 1 set | Ortak |
-| Montaj malzemesi | Jumper kablolar, 4 adet dişi–dişi Dupont 20 cm (LCD), header'lar, kablo bağları, USB kablosu; kutu vidaları M3×10 ×4, M3×6 ×4 (Uno), M3×8 ×4 (Nano plakası), M2.5×6 ×4 (LCD) | — | Ortak |
+| Montaj malzemesi | Jumper kablolar, 4 adet dişi–dişi Dupont 20 cm (LCD), header'lar, kablo bağları, USB kablosu; kutu menteşe pimi M3×30 ×2 + M3 fiberli somun ×2, Ø6×2 neodimyum mıknatıs ×4, M3×6 ×4 (Uno), M3×8 ×4 (Nano plakası), M2.5×6 ×4 (LCD) | — | Ortak |
 
 ### 5.4 Gerekli araçlar
 
@@ -1472,6 +1489,18 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
   - Kutu kodunu Gemini 4 Neon High yazdı.
   - Tasarım, inceleme, SolidWorks üretimi ve doğrulamayı Opus 5.5 yaptı.
   - İnceleme, pil yatağı ile köşe kolonu arasındaki çakışmayı yakaladı; pil yatağı 6 mm kaydırıldı.
+
+**R5 (2026-12-02):** Kapalı kablo tünelleri, menteşeli kutu kapağı ve kutu içi kablo kanalları eklendi (bkz. `docs/piyasa/REVIZYON_R5.md`).
+
+- **Kol:** Açık oyuklar (3 mm ağız) kaldırıldı. Yerine 9 × 9 kapalı tüneller geldi; jumper ve zil teli içinden itilerek geçer.
+- **Tünel yolu:** pot portu → yanak tüneli → geçiş bacası → gövde tüneli → yan port. Kolonda ve tarette de tünel var; tabanda alt boşluğa açılan bir port var.
+- **Kutu kapağı:** 2 menteşeyle açılıyor, pim M3×30. Ön köşelerde 4 mıknatısla kapanıyor.
+- **Kutu içi:** L şeklinde iç kablo kanalları (K1, K2) ve onlara oturan kapaklar (16, 17).
+- **Doğrulama:** Bütün montajlarda girişim 0. Menteşe 0–110° aralığında girişimsiz. Kinematik ve eklem sınırları değişmedi.
+- **İş bölümü:**
+  - Kutu kodunu Gemini 4 Neon High yazdı.
+  - Rapor metinlerini Gemini 4 Neon Medium güncelledi.
+  - Kol tünelleri, tasarım, inceleme ve SolidWorks doğrulamasını Opus 5.5 yaptı.
 
 Aşağıda bölüm yazarlarının notları yer alır. R2 öncesi notlardaki eski değerler (M8×50, 07 kaplin, lokma set vidası, 31.6 vb.) R3 ile geçersizdir.
 

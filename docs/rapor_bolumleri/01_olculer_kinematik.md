@@ -1,6 +1,6 @@
 ﻿## 1. Robot Kolun Genel Ölçüleri ve Kinematiği
 
-Bu bölümde motorsuz, elle hareket ettirilen 4 eksenli robot kolun genel yapısı, ana boyutları, eksen konumları, ileri kinematiği, eklem sınırları, çalışma alanı ve ölçüm doğruluğu özetlenmektedir. Ölçüler mm, açılar derecedir. Geometri değerleri `cad/uretec/RobotKolUretec.cs` (Olcu sınıfı ve parça fonksiyonları) dosyasından, kinematik ve sınırlar `docs/TASARIM_SPEC.md` dosyasından, çalışma alanı `pc/calisma_alani_sonuc.txt` dosyasından, hata bütçesi `docs/SENSOR_MCU_ANALIZ.md` §3 bölümünden alınmıştır. Taban/taret yükseklikleri, sensör yığın ölçüleri ve kaplin/mil zinciri R3 revizyonuna (`docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) göre güncellenmiştir; kinematik ve eklem sınırları R3'te değişmemiştir. CAD koordinatında Y yukarı, kinematikte z yukarıdır (kinematik y = −Z_SolidWorks).
+Bu bölümde motorsuz, elle hareket ettirilen 4 eksenli robot kolun genel yapısı, ana boyutları, eksen konumları, ileri kinematiği, eklem sınırları, çalışma alanı ve ölçüm doğruluğu özetlenmektedir. Ölçüler mm, açılar derecedir. Geometri değerleri `cad/uretec/RobotKolUretec.cs` (Olcu sınıfı ve parça fonksiyonları) dosyasından, kinematik ve sınırlar `docs/TASARIM_SPEC.md` dosyasından, çalışma alanı `pc/calisma_alani_sonuc.txt` dosyasından, hata bütçesi `docs/SENSOR_MCU_ANALIZ.md` §3 bölümünden alınmıştır. Taban/taret yükseklikleri, sensör yığın ölçüleri ve kaplin/mil zinciri R3 revizyonuna (`docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) göre güncellenmiştir; R5 revizyonunda (`docs/piyasa/REVIZYON_R5.md`) kol üzerindeki açık kablo oyukları kapalı kablo tünelleriyle değiştirilmiştir. Kinematik ve eklem sınırları R3 ve R5'te değişmemiştir. CAD koordinatında Y yukarı, kinematikte z yukarıdır (kinematik y = −Z_SolidWorks).
 
 ### 1.1 Genel yapı
 
@@ -29,11 +29,11 @@ Ders çizimindeki n vektörü eşlemesi, TASARIM_SPEC.md'deki gösterime göredi
 | L4 (bilek ekseni → Ø3 pim ucu) | 90 | `Olcu.L4`; pim X = 60…90 (delik X 58…81.3, pim ucu koniden yaklaşık 9.7 mm taşar) |
 | Omuzdan toplam erişim | 390 | L2 + L3 + L4 |
 | Taban flanşı | Ø140 × 6 | `FlansR=70`, `FlansH=6`; 4× Ø4.5 delik, R58 üzerinde 45° aralıklı |
-| Taban gövdesi | Ø66 × 96 | `GovdeR=33` → Ø66; Y 0…96 (flanş dahil; R2'de 88, R3'te taban 8 mm yükseltildi). Arka dış yüzde (−X) Y 19…97 arası dikey kablo kanalı |
+| Taban gövdesi | Ø66 × 96 | `GovdeR=33` → Ø66; Y 0…96 (flanş dahil; R2'de 88, R3'te taban 8 mm yükseltildi). Arka (−X) duvarda Y 44…56 arası alt boşluğa açılan 9 × 12 kablo portu (R5) |
 | Yaw durdurucu pimi | Ø6, gövde üstünden +6 | `DurdurucuR=29.5`, `DurdurucuD=6`, `DurdurucuH=6`; Y 95.5…102 (R2'deki 87.5…94 konumundan 8 mm yukarı; türetilmiş) |
-| Taret | Ø80 × 19.5 | `TaretR=40`; Y 97…116.5 (96–97 arası ayrı 1 mm taret pulu); üst yüzde +Z yönünde radyal kablo kanalı |
+| Taret | Ø80 × 19.5 | `TaretR=40`; Y 97…116.5 (96–97 arası ayrı 1 mm taret pulu); içinde Y 106…113, z 10…41 radyal kapalı kablo tüneli (R5) |
 | Taban alt sensör boşluğu | Ø52 × 60 | `BoslukR=26`, `BoslukH=60` (R2'de 52). Taban potunun gövde alt yüzü masadan 8.2 mm yukarıda kalır |
-| Kolon kesiti | 40 × 37 | `KolonX=40` (X), `DisGenislik=37` (Z); Y 115.5…176 (+Z yüzünde Y = 111.5…186.5 arası dikey kablo kanalı) |
+| Kolon kesiti | 40 × 37 | `KolonX=40` (X), `DisGenislik=37` (Z); Y 115.5…176 (içinde Y 106…187, z 10…17 dikey kapalı kablo tüneli ve +Z yüzünde Y 178…187 omuz potu portu, R5) |
 | Uzuv gövde kesiti | 16 × 24 | `Dil=16` (Z), `GovdeH=24` (Y) |
 | Çatal dış genişliği | 37 | `DisGenislik` = 17 + 2×10 |
 | Çatal iç aralığı | 17 | `IcAralik` = Dil 16 + 2×0.5 boşluk |
@@ -176,7 +176,7 @@ SENSOR_MCU_ANALIZ.md §3'teki hata bütçesi farklı (muhafazakâr) bir model ku
 
 ### Notlar / tutarsızlıklar
 
-0. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` uygulanmıştır. Taban 8 mm yükseltildi (taban 94 → 102 yüksek, alt boşluk 52 → 60, rulmanlar 60–67 ve 89–96, taret 97–116.5); L1 = 200 değişmediği için kolon 8 mm kısaldı, kinematik, eklem sınırları ve çalışma alanı aynıdır (SolidWorks'te `hepsi` + `sinir` testi: girişim 0, örnek poz uç noktası değişmedi). Kablo kanalları kesit olarak 3 mm ağızlı, 6.5 mm iç genişlikli, 6 mm derinliklidir; sensör tarafındaki (+Z) yüzlerde yer alır ve detayı 4. bölümdedir. Sensör kaplini ve M8×60 mil ölçüleri teslimde kumpasla doğrulanacaktır.
+0. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` uygulanmıştır. Taban 8 mm yükseltildi (taban 94 → 102 yüksek, alt boşluk 52 → 60, rulmanlar 60–67 ve 89–96, taret 97–116.5); L1 = 200 değişmediği için kolon 8 mm kısaldı, kinematik, eklem sınırları ve çalışma alanı aynıdır (SolidWorks'te `hepsi` + `sinir` testi: girişim 0, örnek poz uç noktası değişmedi). R3'te eklenen açık kablo kanalları (3 mm ağızlı oyuklar) **R5'te kaldırılarak kapalı kablo tünelleriyle değiştirilmiştir** (bkz. madde 7). Sensör kaplini ve M8×60 mil ölçüleri teslimde kumpasla doğrulanacaktır.
 
 1. `pc/calisma_alani_sonuc.txt`, Opus tarafından güncel eklem sınırlarıyla yeniden üretildi (`pc/kinematik.py` EKLEM_SINIRLARI güncellendi, 22/22 test geçti); §1.6 bu sonuçları kullanır.
 2. Hata değerleri iki modelde farklıdır (Jacobian 4.15 / 1.24 mm ve Σdᵢ modeli 5.63 / 1.69 mm); ikisi de kaynak belgelerde var, çelişki değil model farkıdır.
@@ -184,3 +184,4 @@ SENSOR_MCU_ANALIZ.md §3'teki hata bütçesi farklı (muhafazakâr) bir model ku
 4. Ders çizimindeki n vektörleri doğrudan görülmedi; eşleme TASARIM_SPEC.md'ye dayanır.
 5. Plan dosyasında "Kol-1 196 × 40 × 37" sınır kutusu X −16…180'dir; bu, L2 = 160 + yanak diski R20 ile uyumludur (kod ile çelişki yok).
 6. TASARIM_SPEC'te uç noktası "A/B ölçüm ucu" olarak L4 = 90'dadır; ancak Uç efektör STL sınır kutusu X'te yalnız 80.5'e uzanır, çünkü Ø3 pim ayrı parçadır (pim ucu X = 90). Bu bir çelişki değil, açıklama notudur.
+7. **R5 revizyonu (2026-12-02):** `docs/piyasa/REVIZYON_R5.md` uygulanmıştır. Robot koldaki R3 açık kablo oyukları kaldırılıp yerlerine kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, tabanda 9 × 12 arka port) getirilmiştir; kinematik, eklem sınırları ve örnek poz (30, 60, −100, −40) uç noktası (175.695, 101.437, 159.941) değişmemiştir (SolidWorks pot ve AS5600 montajlarında girişim 0).

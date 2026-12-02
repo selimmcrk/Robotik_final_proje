@@ -15,7 +15,9 @@ Fiyatlar 2026-12-01 tarihinde ürün sayfalarından alınmıştır. KDV durumu s
 | H7 | Yarıklı pim DIN 1481 / ISO 8752, M3×30 | Uç efektör ölçüm ucu (Ø3 × 30) | 1 | 1 | 1.21 | 1.21 | Cıvata Somun, [link](https://www.civatasomun.com/urun/din-1481-iso8752-yarikli-pimler-m-3-x-30) |
 | H8 | M3 insert (ısıl gömme) somun, 3 mm | Yıpranan M3 delikleri için (opsiyonel) | 0–8 | 16 | 5.49 | 87.84 | Robotizmo, [link](https://www.robotizmo.net/insert-cakma-somun-m3-yukseklik-3mm) |
 | H9 | **M3×45 imbus DIN 912**, *listeye eklendi* | Pot braketleri | 8 | 8 | 16.85 | 134.80 * | Robotsepeti, [link](https://www.robotsepeti.com/m3x45-imbus-civata-10lu) |
-| H10 | **M3×10 imbus DIN 912**, *listeye eklendi* | Kutu kapağı | 4 | 4 | 3.74 | 14.96 * | Robotsepeti, [link](https://www.robotsepeti.com/m3x10-imbus-civata-10lu) |
+| H10 | **M3×30 imbus DIN 912**, *R5* | Kutu menteşe pimi | 2 | 2 | ≈ 6 (tahmini) | ≈ 12 | Robotsepeti (M3×30 imbus) |
+| H15 | **M3 fiberli somun DIN 985**, *R5* | Kutu menteşe pimi | 2 | 4 | ≈ 3 (tahmini) | ≈ 12 | Robotsepeti |
+| H16 | **Ø6×2 mm neodimyum mıknatıs**, *R5* | Kutu kapağı kilidi | 4 | 6 | ≈ 6 (tahmini) | ≈ 36 | Robotistan / Robotsepeti |
 | H11 | **M3×6 imbus DIN 912**, *listeye eklendi* | Arduino'yu kutuya bağlama | 4 | 4 | 4.99 | 19.96 * | Robotsepeti, [link](https://www.robotsepeti.com/m3x6-imbus-civata-10lu) |
 | H12 | **M2.5×6 yıldız vida DIN 7985**, *listeye eklendi* | LCD'yi kapağa bağlama | 4 | 4 | 9.99 | 39.96 * | Robotsepeti, [link](https://www.robotsepeti.com/m25x6-yildiz-silindir-basli-vida-ysb-10-lu-din-7985-a2-304-inox) |
 | H13 | **4×20 sunta vidası + M4 pul**, *listeye eklendi* | Tabanı masaya sabitleme (zorunlu) | 4 | 4 | — | ≈ 20 | Mahalle hırdavatçısı (tahmini) |
@@ -27,21 +29,22 @@ Fiyatlar 2026-12-01 tarihinde ürün sayfalarından alınmıştır. KDV durumu s
 
 | Mağaza | Ürün toplamı (TL) | Kargo (TL) | Toplam (TL) |
 |---|---|---|---|
-| Robotsepeti (H2–H5, H9–H12) | 835.06 | 130 (DHL; 2,500 TL üzeri ücretsiz) | 965.06 |
+| Robotsepeti (H2–H5, H9–H12, H15) | ≈ 845 | 130 (DHL; 2,500 TL üzeri ücretsiz) | ≈ 975 |
 | Metatech (H1) | 105.00 | ≈ 100 (tahmini) | ≈ 205 |
 | Hırdavatım (H6) | 27.72 | ≈ 100 (tahmini; 2,000 TL üzeri ücretsiz) | ≈ 128 |
 | Cıvata Somun (H7) | 1.21 | ≈ 100 (tahmini) | ≈ 101 |
 | Robotizmo (H8) | 87.84 | ≈ 100 (tahmini; 2,500 TL üzeri ücretsiz) | ≈ 188 |
 | Yerel hırdavatçı (H13, H14) | ≈ 120 | — | ≈ 120 |
-| **Hırdavat toplamı** | | | **≈ 1,705 TL** |
+| Mıknatıs (H16; elektronik siparişine eklenirse kargosuz) | ≈ 36 | — | ≈ 36 |
+| **Hırdavat toplamı** | | | **≈ 1,750 TL** |
 
 ## Tüm proje maliyeti (tahmini)
 
 | Grup | Tutar |
 |---|---|
 | Elektronik (`Elektronik Parça Listesi.md`, kargo dahil) | ≈ 1,240 TL |
-| Hırdavat (kargo dahil) | ≈ 1,705 TL |
-| **Genel toplam** | **≈ 2,950 TL** (Robotsepeti 10'lu paket fiyatlıysa ≈ 2,680 TL) |
+| Hırdavat (kargo dahil) | ≈ 1,750 TL |
+| **Genel toplam** | **≈ 3,000 TL** (Robotsepeti 10'lu paket fiyatlıysa ≈ 2,730 TL) |
 | Ayrıca: PLA filament (≈ 0.65 kg; kol + kutu) | ≈ 400–500 TL (elde yoksa, tahmini) |
 
 ## Kargodan tasarruf önerileri

@@ -32,6 +32,18 @@
   - Tasarım, inceleme, SolidWorks üretimi ve doğrulamayı Opus 5.5 yaptı.
   - İnceleme, pil yatağı ile köşe kolonu arasındaki çakışmayı yakaladı; pil yatağı 6 mm kaydırıldı.
 
+**R5 (2026-12-02):** Kapalı kablo tünelleri, menteşeli kutu kapağı ve kutu içi kablo kanalları eklendi (bkz. `docs/piyasa/REVIZYON_R5.md`).
+
+- **Kol:** Açık oyuklar (3 mm ağız) kaldırıldı. Yerine 9 × 9 kapalı tüneller geldi; jumper ve zil teli içinden itilerek geçer.
+- **Tünel yolu:** pot portu → yanak tüneli → geçiş bacası → gövde tüneli → yan port. Kolonda ve tarette de tünel var; tabanda alt boşluğa açılan bir port var.
+- **Kutu kapağı:** 2 menteşeyle açılıyor, pim M3×30. Ön köşelerde 4 mıknatısla kapanıyor.
+- **Kutu içi:** L şeklinde iç kablo kanalları (K1, K2) ve onlara oturan kapaklar (16, 17).
+- **Doğrulama:** Bütün montajlarda girişim 0. Menteşe 0–110° aralığında girişimsiz. Kinematik ve eklem sınırları değişmedi.
+- **İş bölümü:**
+  - Kutu kodunu Gemini 4 Neon High yazdı.
+  - Rapor metinlerini Gemini 4 Neon Medium güncelledi.
+  - Kol tünelleri, tasarım, inceleme ve SolidWorks doğrulamasını Opus 5.5 yaptı.
+
 Aşağıda bölüm yazarlarının notları yer alır. R2 öncesi notlardaki eski değerler (M8×50, 07 kaplin, lokma set vidası, 31.6 vb.) R3 ile geçersizdir.
 
 #### Bölüm 1
