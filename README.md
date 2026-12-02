@@ -1,6 +1,6 @@
 # 4 Eksenli Pasif Robot Kol: A–B Mesafe ve Eksen Açısı Ölçümü
 
-**Sürüm 1.2.1**: kapakta on-off anahtar; 1.2.0 ile robot kolda kapalı kablo tünelleri, menteşeli kutu kapağı ve kutu içi kablo kanalları. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
+**Sürüm 1.2.2**: kapakta on-off anahtar (IC125B-S için dikdörtgen kesim); 1.2.0 ile robot kolda kapalı kablo tünelleri, menteşeli kutu kapağı ve kutu içi kablo kanalları. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
 
 Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket ettirilir. Dört eksenli bir koldur (4R): taban yaw ekseni ve üç paralel pitch ekseni. Her eksende bir açı sensörü var. Kolun ucu koordinat tablasında A noktasından B noktasına götürülür. Mikrodenetleyici iki konum arasındaki farkı hesaplar:
 

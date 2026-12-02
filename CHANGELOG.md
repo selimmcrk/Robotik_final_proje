@@ -7,6 +7,14 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.2.2] - 2026-12-02 (R6.1: Dikdörtgen anahtar kesimi)
+
+### Düzeltilenler
+- **Anahtar şekli:** Kapaktaki on-off anahtar yuvası düzeltildi. IC125B-S yuvarlak değil, **dikdörtgen** bir mini rocker anahtar (KCD11-101 tipi). Ölçüler Robotistan ürün sayfasındaki teknik çizimden alındı: panel kesimi 13.8 × 9.2, çerçeve 15 × 10.5, gövde 13.2 × 9, toplam boy 19 mm.
+- **Kapaktaki kesim:** R6'daki yuvarlak Ø15.2 deliğin yerine **14.0 × 9.4 dikdörtgen kesim** açıldı (baskı payıyla). Tırnaklar tutsun diye kesimin çevresinde kapak alttan 1.5 mm'ye inceltildi (22 × 16 cep).
+- **Anahtar modeli:** Basit model dikdörtgen olarak yeniden çizildi.
+- **Doğrulama:** Kutu montajlarında ve menteşe testinde (0–110°) girişim 0.
+- **Belgeler:** Elektronik parça listesi (E8 satırı ve notu), rapor (§4.6, BOM, Ek B), KUTU_TASARIM §9 güncellendi.
 ## [1.2.1] - 2026-12-02 (R6: Kapakta on-off anahtar)
 
 ### Değişenler

@@ -158,13 +158,16 @@ public static class KutuOlcu
     public const double BbCepH = 1.5;                     // cerceve yuksekligi
 
     // --- On duvar KCD1 guc anahtari kesimi (19.2 x 13.2) ---
-    // R6: guc anahtari on duvardan kapak ustune tasindi. IC125B-S / IC133 yuvarlak mini rocker:
-    // IC125B-S ~O15, IC133 ~O20 (muadil DC125B/DC133; dogrulanmadi). Delik parametrik; IC133 icin AnahtarD = 20.2.
-    // Tirnaklar ince panelde tutar: delik cevresinde kapak alttan 1.5 mm panel kalacak sekilde inceltilir.
+    // R6.1: guc anahtari kapak ustunde. IC125B-S = KCD11-101 tipi DIKDORTGEN mini rocker
+    // (Robotistan urun gorselindeki teknik cizim): panel kesimi 13.8 x 9.2, flans 15 x 10.5,
+    // govde 13.2 x 9 (tirnaklarla 14.5), toplam boy 19 (flans ustu 1.5 + govde 10.2 + bacaklar).
+    // Baskida delik ~0.2 kuculdugu icin kesim 14.0 x 9.4. Uzun kenar sx yonunde.
+    // Tirnaklar ince panelde tutar: kesim cevresinde kapak alttan 1.5 mm panel kalacak sekilde inceltilir.
     public const double AnahtarCx = 35.0, AnahtarSy = 75.0;   // kapak ustu, SIFIRLA butonunun arkasinda
-    public const double AnahtarD = 15.2;                       // panel deligi (IC125B-S; IC133 icin 20.2)
-    public const double AnahtarCepD = 26.0, AnahtarPanelT = 1.5;
-    public const double AnahtarFlansD = 18.0, AnahtarFlansH = 2.0, AnahtarGovdeH = 18.0; // basit model (dogrulanmadi)
+    public const double AnahtarW = 14.0, AnahtarH = 9.4;       // panel kesimi (13.8 x 9.2 + baski payi)
+    public const double AnahtarCepW = 22.0, AnahtarCepH = 16.0, AnahtarPanelT = 1.5;
+    public const double AnahtarFlansW = 15.0, AnahtarFlansD = 10.5, AnahtarFlansH = 1.5;   // model: flans
+    public const double AnahtarGovdeW = 13.2, AnahtarGovdeD = 9.0, AnahtarGovdeH = 17.5;   // model: govde + bacaklar
 
     // --- R5: Ic kablo kanallari (K1 sag, K2 arka), tarak cikislari ve kablo giris penceresi ---
     public const double KanalH = 9.0;              // kanal duvar yuksekligi (Y 0..9)
@@ -1362,10 +1365,11 @@ public class Uretec
         p.Sk(p.Ust); p.Daire(KutuOlcu.SifirlaX, KutuOlcu.SifirlaSy, KutuOlcu.SifirlaD / 2);
         p.Ek(-1, kt + 1, true, "Sifirla_Buton_Deligi");
 
-        // R6: on-off anahtar deligi (kapak ustu) ve alttan inceltme cebi (panel 1.5 mm)
-        p.Sk(p.Ust); p.Daire(KutuOlcu.AnahtarCx, KutuOlcu.AnahtarSy, KutuOlcu.AnahtarD / 2);
-        p.Ek(-1, kt + 1, true, "Guc_Anahtari_Deligi");
-        p.Sk(p.Ust); p.Daire(KutuOlcu.AnahtarCx, KutuOlcu.AnahtarSy, KutuOlcu.AnahtarCepD / 2);
+        // R6.1: on-off anahtar dikdortgen kesimi (kapak ustu) ve alttan inceltme cebi (panel 1.5 mm)
+        double acx = KutuOlcu.AnahtarCx, acy = KutuOlcu.AnahtarSy;
+        p.Sk(p.Ust); p.Dikdortgen(acx - KutuOlcu.AnahtarW / 2, acy - KutuOlcu.AnahtarH / 2, acx + KutuOlcu.AnahtarW / 2, acy + KutuOlcu.AnahtarH / 2);
+        p.Ek(-1, kt + 1, true, "Guc_Anahtari_Kesimi");
+        p.Sk(p.Ust); p.Dikdortgen(acx - KutuOlcu.AnahtarCepW / 2, acy - KutuOlcu.AnahtarCepH / 2, acx + KutuOlcu.AnahtarCepW / 2, acy + KutuOlcu.AnahtarCepH / 2);
         p.Ek(-1, kt - KutuOlcu.AnahtarPanelT, true, "Guc_Anahtari_Inceltme");
 
         p.Eksen(p.On, p.Sag, "AX");
@@ -1519,12 +1523,14 @@ public class Uretec
         p.Kaydet(PRT, null);
     }
 
-    // R6: yuvarlak mini rocker (IC125B-S) basit modeli: flans kapak ustunde, govde asagi
+    // R6.1: IC125B-S (KCD11-101) dikdortgen mini rocker basit modeli: flans kapak ustunde, govde asagi
     static void AnahtarModel()
     {
         Parca p = new Parca("STD_Anahtar_IC125");
-        p.Sk(p.Ust); p.Daire(0, 0, KutuOlcu.AnahtarFlansD / 2); p.Ek(0, KutuOlcu.AnahtarFlansH, false, "Flans");
-        p.Sk(p.Ust); p.Daire(0, 0, (KutuOlcu.AnahtarD - 0.2) / 2); p.Ek(-KutuOlcu.AnahtarGovdeH, 0, false, "Govde");
+        p.Sk(p.Ust); p.Dikdortgen(-KutuOlcu.AnahtarFlansW / 2, -KutuOlcu.AnahtarFlansD / 2, KutuOlcu.AnahtarFlansW / 2, KutuOlcu.AnahtarFlansD / 2);
+        p.Ek(0, KutuOlcu.AnahtarFlansH, false, "Flans");
+        p.Sk(p.Ust); p.Dikdortgen(-KutuOlcu.AnahtarGovdeW / 2, -KutuOlcu.AnahtarGovdeD / 2, KutuOlcu.AnahtarGovdeW / 2, KutuOlcu.AnahtarGovdeD / 2);
+        p.Ek(-KutuOlcu.AnahtarGovdeH, 0, false, "Govde");
         p.Eksen(p.On, p.Sag, "AX");
         p.Kaydet(PRT, null);
     }

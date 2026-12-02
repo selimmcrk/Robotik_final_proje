@@ -44,7 +44,8 @@
   - Rapor metinlerini Gemini 4 Neon Medium güncelledi.
   - Kol tünelleri, tasarım, inceleme ve SolidWorks doğrulamasını Opus 5.5 yaptı.
 
-**R6 (2026-12-02):** Güç anahtarı ön duvardan kapağın üstüne taşındı. Delik Ø15.2 (IC125B-S); IC133 için Ø20.2. Delik çevresinde kapak alttan 1.5 mm'ye inceltildi. Ön duvardaki KCD1 kesimi kaldırıldı. Girişim 0; menteşe 0–110° aralığında temiz.
+**R6 (2026-12-02):** Güç anahtarı ön duvardan kapağın üstüne taşındı.
+- **R6.1 düzeltmesi:** IC125B-S dikdörtgen bir anahtar (KCD11-101). Ölçüsü Robotistan ürün çiziminden alındı: panel kesimi 13.8 × 9.2. Kapaktaki kesim 14.0 × 9.4 dikdörtgen yapıldı; R6'daki yuvarlak Ø15.2 deliğin yerini aldı. Kesim çevresinde kapak alttan 1.5 mm'ye inceltildi. Ön duvardaki KCD1 kesimi kaldırıldı. Girişim 0; menteşe 0–110° aralığında temiz.
 
 Aşağıda bölüm yazarlarının notları yer alır. R2 öncesi notlardaki eski değerler (M8×50, 07 kaplin, lokma set vidası, 31.6 vb.) R3 ile geçersizdir.
 

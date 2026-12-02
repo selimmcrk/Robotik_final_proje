@@ -93,7 +93,7 @@ Montaj: `00_Kutu_Montaj_Uno` ve `00_Kutu_Montaj_Nano`. Hepsi birim rotasyonla, (
 | 2'li 18650 pil yatağı, seri, kablolu | 1 |
 | Mini breadboard 170 delik | 1 |
 | LCD 2004 + PCF8574 I²C modülü | 1 |
-| IC125B-S yuvarlak mini on-off anahtar (kapakta Ø15.2) | 1 |
+| IC125B-S dikdörtgen mini on-off rocker (kapakta 14.0 × 9.4 kesim) | 1 |
 | PBS-110 Ø7 buton (SIFIRLA) | 1 |
 | M3×10 (kapak) | 4 |
 | M3×6 (Uno) | 4 |
@@ -156,8 +156,13 @@ Kanallar tabana basılı U şeklindedir: duvarlar 1.5 kalın, 9 yüksek (Y 0…9
 ## 9. R6: Kapakta on-off anahtar
 
 - **Yer:** Kapağın üstü, merkez (sx 35, sy 75). SIFIRLA butonunun arkasında, LCD penceresinin solunda.
-- **Delik:** Ø15.2, IC125B-S için (≈ Ø15). IC133 alınırsa (≈ Ø20) `KutuOlcu.AnahtarD = 20.2` yapılır. İki ölçü de muadil ürünlerden (direnc.net DC125B ve DC133) alındı; doğrulanmadı.
-- **Kapak inceltmesi:** Delik çevresinde alttan Ø26 cep açılır, cepte panel kalınlığı 1.5 mm kalır. Bu tür yuvarlak anahtarların tırnakları yaklaşık 0.8–2 mm'lik panelde tutar; 3 mm'lik kapakta tutmayabilir.
+- **Anahtar (R6.1 düzeltmesi):** IC125B-S **dikdörtgen** bir mini rocker anahtardır (KCD11-101 tipi). Ölçüler Robotistan ürün sayfasındaki teknik çizimden alındı:
+  - Panel kesimi 13.8 × 9.2.
+  - Çerçeve 15 × 10.5, çerçevenin üstte kalan kısmı 1.5.
+  - Gövde 13.2 × 9 (tırnaklarla 14.5). Gövde boyu 10.2, bacaklarla toplam boy 19.
+- **Kesim:** 14.0 × 9.4 (baskı payı +0.2). Uzun kenarı sx yönündedir. Başka bir anahtar kullanılırsa `KutuOlcu.AnahtarW` ve `AnahtarH` değiştirilir.
+- **R6'daki eski bilgi:** Yuvarlak Ø15.2 delik muadil ürün tahminine dayanıyordu ve yanlıştı; kaldırıldı.
+- **Kapak inceltmesi:** Kesim çevresinde alttan 22 × 16 dikdörtgen cep açılır, cepte panel kalınlığı 1.5 mm kalır. Bu tür anahtarların tırnakları yaklaşık 0.8–2 mm'lik panelde tutar; 3 mm'lik kapakta tutmayabilir.
 - **Ön duvar:** Eski KCD1 kesimi (19.2 × 13.2) kaldırıldı.
 - **Kablolar:** Anahtarın kabloları kapak açılırken esneyecek kadar uzun bırakılır (≈ 15 cm). Kablolar arka kanala (K2) doğru yönlendirilir.
-- **Doğrulama:** Anahtarın basit modeli (flanş Ø18 × 2, gövde Ø15 × 18) Uno ve Nano montajlarında girişimsiz. Menteşe testinde de 0°–110° aralığında girişim yok.
+- **Doğrulama:** Anahtarın basit modeli (çerçeve 15 × 10.5 × 1.5, gövde 13.2 × 9 × 17.5) Uno ve Nano montajlarında girişimsiz. Menteşe testinde de 0°–110° aralığında girişim yok.

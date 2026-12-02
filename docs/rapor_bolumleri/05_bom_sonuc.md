@@ -81,7 +81,7 @@ Kaplin ve vida boylarıyla ilgili notlar (R3):
 | LCD ekran | **2004 (20×4) + PCF8574 I²C modülü**, kart 98 × 60, delik aralığı 93 × 55; kapağa M2.5×6 ile | 1 | Ortak |
 | Pil | 18650 Li-ion, **korumasız düz başlı (65 mm)** | 2 | Ortak |
 | Pil yatağı | 2'li 18650, seri, kablolu açık tip (≤ 82 × 47) | 1 | Ortak |
-| Güç anahtarı | IC125B-S yuvarlak mini on-off anahtar (≈ Ø15; IC133 ≈ Ø20 de olur). Kutu kapağının üstünde Ø15.2 delik (R6) | 1 | Ortak |
+| Güç anahtarı | IC125B-S dikdörtgen mini on-off rocker (KCD11-101 tipi): panel kesimi 13.8 × 9.2, çerçeve 15 × 10.5. Kutu kapağının üstünde 14.0 × 9.4 kesim (R6) | 1 | Ortak |
 | Mini breadboard | 170 delik, 47 × 35 × 8.5 | 1 | Ortak |
 | Opsiyonel | 2S BMS (HX-2S), 5 V step-down, 2S 8.4 V şarj cihazı | — | Ortak |
 | Kablo | 26–28 AWG silikon tek damar, renkli; kablo kanallarından geçer. Pot varyantı kolonda 6 damar, AS5600 varyantı 9 damar; uzuv başına + servis halkaları ~0.6–1 m (tahmini) | 1 set | Ortak |
