@@ -176,6 +176,9 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
 | `docs/KUTU_TASARIM.md` | Elektronik kutusu ve LCD şartnamesi (R4) |
 | `cad/montaj/00_Kutu_Montaj_Uno.SLDASM`, `00_Kutu_Montaj_Nano.SLDASM` | Kutu montajları (`RobotKolUretec.exe <cad> kutu`) |
 | `docs/SENSOR_MCU_ANALIZ.md` | Sensör ve MCU analizi, kaynaklarıyla |
-| `docs/hata_butcesi.py` | Hata bütçesi hesabı |
-| `docs/rapor_bolumleri/` | Bu raporun bölüm kaynakları ve planı |
+| `pc/hata_butcesi.py` | Hata bütçesi hesabı |
+| `docs/rapor_bolumleri/` | Bu raporun bölüm kaynakları ve Word dönüştürücü |
+| `docs/revizyonlar/`, `docs/piyasa/` | Revizyon notları ve piyasa araştırmaları |
+| `siparis/` | Sipariş takip tablosu (`Siparis_Takip.xlsx`), planlama listeleri, baskıya gönderilen STL'ler |
+| `docs/arsiv/`, `cad/arsiv/` | Eski taslaklar ve kullanılmayan parçalar |
 

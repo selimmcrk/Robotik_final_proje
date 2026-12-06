@@ -1,5 +1,7 @@
 # Hırdavat (Mekanik) Parça Listesi (Sipariş)
 
+> **Bu bir planlama listesidir (2026-12-01).** Siparişler verildi. Gerçekte nelerin alındığı ve ne ödendiği [`Siparis_Takip.xlsx`](Siparis_Takip.xlsx) dosyasındadır. Bazı kalemler (ör. gijon, pim, insert somun) siparişte değişmiş ya da çıkarılmış olabilir.
+
 Fiyatlar 2026-12-01 tarihinde ürün sayfalarından alınmıştır. KDV durumu sayfada belirtilmediyse sayfadaki fiyat yazıldı. Fiyat ve stok değişebilir; siparişten önce sepette kontrol edin.
 
 "Gerekli" sütunu projenin ihtiyacıdır. "Alınacak" sütunu kaybolmaya karşı yedekle birlikte sipariş edilecek miktardır.
@@ -60,6 +62,6 @@ Hırdavat beş ayrı mağazadan geliyor, bu da beş ayrı kargo demek: yaklaşı
 Bu önerilerle kargo yaklaşık 200–400 TL azalır.
 
 ## Notlar
-- **H2 cıvata:** DIN 933 tam dişli olmalı. Kısmi dişli (DIN 931) olursa somun oturmayabilir (bkz. `docs/piyasa/REVIZYON_R3.md`).
+- **H2 cıvata:** DIN 933 tam dişli olmalı. Kısmi dişli (DIN 931) olursa somun oturmayabilir (bkz. `docs/revizyonlar/REVIZYON_R3.md`).
 - **H7 pim:** Yarıklı pim içi boş ve yaylıdır. Ölçüm ucu olarak kullanılabilir, ama ucu sivri değildir. Daha hassas ölçüm için ucu konik taşlanmış dolu bir Ø3 çubuk önerilir.
 - Kargo ücretleri yalnızca Robotsepeti için sayfadan okundu. Diğerleri yaygın kargo fiyatlarına göre tahmindir; sepette kesinleşir.

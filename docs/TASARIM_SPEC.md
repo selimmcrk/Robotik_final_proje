@@ -74,11 +74,11 @@ Test vektörleri (L1=200, L2=160, L3=140, L4=90):
 Her eksenin mili bir M8 cıvatadır (pitch: M8×60 DIN 933; taban: M8 saplama 75 mm); mil, hareketli uzuvla birlikte
 döner ve ucu nyloc somundan ~11.8 mm taşar. Sensör, sabit uzuva vidalanan bir braket üzerindedir ve mil ucuna geçen
 **hazır 6.35×8 esnek kaplin** (D19×L25, pot) veya baskı mıknatıs tutucu (Ø8.2 delik + M3 set, AS5600) ile miline
-bağlanır (R3; bkz. docs/piyasa/REVIZYON_R3.md). Sensör kabloları uzuvlardaki kablo kanallarından geçer. Aynı braket deseni (eksenden ±16 mm'de 2× M3) dört eksende de ortaktır.
+bağlanır (R3; bkz. docs/revizyonlar/REVIZYON_R3.md). Sensör kabloları uzuvlardaki kablo kanallarından geçer. Aynı braket deseni (eksenden ±16 mm'de 2× M3) dört eksende de ortaktır.
 
 ### Varyant P — Potansiyometre (hocanın önerisi)
 * 4 × 10 kΩ lineer (B10K) döner pot WH148, L15 (L20 de uyar): Ø17 flanş, M7×0.75 × 6.5 burç, Ø6 18T tırtıklı mil,
-  tırnak merkezden 7.8 mm (datasheet: KLS4-WH148, Alpha RV16AF; bkz. docs/piyasa/REVIZYON_R2.md).
+  tırnak merkezden 7.8 mm (datasheet: KLS4-WH148, Alpha RV16AF; bkz. docs/revizyonlar/REVIZYON_R2.md).
 * Uçlar 5V/GND, orta uç (wiper) ADC'ye. Oran-metrik ölçüm (ADC referansı = pot besleme).
 * Elektriksel açı ≈ 270–300°. Montajda pot, eksenin çalışma aralığının ortasına hizalanmalı.
 

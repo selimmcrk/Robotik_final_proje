@@ -57,7 +57,7 @@ Rapor, projede kullanılan **bütün parçaları** ölçüleriyle birlikte verir
 
 ## 1. Robot Kolun Genel Ölçüleri ve Kinematiği
 
-Bu bölümde motorsuz, elle hareket ettirilen 4 eksenli robot kolun genel yapısı, ana boyutları, eksen konumları, ileri kinematiği, eklem sınırları, çalışma alanı ve ölçüm doğruluğu özetlenmektedir. Ölçüler mm, açılar derecedir. Geometri değerleri `cad/uretec/RobotKolUretec.cs` (Olcu sınıfı ve parça fonksiyonları) dosyasından, kinematik ve sınırlar `docs/TASARIM_SPEC.md` dosyasından, çalışma alanı `pc/calisma_alani_sonuc.txt` dosyasından, hata bütçesi `docs/SENSOR_MCU_ANALIZ.md` §3 bölümünden alınmıştır. Taban/taret yükseklikleri, sensör yığın ölçüleri ve kaplin/mil zinciri R3 revizyonuna (`docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) göre güncellenmiştir; R5 revizyonunda (`docs/piyasa/REVIZYON_R5.md`) kol üzerindeki açık kablo oyukları kapalı kablo tünelleriyle değiştirilmiştir. Kinematik ve eklem sınırları R3 ve R5'te değişmemiştir. CAD koordinatında Y yukarı, kinematikte z yukarıdır (kinematik y = −Z_SolidWorks).
+Bu bölümde motorsuz, elle hareket ettirilen 4 eksenli robot kolun genel yapısı, ana boyutları, eksen konumları, ileri kinematiği, eklem sınırları, çalışma alanı ve ölçüm doğruluğu özetlenmektedir. Ölçüler mm, açılar derecedir. Geometri değerleri `cad/uretec/RobotKolUretec.cs` (Olcu sınıfı ve parça fonksiyonları) dosyasından, kinematik ve sınırlar `docs/TASARIM_SPEC.md` dosyasından, çalışma alanı `pc/calisma_alani_sonuc.txt` dosyasından, hata bütçesi `docs/SENSOR_MCU_ANALIZ.md` §3 bölümünden alınmıştır. Taban/taret yükseklikleri, sensör yığın ölçüleri ve kaplin/mil zinciri R3 revizyonuna (`docs/revizyonlar/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) göre güncellenmiştir; R5 revizyonunda (`docs/revizyonlar/REVIZYON_R5.md`) kol üzerindeki açık kablo oyukları kapalı kablo tünelleriyle değiştirilmiştir. Kinematik ve eklem sınırları R3 ve R5'te değişmemiştir. CAD koordinatında Y yukarı, kinematikte z yukarıdır (kinematik y = −Z_SolidWorks).
 
 ### 1.1 Genel yapı
 
@@ -233,7 +233,7 @@ SENSOR_MCU_ANALIZ.md §3'teki hata bütçesi farklı (muhafazakâr) bir model ku
 
 ### Notlar / tutarsızlıklar
 
-0. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` uygulanmıştır. Taban 8 mm yükseltildi (taban 94 → 102 yüksek, alt boşluk 52 → 60, rulmanlar 60–67 ve 89–96, taret 97–116.5); L1 = 200 değişmediği için kolon 8 mm kısaldı, kinematik, eklem sınırları ve çalışma alanı aynıdır (SolidWorks'te `hepsi` + `sinir` testi: girişim 0, örnek poz uç noktası değişmedi). R3'te eklenen açık kablo kanalları (3 mm ağızlı oyuklar) **R5'te kaldırılarak kapalı kablo tünelleriyle değiştirilmiştir** (bkz. madde 7). Sensör kaplini ve M8×60 mil ölçüleri teslimde kumpasla doğrulanacaktır.
+0. **R3 revizyonu (2026-11-29):** `docs/revizyonlar/REVIZYON_R3.md` uygulanmıştır. Taban 8 mm yükseltildi (taban 94 → 102 yüksek, alt boşluk 52 → 60, rulmanlar 60–67 ve 89–96, taret 97–116.5); L1 = 200 değişmediği için kolon 8 mm kısaldı, kinematik, eklem sınırları ve çalışma alanı aynıdır (SolidWorks'te `hepsi` + `sinir` testi: girişim 0, örnek poz uç noktası değişmedi). R3'te eklenen açık kablo kanalları (3 mm ağızlı oyuklar) **R5'te kaldırılarak kapalı kablo tünelleriyle değiştirilmiştir** (bkz. madde 7). Sensör kaplini ve M8×60 mil ölçüleri teslimde kumpasla doğrulanacaktır.
 
 1. `pc/calisma_alani_sonuc.txt`, Opus tarafından güncel eklem sınırlarıyla yeniden üretildi (`pc/kinematik.py` EKLEM_SINIRLARI güncellendi, 22/22 test geçti); §1.6 bu sonuçları kullanır.
 2. Hata değerleri iki modelde farklıdır (Jacobian 4.15 / 1.24 mm ve Σdᵢ modeli 5.63 / 1.69 mm); ikisi de kaynak belgelerde var, çelişki değil model farkıdır.
@@ -241,11 +241,11 @@ SENSOR_MCU_ANALIZ.md §3'teki hata bütçesi farklı (muhafazakâr) bir model ku
 4. Ders çizimindeki n vektörleri doğrudan görülmedi; eşleme TASARIM_SPEC.md'ye dayanır.
 5. Plan dosyasında "Kol-1 196 × 40 × 37" sınır kutusu X −16…180'dir; bu, L2 = 160 + yanak diski R20 ile uyumludur (kod ile çelişki yok).
 6. TASARIM_SPEC'te uç noktası "A/B ölçüm ucu" olarak L4 = 90'dadır; ancak Uç efektör STL sınır kutusu X'te yalnız 80.5'e uzanır, çünkü Ø3 pim ayrı parçadır (pim ucu X = 90). Bu bir çelişki değil, açıklama notudur.
-7. **R5 revizyonu (2026-12-02):** `docs/piyasa/REVIZYON_R5.md` uygulanmıştır. Robot koldaki R3 açık kablo oyukları kaldırılıp yerlerine kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, tabanda 9 × 12 arka port) getirilmiştir; kinematik, eklem sınırları ve örnek poz (30, 60, −100, −40) uç noktası (175.695, 101.437, 159.941) değişmemiştir (SolidWorks pot ve AS5600 montajlarında girişim 0).
+7. **R5 revizyonu (2026-12-02):** `docs/revizyonlar/REVIZYON_R5.md` uygulanmıştır. Robot koldaki R3 açık kablo oyukları kaldırılıp yerlerine kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, tabanda 9 × 12 arka port) getirilmiştir; kinematik, eklem sınırları ve örnek poz (30, 60, −100, −40) uç noktası (175.695, 101.437, 159.941) değişmemiştir (SolidWorks pot ve AS5600 montajlarında girişim 0).
 
 ## 2. 3D Baskı Parçaları
 
-Bu bölümde robot kolun 3D yazıcıda basılan 11 parçası (01–06 ve 08–12; 07 R3'te kaldırıldı) tek tek tanıtılır. Tüm geometri `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sınıfından ve parça fonksiyonlarından (`Taban`, `Kolon`, `Catal`, `Dil`, `Kol`, `UcEfektor`, `MilBurcu`, `Pul`, `Kanal`, `PotBraket`, `Braket`, `MiknatisTutucu`, `AsBraket`) alınmıştır. Katı hacim ve sınır kutusu değerleri SolidWorks çıktısıdır (`00_PLAN.md`), `cad/stl/*.STL` dosyalarından hesaplanan değerlerle çapraz kontrol edilmiştir (bkz. 2.1). Ölçüler mm, açılar derecedir. Bölüm R3 revizyonuna (2026-11-29, `docs/piyasa/REVIZYON_R3.md`) ve R5 revizyonuna (2026-12-02, `docs/piyasa/REVIZYON_R5.md`) göre güncellenmiştir: R3'te taban 8 mm yükseldi, 07_Pot_Kaplin kaldırıldı (hazır kaplin K1) ve braket/tutucu ölçüleri değişti; R5'te R3'teki açık kablo oyukları kaldırılarak yerlerine kapalı kablo tünelleri eklendi ve 01–05 parça hacimleri güncellendi.
+Bu bölümde robot kolun 3D yazıcıda basılan 11 parçası (01–06 ve 08–12; 07 R3'te kaldırıldı) tek tek tanıtılır. Tüm geometri `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sınıfından ve parça fonksiyonlarından (`Taban`, `Kolon`, `Catal`, `Dil`, `Kol`, `UcEfektor`, `MilBurcu`, `Pul`, `Kanal`, `PotBraket`, `Braket`, `MiknatisTutucu`, `AsBraket`) alınmıştır. Katı hacim ve sınır kutusu değerleri SolidWorks çıktısıdır (`00_PLAN.md`), `cad/stl/*.STL` dosyalarından hesaplanan değerlerle çapraz kontrol edilmiştir (bkz. 2.1). Ölçüler mm, açılar derecedir. Bölüm R3 revizyonuna (2026-11-29, `docs/revizyonlar/REVIZYON_R3.md`) ve R5 revizyonuna (2026-12-02, `docs/revizyonlar/REVIZYON_R5.md`) göre güncellenmiştir: R3'te taban 8 mm yükseldi, 07_Pot_Kaplin kaldırıldı (hazır kaplin K1) ve braket/tutucu ölçüleri değişti; R5'te R3'teki açık kablo oyukları kaldırılarak yerlerine kapalı kablo tünelleri eklendi ve 01–05 parça hacimleri güncellendi.
 
 **Koordinat ve okuma kuralları.** Parçalar SolidWorks'te Y yukarı olacak biçimde modellenmiştir. Üretecin `Ek(z0, z1, kes)` işlevi, aktif sketch'i sketch düzleminin normali boyunca [z0, z1] aralığında extrude (`kes=false`) veya cut (`kes=true`) eder. Üst düzlem sketch'i Y yönünde, Ön düzlem sketch'i Z yönünde, Sağ düzlem sketch'i X yönünde işler. Üst düzlem sketch'inde sketch y = model −Z'dir. Tablolardaki "aralık" sütunu, ilgili eksende özelliğin kapsadığı [z0, z1] aralığıdır. Koddaki taşma payları (örn. `Ek(-1, ...)`, `+1`) kesimin yüzeyi temiz açması içindir. Gerçekte malzemeyi etkileyen aralık ayrıca "etkin" olarak yazılmıştır. "Özellik adı" sütunu koddaki `Ek(..., isim)` argümanıdır.
 
@@ -448,7 +448,7 @@ Türetilmiş: koni kesik ucunda R3.05 (Ø6.1) ve pim deliği Ø3.1: uçta 1.5 mm
 
 #### 2.2.6 07_Pot_Kaplin (R3'te kaldırıldı)
 
-07 kaldırıldı (R3): pot kaplini hazır alınır, bkz. Bölüm 3 K1. Eski dosyalar `cad/_eski_R2/` klasöründe. Hazır kaplin (D19×L25, delik 6.35×8) CAD'de yalnızca görselleştirme için `STD_Kaplin_D19L25_6x8` olarak modellenir ve basılmaz.
+07 kaldırıldı (R3): pot kaplini hazır alınır, bkz. Bölüm 3 K1. Eski dosyalar `cad/arsiv/` klasöründe. Hazır kaplin (D19×L25, delik 6.35×8) CAD'de yalnızca görselleştirme için `STD_Kaplin_D19L25_6x8` olarak modellenir ve basılmaz.
 
 #### 2.2.7 08_Pot_Braket (pot varyantı, 4 adet)
 
@@ -633,7 +633,7 @@ Tüm parçaların SolidWorks, STL ve STEP dosyaları proje kökü altındaki aş
 | 04 | `04_Kol2_Dirsek_Bilek.SLDPRT` | `04_Kol2_Dirsek_Bilek.STL` | `04_Kol2_Dirsek_Bilek.STEP` |
 | 05 | `05_Uc_Efektor.SLDPRT` | `05_Uc_Efektor.STL` | `05_Uc_Efektor.STEP` |
 | 06 | `06_Mil_Burcu.SLDPRT` | `06_Mil_Burcu.STL` | `06_Mil_Burcu.STEP` |
-| 07 | 07 kaldırıldı (R3): pot kaplini hazır alınır, bkz. Bölüm 3 K1. Eski dosyalar `cad/_eski_R2/` klasöründe | — | — |
+| 07 | 07 kaldırıldı (R3): pot kaplini hazır alınır, bkz. Bölüm 3 K1. Eski dosyalar `cad/arsiv/` klasöründe | — | — |
 | 08 | `08_Pot_Braket.SLDPRT` | `08_Pot_Braket.STL` | `08_Pot_Braket.STEP` |
 | 09 | `09_Miknatis_Tutucu.SLDPRT` | `09_Miknatis_Tutucu.STL` | `09_Miknatis_Tutucu.STEP` |
 | 10 | `10_AS5600_Braket.SLDPRT` | `10_AS5600_Braket.STL` | `10_AS5600_Braket.STEP` |
@@ -663,13 +663,13 @@ Plan/istek ile kod arasındaki farklar ve kod içindeki dikkat çeken noktalar (
 13. **Altıgen lokma (R3'te kaldırıldı).** R2'deki 07_Pot_Kaplin ve 09_Miknatis_Tutucu altıgen lokması (AF 13.1) ve `Lokma_Set_Vidasi` kaldırıldı. 09'da yerine Ø8.2×12 mil deliği ve Y = 6'da radyal M3 `Mil_Set_Vidasi` geldi.
 14. **Kilit dosyaları.** `cad\parcalar` içinde `~$01_Taban.SLDPRT` ... `~$09_Miknatis_Tutucu.SLDPRT` SolidWorks kilit dosyaları vardır (parçalar SolidWorks'te açık veya düzgün kapatılmamış). Dosya listesi (2.5) bunları dışlar.
 15. **Tahmini değerler.** Kütle, filament uzunluğu ve süre değerleri bir hesap modelinden gelir (2.1 ve 2.4), dilimleyici çıktısı değildir. Baskı sıcaklıkları genel PLA değerleridir. Kupon ölçüleri öneridir. Plan belgesinde bunların karşılığı yoktur.
-16. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. R2'de pot braketi tırnak deliği ve plaka altı değişti.
-17. **R3 revizyonu (2026-11-29):** bkz. `docs/piyasa/REVIZYON_R3.md`. Taban 8 mm yükseldi (Y değerleri A4'e göre), 07_Pot_Kaplin kaldırıldı (hazır kaplin K1, bkz. Bölüm 3), 08, 09, 10 yeni ölçülere geçti, 01–05'e açık kablo kanalları eklendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 18). A, A_yatay, V_kabuk, STL hacim ve sınır kutuları R3 sonrası yeniden hesaplanmamıştır (R2 değerleri "(R2)" veya "hesaplanmadı" ile işaretlidir). Kütle, filament ve süre toplamları R3 hacimlerinden, PLA 1.24 g/cm³ ile yaklaşık olarak hesaplanmıştır ("~"). `cad/stl` içeriği dilimleyicide yeniden doğrulanmalıdır.
-18. **R5 revizyonu (2026-12-02):** bkz. `docs/piyasa/REVIZYON_R5.md`. R3'teki açık kablo oyukları kaldırılarak 01–05 parçalarına kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, geçiş bacası 9 × 10; tabanda 9 × 12 arka port) eklendi; SolidWorks hacimleri güncellendi (01: 257.9, 02: 192.0, 03: 86.2, 04: 80.2, 05: 29.2 cm³). Kollar −Z yüzü tablada basılır, tünel tavanları 9 mm köprü ile desteksiz basılır. Kütle/süre ve STL çapraz kontrolü R5 için yeniden hesaplanmadı.
+16. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/revizyonlar/REVIZYON_R2.md. R2'de pot braketi tırnak deliği ve plaka altı değişti.
+17. **R3 revizyonu (2026-11-29):** bkz. `docs/revizyonlar/REVIZYON_R3.md`. Taban 8 mm yükseldi (Y değerleri A4'e göre), 07_Pot_Kaplin kaldırıldı (hazır kaplin K1, bkz. Bölüm 3), 08, 09, 10 yeni ölçülere geçti, 01–05'e açık kablo kanalları eklendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 18). A, A_yatay, V_kabuk, STL hacim ve sınır kutuları R3 sonrası yeniden hesaplanmamıştır (R2 değerleri "(R2)" veya "hesaplanmadı" ile işaretlidir). Kütle, filament ve süre toplamları R3 hacimlerinden, PLA 1.24 g/cm³ ile yaklaşık olarak hesaplanmıştır ("~"). `cad/stl` içeriği dilimleyicide yeniden doğrulanmalıdır.
+18. **R5 revizyonu (2026-12-02):** bkz. `docs/revizyonlar/REVIZYON_R5.md`. R3'teki açık kablo oyukları kaldırılarak 01–05 parçalarına kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, geçiş bacası 9 × 10; tabanda 9 × 12 arka port) eklendi; SolidWorks hacimleri güncellendi (01: 257.9, 02: 192.0, 03: 86.2, 04: 80.2, 05: 29.2 cm³). Kollar −Z yüzü tablada basılır, tünel tavanları 9 mm köprü ile desteksiz basılır. Kütle/süre ve STL çapraz kontrolü R5 için yeniden hesaplanmadı.
 
 ## 3. Standart Mekanik Parçalar, Bağlantı Elemanları ve Montaj
 
-Bu bölümde kolda kullanılan standart (satın alınan) parçalar, her mafsalın sıkma yığını (stack-up), hangi parçanın hangi uzuvla döndüğü, montaj sırası, kablo yönlendirme ve bakım anlatılır. Bölüm R3 revizyonuna (bkz. `docs/piyasa/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) ve R5 revizyonuna (bkz. `docs/piyasa/REVIZYON_R5.md`, kapalı kablo tünelleri) göre güncellenmiştir. Tüm ölçüler mm, açılar derecedir. Pitch mafsallarında eksen z, taban (yaw) mafsalında eksen Y yönündedir (CAD'de Y yukarı). Konumlar `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sabitlerinden ve `PitchDonanim()` / `Montaj()` fonksiyonlarından hesaplanmıştır. Standart parça ölçüleri genel bilgiye dayanır; emin olunmayanlar "(doğrulanmadı)" ile işaretlidir.
+Bu bölümde kolda kullanılan standart (satın alınan) parçalar, her mafsalın sıkma yığını (stack-up), hangi parçanın hangi uzuvla döndüğü, montaj sırası, kablo yönlendirme ve bakım anlatılır. Bölüm R3 revizyonuna (bkz. `docs/revizyonlar/REVIZYON_R3.md`, `docs/piyasa/04_kaplin.md`) ve R5 revizyonuna (bkz. `docs/revizyonlar/REVIZYON_R5.md`, kapalı kablo tünelleri) göre güncellenmiştir. Tüm ölçüler mm, açılar derecedir. Pitch mafsallarında eksen z, taban (yaw) mafsalında eksen Y yönündedir (CAD'de Y yukarı). Konumlar `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sabitlerinden ve `PitchDonanim()` / `Montaj()` fonksiyonlarından hesaplanmıştır. Standart parça ölçüleri genel bilgiye dayanır; emin olunmayanlar "(doğrulanmadı)" ile işaretlidir.
 
 Kullanılan kod sabitleri: yanak dış yüzü `YanakDis` = 18.5, yanak iç yüzü `YanakIc` = 8.5, rulman iç yüzü `DudakDis` = 11.5, dil genişliği `Dil` = 16, ara pul `AraPulT` = 3.5, pul `PulKal` = 1.6, nyloc yüksekliği `NylocH` = 8, rulman `RulmanB` = 7, kaplin boyu `KaplinL` = 25, kaplin–somun boşluğu `KaplinBosluk` = 0.5, kaplin altı `KaplinAlt` = 10.1 (yüzeyden), pot braketi plaka altı `PotBraketPlakaAlt` = 39.6, mil taşması `MilTasma` = 11.3.
 
@@ -892,8 +892,8 @@ Dönme ve boşluk testi: Mafsalları elle döndürün; takılma veya gıcırtı 
 9. **Pot gövdesi yüksekliği (9.2) ve ölçüleri:** `STD_Pot_WH148_L15` modelindeki datasheet ölçüsüdür (Ø17 flanş × 9.2, burç 6.5, mil 15, tırnak, radyal bacaklar); gerçek pot gövdesi, somun ölçüsü ve bacakların gövde ön yüzünden yüksekliği (2–4 mm) kumpasla doğrulanmalıdır (doğrulanmadı).
 10. **Tork değerleri:** Planda M8 için 1–1.5 N·m verilmiştir; M3 vidalar (0.3–0.5 N·m) ve M4 masa vidası için değer plan veya kaynaklarda yoktur, "tahmini" olarak yazılmıştır.
 11. **Kaplin tedariki:** Birçok mağaza sayfası otomatik okumaya kapalı olduğundan fiyat ve ölçüler arama özetinden alınmıştır (bkz. `docs/piyasa/04_kaplin.md`). Yedek: Direnc.net 6.3×8.
-12. **R2 ve R3 revizyonları (2026-11-29):** R2'de pot L15 (L20 de uyar), Ø3 çubuktan kesilen uç pimi, sunta vidalı masa bağlantısı ve DIN 125-A pul güncellendi. R3'te hazır kaplin K1 getirildi, 07_Pot_Kaplin kaldırıldı, C1 M8×60 DIN 933'e, taban cıvatası M8 saplamaya geçti, taban 8 mm yükseltildi, açık kablo kanalları eklendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 13; `docs/piyasa/REVIZYON_R3.md`). Doğrulanamayanlar: kaplin set vidası konumu/ölçüsü, pot somun ölçüsü, bacakların gövde yüksekliği (parçalar gelince kumpasla ölçülmeli).
-13. **R5 revizyonu (2026-12-02):** `docs/piyasa/REVIZYON_R5.md` uygulanmıştır. R3 açık kablo oyukları kaldırılıp yerlerine kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, geçiş bacası 9 × 10; tabanda 9 × 12 arka port) getirilmiştir. Kablolar parçalar birleştirilmeden önce tünellerden geçirilir; servis halkaları dışarıda kalır.
+12. **R2 ve R3 revizyonları (2026-11-29):** R2'de pot L15 (L20 de uyar), Ø3 çubuktan kesilen uç pimi, sunta vidalı masa bağlantısı ve DIN 125-A pul güncellendi. R3'te hazır kaplin K1 getirildi, 07_Pot_Kaplin kaldırıldı, C1 M8×60 DIN 933'e, taban cıvatası M8 saplamaya geçti, taban 8 mm yükseltildi, açık kablo kanalları eklendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 13; `docs/revizyonlar/REVIZYON_R3.md`). Doğrulanamayanlar: kaplin set vidası konumu/ölçüsü, pot somun ölçüsü, bacakların gövde yüksekliği (parçalar gelince kumpasla ölçülmeli).
+13. **R5 revizyonu (2026-12-02):** `docs/revizyonlar/REVIZYON_R5.md` uygulanmıştır. R3 açık kablo oyukları kaldırılıp yerlerine kapalı kablo tünelleri (gövde 9 × 9, yanak 9 × 7, geçiş bacası 9 × 10; tabanda 9 × 12 arka port) getirilmiştir. Kablolar parçalar birleştirilmeden önce tünellerden geçirilir; servis halkaları dışarıda kalır.
 
 ## 4. Elektronik Donanım
 
@@ -1220,7 +1220,7 @@ Küçük açı hataları için uç konum hatası |δp| ≤ Σ dᵢ·|δθᵢ| il
 
 ### 4.6 Elektronik kutusu ve LCD ekran (R4)
 
-Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D baskı bir kutuya toplanır. 20×4 LCD ekran kutunun kapağına gömülüdür. Ayrıntılı şartname `docs/KUTU_TASARIM.md` dosyasında (R5 değişiklikleri §8 ve `docs/piyasa/REVIZYON_R5.md` §B), geometri `cad/uretec/RobotKolUretec.cs` içindeki `KutuOlcu` sınıfında. Kutu `RobotKolUretec.exe <cad> kutu` komutuyla üretilir.
+Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D baskı bir kutuya toplanır. 20×4 LCD ekran kutunun kapağına gömülüdür. Ayrıntılı şartname `docs/KUTU_TASARIM.md` dosyasında (R5 değişiklikleri §8 ve `docs/revizyonlar/REVIZYON_R5.md` §B), geometri `cad/uretec/RobotKolUretec.cs` içindeki `KutuOlcu` sınıfında. Kutu `RobotKolUretec.exe <cad> kutu` komutuyla üretilir.
 
 ![Kutu, kapak kapalı](cad/montaj/gorsel_Kutu_Uno_izometrik.png)
 
@@ -1289,11 +1289,11 @@ AB=123.4mm  [A kayit]
 10. **Fiyat ve kablo uzunlukları** tamamen tahminidir; AS5600 modül aralığı (~90–300 TL) dışındaki fiyatlar `SENSOR_MCU_ANALIZ.md` içinde bile "doğrulanmadı" olarak işaretlidir. Kablo uzunlukları R3'te kablo yoluna göre tahmin edilmiştir (taban çıkış yarığı → bilek ~0.85 m, butona ~1 m); R5'te kapalı kablo tünellerine geçilmiş, yuvarlanmış yaklaşık uzunluklar korunmuştur. Tünel içi ve eksen çevresi dolaşım payları dahil değildir.
 11. **Vida adetleri (R3).** Pot braketi için M3×45 × 8 ve AS5600 braketi için M3×35 × 8 (4 braket × 2 vida). Baskı kaplin kalktığı için V4 (M3×8 mil set vidası) kaldırılmıştır; hazır kaplin kendi vidalarıyla gelir (satıcılar "her tarafta 2× M3" der, doğrulanmadı). V3 (M3×5 set vidası, 4 adet) yalnız AS5600 varyantında mıknatıs tutucunun mil set vidasıdır.
 12. **Kablo bağlantı noktası.** BAGLANTI.md'de DIR = GND "saat yönü artan" olarak tanımlanır; analiz belgesi yön tanımının satıcıya göre çeliştiğini belirtir. Montajdan sonra `J` satırıyla işaret kontrolü (4.5.3, adım 2) zorunludur.
-13. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. Pot WH148 B10K L15 (L20 de uyar), Ø17 flanş, braket/kaplin ölçüleri, M3×5 lokma set vidası, buton paneli 2.5 mm ve Nano klon ölçüsü güncellendi. Doğrulanamayanlar: pot lineerliği/elektriksel açı ve somun ölçüsü, bacakların gövde yüksekliği, AS5600 kart ölçüleri (parçalar gelince kumpasla ölçülmeli).
+13. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/revizyonlar/REVIZYON_R2.md. Pot WH148 B10K L15 (L20 de uyar), Ø17 flanş, braket/kaplin ölçüleri, M3×5 lokma set vidası, buton paneli 2.5 mm ve Nano klon ölçüsü güncellendi. Doğrulanamayanlar: pot lineerliği/elektriksel açı ve somun ölçüsü, bacakların gövde yüksekliği, AS5600 kart ölçüleri (parçalar gelince kumpasla ölçülmeli).
 
-14. **R3 revizyonu (2026-11-29):** `docs/piyasa/REVIZYON_R3.md` ve `docs/piyasa/04_kaplin.md` uygulanmıştır: hazır kaplin (D19×L25, 6.35×8, M3 set), braket ölçüleri, mıknatıs tutucu ve açık kablo kanalları güncellendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 15). Teslimde ölçülecekler: kaplinin set vidası konumu/ölçüsü ve delik derinliği, Ø8 deliğin M8 dişe oturması; R2'den kalan ölçümler (pot bacak yüksekliği, M7 somunu, PBS-110 boyu, AS5600 çip konumu) hâlâ geçerlidir.
+14. **R3 revizyonu (2026-11-29):** `docs/revizyonlar/REVIZYON_R3.md` ve `docs/piyasa/04_kaplin.md` uygulanmıştır: hazır kaplin (D19×L25, 6.35×8, M3 set), braket ölçüleri, mıknatıs tutucu ve açık kablo kanalları güncellendi (R3 açık oyukları **R5'te kaldırılıp kapalı tünellerle değiştirilmiştir**, bkz. madde 15). Teslimde ölçülecekler: kaplinin set vidası konumu/ölçüsü ve delik derinliği, Ø8 deliğin M8 dişe oturması; R2'den kalan ölçümler (pot bacak yüksekliği, M7 somunu, PBS-110 boyu, AS5600 çip konumu) hâlâ geçerlidir.
 
-15. **R5 revizyonu (2026-12-02):** `docs/piyasa/REVIZYON_R5.md` ve `docs/KUTU_TASARIM.md` §8 uygulanmıştır. Robot kolda R3 açık oyukları yerine kapalı kablo tünelleri (9 × 9 gövde, 9 × 7 yanak, tabanda 9 × 12 arka port) getirildi. Elektronik kutusunda menteşeli kapak (2 menteşe, M3×30 + M3 fiberli somun, 110° test edildi), 4× Ø6×2 mıknatıslı kilit, 20 × 5 parmak tutamağı, L birleşimli K1/K2 iç kanalları + 16/17 kapakları ve 11 × 8 sağ duvar giriş penceresi eklendi; 4× M3×10 kapak vidası, Ø12 delik ve kablo bağı kulağı kaldırıldı. Doğrulanmayanlar: mıknatıs tutma kuvveti (~80 g kapak+LCD) ve menteşe parmaklarının baskı toleransı.
+15. **R5 revizyonu (2026-12-02):** `docs/revizyonlar/REVIZYON_R5.md` ve `docs/KUTU_TASARIM.md` §8 uygulanmıştır. Robot kolda R3 açık oyukları yerine kapalı kablo tünelleri (9 × 9 gövde, 9 × 7 yanak, tabanda 9 × 12 arka port) getirildi. Elektronik kutusunda menteşeli kapak (2 menteşe, M3×30 + M3 fiberli somun, 110° test edildi), 4× Ø6×2 mıknatıslı kilit, 20 × 5 parmak tutamağı, L birleşimli K1/K2 iç kanalları + 16/17 kapakları ve 11 × 8 sağ duvar giriş penceresi eklendi; 4× M3×10 kapak vidası, Ø12 delik ve kablo bağı kulağı kaldırıldı. Doğrulanmayanlar: mıknatıs tutma kuvveti (~80 g kapak+LCD) ve menteşe parmaklarının baskı toleransı.
 
 ## 5. Ana Malzeme Listesi (BOM)
 
@@ -1473,14 +1473,17 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
 | `docs/KUTU_TASARIM.md` | Elektronik kutusu ve LCD şartnamesi (R4) |
 | `cad/montaj/00_Kutu_Montaj_Uno.SLDASM`, `00_Kutu_Montaj_Nano.SLDASM` | Kutu montajları (`RobotKolUretec.exe <cad> kutu`) |
 | `docs/SENSOR_MCU_ANALIZ.md` | Sensör ve MCU analizi, kaynaklarıyla |
-| `docs/hata_butcesi.py` | Hata bütçesi hesabı |
-| `docs/rapor_bolumleri/` | Bu raporun bölüm kaynakları ve planı |
+| `pc/hata_butcesi.py` | Hata bütçesi hesabı |
+| `docs/rapor_bolumleri/` | Bu raporun bölüm kaynakları ve Word dönüştürücü |
+| `docs/revizyonlar/`, `docs/piyasa/` | Revizyon notları ve piyasa araştırmaları |
+| `siparis/` | Sipariş takip tablosu (`Siparis_Takip.xlsx`), planlama listeleri, baskıya gönderilen STL'ler |
+| `docs/arsiv/`, `cad/arsiv/` | Eski taslaklar ve kullanılmayan parçalar |
 
 ### Ek B: Revizyon geçmişi, bölüm notları ve doğrulanmamış değerler
 
 **R1 (2026-11-23):** Opus birleştirmede çalışma alanını güncel sınırlarla yeniden hesapladı. Lokma set vidası boyu düzeltildi, flanş deliği açıklaması ve kod yorumları güncellendi, BAGLANTI.md'deki yazım hatası (PGO → GPO) giderildi.
 
-**R2 (2026-11-29):** Piyasa araştırmasına göre güncellendi (bkz. `docs/piyasa/REVIZYON_R2.md`).
+**R2 (2026-11-29):** Piyasa araştırmasına göre güncellendi (bkz. `docs/revizyonlar/REVIZYON_R2.md`).
 
 - **Pot:** WH148 L15, Ø17 flanş.
 - **Braket ve kaplin:** pot braketi 1 mm alçaltıldı, tırnak deliği Ø3.2 olarak datasheet konumuna taşındı, kaplin mil yuvası 12 mm.
@@ -1488,7 +1491,7 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
 - **Vida ve pim:** M3×5 lokma set vidası, Ø3 çubuk pim, sunta vidası.
 - **Doğrulama:** SolidWorks'te yeniden üretildi; girişim 0, eklem sınırları değişmedi.
 
-**R3 (2026-11-29):** Hazır kaplin ve kablo kanalları eklendi (bkz. `docs/piyasa/REVIZYON_R3.md` ve `docs/piyasa/04_kaplin.md`).
+**R3 (2026-11-29):** Hazır kaplin ve kablo kanalları eklendi (bkz. `docs/revizyonlar/REVIZYON_R3.md` ve `docs/piyasa/04_kaplin.md`).
 
 - **Kaplin:** Baskı kaplini (07) kaldırıldı. Yerine hazır esnek kaplin K1 geldi: D19×L25, delikler 6.35×8, M3 set vidalı, 4 adet. Piyasa araştırmasını Sonnet alt ajanları yaptı.
 - **Mil:** Pitch mafsallarında M8×60 DIN 933 kullanılıyor; cıvata somundan 11.8 mm taşıyor. Tabanda M8 saplama (75 mm), alt somun ve pul var.
@@ -1510,7 +1513,7 @@ ESP32 ile potu doğrudan okumak önerilmez: ADC'si lineer değildir ve oran-metr
   - Tasarım, inceleme, SolidWorks üretimi ve doğrulamayı Opus 5.5 yaptı.
   - İnceleme, pil yatağı ile köşe kolonu arasındaki çakışmayı yakaladı; pil yatağı 6 mm kaydırıldı.
 
-**R5 (2026-12-02):** Kapalı kablo tünelleri, menteşeli kutu kapağı ve kutu içi kablo kanalları eklendi (bkz. `docs/piyasa/REVIZYON_R5.md`).
+**R5 (2026-12-02):** Kapalı kablo tünelleri, menteşeli kutu kapağı ve kutu içi kablo kanalları eklendi (bkz. `docs/revizyonlar/REVIZYON_R5.md`).
 
 - **Kol:** Açık oyuklar (3 mm ağız) kaldırıldı. Yerine 9 × 9 kapalı tüneller geldi; jumper ve zil teli içinden itilerek geçer.
 - **Tünel yolu:** pot portu → yanak tüneli → geçiş bacası → gövde tüneli → yan port. Kolonda ve tarette de tünel var; tabanda alt boşluğa açılan bir port var.
@@ -1553,7 +1556,7 @@ Plan/istek ile kod arasındaki farklar ve kod içindeki dikkat çeken noktalar (
 13. **Kaplin/tutucu altıgen yönü.** Köşeler ±X'te, düz yüzler ±Z'dedir. `Lokma_Set_Vidasi` bu nedenle +Z yönündeki düz yüze basar (Z = +6.55). Plan "somun/cıvata başının düz yüzüne basar" der: uyumlu. Plan, set vida yönünü belirtmez.
 14. **Kilit dosyaları.** `cad\parcalar` içinde `~$01_Taban.SLDPRT` ... `~$09_Miknatis_Tutucu.SLDPRT` SolidWorks kilit dosyaları vardır (parçalar SolidWorks'te açık veya düzgün kapatılmamış). Dosya listesi (2.5) bunları dışlar.
 15. **Tahmini değerler.** Kütle, filament uzunluğu ve süre değerleri bir hesap modelinden gelir (2.1 ve 2.4), dilimleyici çıktısı değildir. Baskı sıcaklıkları genel PLA değerleridir. Kupon ölçüleri öneridir. Plan belgesinde bunların karşılığı yoktur.
-16. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. Pot braketi hacmi (~4.5 cm³), A ve A_yatay değerleri ve `cad/stl/08_Pot_Braket.STL` içeriği R2 sonrası yeniden hesaplanmamıştır (eski değerler "R2 öncesi" işaretlidir). Filament/süre toplamlarındaki fark 1 g'dan azdır, değiştirilmemiştir.
+16. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/revizyonlar/REVIZYON_R2.md. Pot braketi hacmi (~4.5 cm³), A ve A_yatay değerleri ve `cad/stl/08_Pot_Braket.STL` içeriği R2 sonrası yeniden hesaplanmamıştır (eski değerler "R2 öncesi" işaretlidir). Filament/süre toplamlarındaki fark 1 g'dan azdır, değiştirilmemiştir.
 
 #### Bölüm 3
 1. **Kaplin–plaka aralığı (R2):** Formül (`PulKal + PotKaplinH + 6` = 31.6, braket orijini z = 18.5) 50.1 − 44.1 = **6.0 mm** aralık verir (eskiden 7.0). Burç ucu–kaplin aralığı 2.5 mm'dir (eski yorumdaki "≥ 3 mm" artık sağlanmaz; 2.5 mm yeterli kabul edildi). Kodda `Olcu.PotBraketPlakaAlt` üstündeki eski yorum satırı ("... arasi 7 mm ... >= 3 mm", kod satır 65) güncel yorumla (satır 66–67) çelişir; silinmeli.
@@ -1567,7 +1570,7 @@ Plan/istek ile kod arasındaki farklar ve kod içindeki dikkat çeken noktalar (
 9. **Pot gövdesi yüksekliği (9.2) ve ölçüleri:** `STD_Pot_WH148_L15` modelindeki datasheet ölçüsüdür (Ø17 flanş × 9.2, burç 6.5, mil 15, tırnak, radyal bacaklar); gerçek pot gövdesi, somun ölçüsü ve bacakların gövde ön yüzünden yüksekliği (2–4 mm) kumpasla doğrulanmalıdır (doğrulanmadı).
 10. **Tork değerleri:** Planda M8 için 1–1.5 N·m verilmiştir; M3 vidalar (0.3–0.5 N·m) ve M4 masa vidası için değer plan veya kaynaklarda yoktur, "tahmini" olarak yazılmıştır.
 11. **Lokma set vidası erişimi:** Kaplin lokma deliği ekseni, braket ayağının merkez çizgisiyle aynı doğrultudadır (Bölüm 3.4); bu çıkarım koddaki dönüşümlerden yapılmıştır, doğrulanmadı.
-12. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. Pot L15 (L20 de uyar), M3×5 lokma set vidası (M3×4 stokta zor), Ø3 çubuktan kesilen uç pimi, sunta vidalı masa bağlantısı, DIN 125-A pul ve sıkma yığını konumları güncellendi. Doğrulanamayanlar: pot somun ölçüsü, bacakların gövde yüksekliği (parçalar gelince kumpasla ölçülmeli).
+12. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/revizyonlar/REVIZYON_R2.md. Pot L15 (L20 de uyar), M3×5 lokma set vidası (M3×4 stokta zor), Ø3 çubuktan kesilen uç pimi, sunta vidalı masa bağlantısı, DIN 125-A pul ve sıkma yığını konumları güncellendi. Doğrulanamayanlar: pot somun ölçüsü, bacakların gövde yüksekliği (parçalar gelince kumpasla ölçülmeli).
 
 #### Bölüm 4
 1. **Pot lineerlik ve tolerans değerleri.** Plan "tolerans ±%20 tipik" der; bu direnç değeri toleransıdır. Açı doğruluğunu belirleyen lineerlik hatası farklı bir büyüklüktür (analiz belgesi ±%2, ±%1, ±%0.5 senaryoları kullanır; gerçek potun lineerliği datasheet'te çoğu zaman verilmez, doğrulanmadı).
@@ -1582,4 +1585,4 @@ Plan/istek ile kod arasındaki farklar ve kod içindeki dikkat çeken noktalar (
 10. **Fiyat ve kablo uzunlukları** tamamen tahminidir; AS5600 modül aralığı (~90–300 TL) dışındaki fiyatlar `SENSOR_MCU_ANALIZ.md` içinde bile "doğrulanmadı" olarak işaretlidir. Kablo uzunlukları (taban → bilek ~0.6 m) geometriden tahmin edilmiştir (L1+L2+L3 = 500 mm + yönlendirme payı).
 11. **Vida adetleri.** Pot braketi için plan M3×40 × 8 ve AS5600 braketi için M3×30 × 8 der (4 braket × 2 vida). Mil set vidası V4 (M3×8) kaplin başına 1 adet, lokma set vidası V3 (M3×5) kaplin veya tutucu başına 1 adet olarak sayılmıştır; kodda kaplinde iki set vidası deliği (`Mil_Set_Vidasi`, `Lokma_Set_Vidasi`) bulunur, mıknatıs tutucuda yalnız lokma set vidası vardır.
 12. **Kablo bağlantı noktası.** BAGLANTI.md'de DIR = GND "saat yönü artan" olarak tanımlanır; analiz belgesi yön tanımının satıcıya göre çeliştiğini belirtir. Montajdan sonra `J` satırıyla işaret kontrolü (4.5.3, adım 2) zorunludur.
-13. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/piyasa/REVIZYON_R2.md. Pot WH148 B10K L15 (L20 de uyar), Ø17 flanş, braket/kaplin ölçüleri, M3×5 lokma set vidası, buton paneli 2.5 mm ve Nano klon ölçüsü güncellendi. Doğrulanamayanlar: pot lineerliği/elektriksel açı ve somun ölçüsü, bacakların gövde yüksekliği, AS5600 kart ölçüleri (parçalar gelince kumpasla ölçülmeli).
+13. **R2 revizyonu (2026-11-29):** piyasa araştırmasına göre güncellendi, bkz. docs/revizyonlar/REVIZYON_R2.md. Pot WH148 B10K L15 (L20 de uyar), Ø17 flanş, braket/kaplin ölçüleri, M3×5 lokma set vidası, buton paneli 2.5 mm ve Nano klon ölçüsü güncellendi. Doğrulanamayanlar: pot lineerliği/elektriksel açı ve somun ölçüsü, bacakların gövde yüksekliği, AS5600 kart ölçüleri (parçalar gelince kumpasla ölçülmeli).

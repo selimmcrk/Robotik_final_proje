@@ -23,7 +23,7 @@ Bu rehber, projede bir değişiklik yaptığınızda bunu kendi bilgisayarınız
 cd "C:\Users\cirak\Desktop\Robotik_final_proje"   # 1) proje klasörüne gir
 git pull                                           # 2) önce arkadaşlarının değişikliklerini al
 git status                                         # 3) neyin değiştiğine bak
-git add "Elektronik Parça Linkleri.txt" RAPOR.md   # 4a) commitlenecek dosyaları seç
+git add "siparis/Siparis_Takip.xlsx" RAPOR.md      # 4a) commitlenecek dosyaları seç
 git commit -m "Parça listesi: LCD fiyatı güncellendi" # 4b) anlamlı bir mesajla kaydet
 git push                                           # 5) GitHub'a gönder
 ```

@@ -1,5 +1,7 @@
 # Elektronik Parça Listesi (Sipariş)
 
+> **Bu bir planlama listesidir (2026-12-01).** Siparişler verildi. Gerçekte nelerin alındığı ve ne ödendiği [`Siparis_Takip.xlsx`](Siparis_Takip.xlsx) dosyasındadır.
+
 Mağaza: **Robotistan**. Fiyatlar KDV dahildir ve 2026-12-01 tarihinde ürün sayfalarından alınmıştır. Fiyat ve stok değişebilir; siparişten önce sepette kontrol edin. **Araştırma sırasında sayfalar ürünleri "Tükendi" gösteriyordu; stoğa tekrar bakın.**
 
 "Gerekli" sütunu projenin ihtiyacıdır. "Alınacak" sütunu kaybolmaya karşı yedekle birlikte sipariş edilecek miktardır.

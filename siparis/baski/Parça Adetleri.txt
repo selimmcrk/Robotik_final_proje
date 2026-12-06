@@ -1,0 +1,14 @@
+STL (cad/stl)	Adet	Renk	Not
+01_Taban	1	Siyah	
+02_Govde_Kolon	1	Kırmızı	
+03_Kol1_Omuz_Dirsek	1	Kırmızı	
+04_Kol2_Dirsek_Bilek	1	Kırmızı	
+05_Uc_Efektor	1	Kırmızı	
+06_Mil_Burcu	1	Siyah	
+08_Pot_Braket	5	Siyah	Her eksen için 1
+11_Ara_Pul	8	Siyah	3 pitch mafsalı × 2 (dilin iki yüzü)
+12_Taret_Pulu	2	Siyah	Taban ile taret arası, 1 mm kalınlık
+13_Kutu_Govde	1	Siyah	
+14_Kutu_Kapak	1	Kırmızı	
+16_Kutu_Kanal_Kapagi_Sag	1	Siyah	Montajda bir kez kullanılıyor
+17_Kutu_Kanal_Kapagi_Arka	1	Siyah	Montajda bir kez kullanılıyor

@@ -69,7 +69,7 @@ Neden: Yeni zincirle pot, alt boşlukta masaya değecekti. Yükseltmeyle pot gö
 
 | Parça | R2 | R3 |
 |---|---|---|
-| 07_Pot_Kaplin (baskı) | Ø21×24, altıgen lokma | **Kaldırıldı.** Yerine hazır kaplin K1 kullanılıyor. Eski dosyalar `cad/_eski_R2/` klasöründe |
+| 07_Pot_Kaplin (baskı) | Ø21×24, altıgen lokma | **Kaldırıldı.** Yerine hazır kaplin K1 kullanılıyor. Eski dosyalar `cad/arsiv/` klasöründe |
 | 08_Pot_Braket | 42 × 34.6 × 24, plaka 31.6 | **42 × 42.6 × 24, plaka 39.6**, 5.0 cm³ |
 | 09_Miknatis_Tutucu | Ø21×15, altıgen lokma | **Ø18 × 15.5.** Alttan Ø8.2×12 mil deliği, alttan 6 mm'de radyal M3 set vidası (mil dişine basar), üstte Ø6.15×2.5 mıknatıs cebi. 3.2 cm³ |
 | 10_AS5600_Braket | 42 × 24.5 × 24, plaka 21.5 | **42 × 33.5 × 24, plaka 30.5**, 4.4 cm³. Mıknatıs ile çip arası 1.8 mm, değişmedi |

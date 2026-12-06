@@ -7,6 +7,27 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.3.1] - 2026-12-06 (Klasör düzeni ve sipariş kayıtları)
+
+### Eklenenler
+- **`siparis/` klasörü:** Siparişle ilgili her şey artık burada.
+  - `Siparis_Takip.xlsx`: Gerçekte alınanlar, ödenenler ve baskı maliyeti.
+  - `Elektronik Parça Listesi.md`, `Hırdavat Parça Listesi.md`: Planlama listeleri. Başlarına "gerçek sipariş için Siparis_Takip.xlsx" notu eklendi.
+  - `baski/`: Baskıya gönderilen 13 STL ve `Parça Adetleri.txt` (adet ve renk). STL'ler `cad/stl` ile birebir aynı.
+  - `arsiv/`: İlk link listeleri (`.txt`).
+
+### Değişenler (dosya taşımaları)
+- **Revizyon notları:** `docs/piyasa/REVIZYON_R2`, `R3`, `R5` → `docs/revizyonlar/`. `docs/piyasa/` artık yalnız piyasa araştırmalarını içeriyor.
+- **Ders notu:** `RobotikDersteYazılanlar.pdf` → `docs/ders/`.
+- **Eski taslaklar:** `eski_RAPOR_kisa.md` ve `00_PLAN.md` → `docs/arsiv/`.
+- **Eski parçalar:** `cad/_eski_R2` → `cad/arsiv`.
+- **Hata bütçesi betiği:** `docs/hata_butcesi.py` → `pc/hata_butcesi.py`.
+- **Bağlantılar:** README, rapor bölümleri, TASARIM_SPEC ve GitHub rehberindeki dosya yolları yeni yerlere göre güncellendi. README'deki klasör tablosu yenilendi. Rapor ve Word dosyası yeniden üretildi.
+
+### Doğrulama
+- Belgelerde olmayan bir dosyaya giden bağlantı kalmadı.
+- Python kinematik testleri ve `hata_butcesi.py` yeni yerinde çalışıyor.
+- Tasarımda ve geometride değişiklik yok.
 ## [1.3.0] - 2026-12-06 (R7: Baskı renkleri ve SOLIDWORKS 2027)
 
 ### Eklenenler
@@ -47,7 +68,7 @@ Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatıl
 - **Mıknatıslı kilit:** 4 adet Ø6×2 mıknatıs. Ön duvarda parmak tutamağı.
 - **Kutu içi kablo kanalları:** Sağ (K1) ve arka (K2) kanal L şeklinde birleşir; tarak çıkışları var. Ayrı basılan kapaklar: `16_Kutu_Kanal_Kapagi_Sag` ve `17_Kutu_Kanal_Kapagi_Arka`.
 - **Üreteç:** Yeni `mentese` modu, kapağın açılma girişim testini çalıştırır. Kapağın 110° açık görseli eklendi.
-- **Belgeler:** `docs/piyasa/REVIZYON_R5.md`, `docs/KUTU_TASARIM.md` §8.
+- **Belgeler:** `docs/revizyonlar/REVIZYON_R5.md`, `docs/KUTU_TASARIM.md` §8.
 
 ### Değişenler
 - **Kol:** R3'teki açık kablo oyukları (3 mm ağız) kaldırıldı; yerlerine kapalı tüneller geldi. Taban dış yüzündeki oyuk yerine iç port var.
