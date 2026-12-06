@@ -87,7 +87,27 @@ Kaplin ve vida boylarıyla ilgili notlar (R3):
 | Kablo | 26–28 AWG silikon tek damar, renkli; kablo kanallarından geçer. Pot varyantı kolonda 6 damar, AS5600 varyantı 9 damar; uzuv başına + servis halkaları ~0.6–1 m (tahmini) | 1 set | Ortak |
 | Montaj malzemesi | Jumper kablolar, 4 adet dişi–dişi Dupont 20 cm (LCD), header'lar, kablo bağları, USB kablosu; kutu menteşe pimi M3×30 ×2 + M3 fiberli somun ×2, Ø6×2 neodimyum mıknatıs ×4, M3×6 ×4 (Uno), M3×8 ×4 (Nano plakası), M2.5×6 ×4 (LCD) | — | Ortak |
 
-### 5.4 Gerekli araçlar
+### 5.4 Baskı renkleri ve filament (R7)
+
+**Filament: PLA+.** Ölçüm kolunda en önemli özellik rijitliktir; kol ne kadar az esnerse uç noktası hesabı o kadar doğru olur.
+- **Neden PETG değil:** PLA+, PETG'den yaklaşık %30–40 daha rijittir (tahmini). Ölçüyü daha iyi tutar, rulman yuvaları ve menteşe gibi oturmalar için daha uygundur. Normal PLA'dan daha az kırılgandır.
+- **Aşınan küçük parçalar (06, 11, 12):** İstenirse PETG basılabilir.
+
+**Renk düzeni:** Masaya sabitlenen taban siyah. Taban üstünde dönen kolon ve bütün uzuvlar kırmızı. Kutunun kapağı da kolla eşleşsin diye kırmızı.
+
+| Renk | Parçalar |
+|---|---|
+| **Siyah** | 01 Taban, 06 Mil burcu, 08 Pot braketleri (10 AS5600 braketleri), 09 Mıknatıs tutucu, 11 Ara pullar, 12 Taret pulu, 13 Kutu gövdesi, 15 Nano plakası, 16 ve 17 Kanal kapakları |
+| **Kırmızı** | 02 Gövde/Kolon (taret dahil), 03 Kol-1, 04 Kol-2, 05 Uç efektör, 14 Kutu kapağı |
+
+| Filament | Tahmini kullanım | Alınacak |
+|---|---|---|
+| PLA+ siyah, 1.75 mm | ≈ 350–400 g | 1 kg makara |
+| PLA+ kırmızı, 1.75 mm | ≈ 300–350 g | 1 kg makara |
+
+Renkler SolidWorks parçalarına ve montaj görsellerine atanmıştır (`RobotKolUretec.cs`, `Parca.RenkBul`).
+
+### 5.5 Gerekli araçlar
 
 - FDM 3D yazıcı (tabla en az 220×220×250 mm)
 - 13 mm anahtar (2 adet)

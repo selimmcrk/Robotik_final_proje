@@ -271,16 +271,53 @@ public class Parca
     public Feature On, Ust, Sag;   // Front, Top, Right planes
     public string ad;
 
+    // Varsayilan sablon bos ya da yoksa (ör. yeni kurulan SOLIDWORKS 2027) sablon klasorlerinden birini bulur.
+    // Birimler her belgede ayrica MMGS yapildigi icin sablonun birimi onemli degil.
+    // Referans duzlem/eksen/orijin gorunumlerini kapat (gorseller temiz cıksin)
+    public static void RefGizle(ModelDoc2 d)
+    {
+        try
+        {
+            d.Extension.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swDisplayPlanes, 0, false);
+            d.Extension.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swDisplayAxes, 0, false);
+            d.Extension.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swDisplayTemporaryAxes, 0, false);
+            d.Extension.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swDisplayOrigins, 0, false);
+            d.Extension.SetUserPreferenceToggle((int)swUserPreferenceToggle_e.swDisplaySketches, 0, false);
+        }
+        catch { }
+    }
+
+    public static string Sablon(bool parca)
+    {
+        string tpl = sw.GetUserPreferenceStringValue((int)(parca ? swUserPreferenceStringValue_e.swDefaultTemplatePart
+                                                                 : swUserPreferenceStringValue_e.swDefaultTemplateAssembly));
+        if (!string.IsNullOrEmpty(tpl) && File.Exists(tpl)) return tpl;
+        string uz = parca ? "*.prtdot" : "*.asmdot";
+        List<string> kok = new List<string>();
+        foreach (string k in new string[] { @"C:\ProgramData\SOLIDWORKS", @"C:\Users\Public\Documents\SOLIDWORKS" })
+            if (Directory.Exists(k)) kok.Add(k);
+        foreach (string k in kok)
+        {
+            string[] bul = Directory.GetFiles(k, uz, SearchOption.AllDirectories);
+            Array.Sort(bul);
+            // once 'templates' altindaki genel sablon, sonra MBD/ornek sablonlar
+            foreach (string b in bul) if (b.ToLower().Contains(@"\templates\") && !b.ToLower().Contains(@"\mbd\")) return b;
+            foreach (string b in bul) if (b.ToLower().Contains(@"\samples\tutorial\advdrawings\")) return b;
+            if (bul.Length > 0) return bul[bul.Length - 1];
+        }
+        return tpl;
+    }
     public Parca(string ad)
     {
         this.ad = ad;
-        string tpl = sw.GetUserPreferenceStringValue((int)swUserPreferenceStringValue_e.swDefaultTemplatePart);
+        string tpl = Sablon(true);
         doc = (ModelDoc2)sw.NewDocument(tpl, 0, 0, 0);
         if (doc == null) throw new Exception("Yeni parca acilamadi: " + tpl);
         part = (PartDoc)doc;
         sm = doc.SketchManager;
         fm = doc.FeatureManager;
         doc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS);
+        RefGizle(doc);
         sm.DisplayWhenAdded = false;
         List<Feature> planes = new List<Feature>();
         Feature f = (Feature)doc.FirstFeature();
@@ -398,9 +435,36 @@ public class Parca
         return bodies == null ? 0 : bodies.Length;
     }
 
+    // R7 baski renkleri (PLA+): sabit govde ve kutu siyah, hareketli kollar ve kutu kapagi kirmizi.
+    // Hazir parcalar: metal olanlar gri, elektronik kartlar koyu yesil/mavi.
+    public static double[] RenkSiyah = { 0.10, 0.10, 0.11 }, RenkKirmizi = { 0.78, 0.06, 0.08 };
+    static double[] RenkBul(string ad)
+    {
+        if (ad.StartsWith("02_") || ad.StartsWith("03_") || ad.StartsWith("04_") || ad.StartsWith("05_") || ad.StartsWith("14_")) return RenkKirmizi;
+        if (char.IsDigit(ad[0])) return RenkSiyah;                                   // diger tum baski parcalari
+        if (ad.Contains("Arduino")) return new double[] { 0.05, 0.40, 0.45 };
+        if (ad.Contains("LCD")) return new double[] { 0.10, 0.35, 0.15 };
+        if (ad.Contains("Breadboard")) return new double[] { 0.85, 0.85, 0.85 };
+        if (ad.Contains("Pot") || ad.Contains("AS5600") || ad.Contains("Pil") || ad.Contains("Anahtar")) return new double[] { 0.20, 0.20, 0.25 };
+        return new double[] { 0.70, 0.70, 0.72 };                                    // metal: kaplin, civata, somun, rulman, pim
+    }
+
     public void Kaydet(string klasor, string stlKlasor)
     {
         try { part.SetMaterialPropertyName2("", "SOLIDWORKS Materials", "PLA"); } catch { }
+        try
+        {
+            double[] c = RenkBul(ad);
+            double[] mp = (double[])doc.MaterialPropertyValues;
+            if (mp == null || mp.Length < 9) mp = new double[] { 0, 0, 0, 1, 1, 0.3, 0.3, 0, 0 };
+            mp[0] = c[0]; mp[1] = c[1]; mp[2] = c[2];
+            doc.MaterialPropertyValues = mp;
+            // SW 2027: malzeme (PLA) gorunusu parca rengini bastirir; rengi gorunus katmanina da yaz
+            doc.Extension.SetMaterialPropertyValues(mp, (int)swInConfigurationOpts_e.swAllConfiguration, null);
+            object[] gv = (object[])part.GetBodies2((int)swBodyType_e.swSolidBody, false);
+            if (gv != null) foreach (object o in gv) ((Body2)o).MaterialPropertyValues2 = mp;
+        }
+        catch (Exception ex) { Console.WriteLine("  ! renk atanamadi: " + ad + " " + ex.Message); }
         doc.ForceRebuild3(false);
         doc.ShowNamedView2("*Isometric", 7);
         doc.ViewZoomtofit2();
@@ -1016,7 +1080,7 @@ public class Uretec
         double[] X = V(1, 0, 0), Y = V(0, 1, 0);
         Func<double, double[]> ex = a => V(Math.Cos(a * r), Math.Sin(a * r), 0);
         Func<double, double[]> ey = a => V(-Math.Sin(a * r), Math.Cos(a * r), 0);
-        string tpl = sw.GetUserPreferenceStringValue((int)swUserPreferenceStringValue_e.swDefaultTemplateAssembly);
+        string tpl = Parca.Sablon(false);
 
         // 1) Yaw: taban + kolon
         foreach (double t1 in new double[] { 0, 135, 139.5, 141, 145, -139.5, -141 })
@@ -1053,10 +1117,10 @@ public class Uretec
         Console.WriteLine("=== Montaj: " + (pot ? "Potansiyometre varyanti" : "AS5600 varyanti") + " ===");
         kilitHata = 0;
         mu = (MathUtility)sw.GetMathUtility();
-        string tpl = sw.GetUserPreferenceStringValue((int)swUserPreferenceStringValue_e.swDefaultTemplateAssembly);
+        string tpl = Parca.Sablon(false);
         asmDoc = (ModelDoc2)sw.NewDocument(tpl, 0, 0, 0);
         asm = (AssemblyDoc)asmDoc;
-        asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS);
+        asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS); Parca.RefGizle(asmDoc);
 
         // Ornek poz (A konumu): derece
         double t1 = 30, t2 = 60, t3 = -100, t4 = -40;
@@ -1541,10 +1605,10 @@ public class Uretec
         Console.WriteLine("=== Kutu Montaj: " + (uno ? "Uno varyanti" : "Nano varyanti") + " ===");
         kilitHata = 0;
         mu = (MathUtility)sw.GetMathUtility();
-        string tpl = sw.GetUserPreferenceStringValue((int)swUserPreferenceStringValue_e.swDefaultTemplateAssembly);
+        string tpl = Parca.Sablon(false);
         asmDoc = (ModelDoc2)sw.NewDocument(tpl, 0, 0, 0);
         asm = (AssemblyDoc)asmDoc;
-        asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS);
+        asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS); Parca.RefGizle(asmDoc);
 
         double[] X = V(1, 0, 0), Y = V(0, 1, 0);
         Component2 cG = Ekle("13_Kutu_Govde", new Cerceve(X, Y, V(0, 0, 0)));
@@ -1629,7 +1693,7 @@ public class Uretec
     {
         Console.WriteLine("=== Mentese acilma testi ===");
         mu = (MathUtility)sw.GetMathUtility();
-        string tpl = sw.GetUserPreferenceStringValue((int)swUserPreferenceStringValue_e.swDefaultTemplateAssembly);
+        string tpl = Parca.Sablon(false);
         double[] X = V(1, 0, 0), Y = V(0, 1, 0);
         double py = KutuOlcu.MentY, pz = -KutuOlcu.MentSy;
         double lcdY = KutuOlcu.IH - KutuOlcu.LcdBezelH - KutuOlcu.LcdKartT;
@@ -1642,7 +1706,7 @@ public class Uretec
             double aci = acilar[i];
             asmDoc = (ModelDoc2)sw.NewDocument(tpl, 0, 0, 0);
             asm = (AssemblyDoc)asmDoc;
-            asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS);
+            asmDoc.Extension.SetUserPreferenceInteger((int)swUserPreferenceIntegerValue_e.swUnitSystem, 0, (int)swUnitSystem_e.swUnitSystem_MMGS); Parca.RefGizle(asmDoc);
 
             Component2 cG = Ekle("13_Kutu_Govde", new Cerceve(X, Y, V(0, 0, 0)));
             asmDoc.ClearSelection2(true); cG.Select4(false, null, false); asm.FixComponent(); asmDoc.ClearSelection2(true);

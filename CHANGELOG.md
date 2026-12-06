@@ -7,6 +7,18 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.3.0] - 2026-12-06 (R7: Baskı renkleri ve SOLIDWORKS 2027)
+
+### Eklenenler
+- **Baskı renkleri (PLA+):** Masaya sabitlenen taban ve iç parçalar siyah. Dönen kolon ve taret, Kol-1, Kol-2, uç efektör ve kutu kapağı kırmızı. Kutu gövdesi siyah.
+- **Renklerin atanması:** Renkler SolidWorks parçalarına ve montaj görsellerine atanıyor (`Parca.RenkBul`). Hazır parçalar görselde metalik gri; elektronik kartlar kendi renklerinde.
+- **Filament önerisi:** PLA+. Gerekçesi rijitlik; esneme ölçüm hatasına dönüşür.
+- **Filament miktarı:** Siyah ≈ 350–400 g, kırmızı ≈ 300–350 g; ikisinden de 1'er kg makara. Rapor §5.4'te ve Hırdavat listesinde.
+
+### Değişenler
+- **SOLIDWORKS 2027 uyumu:** Varsayılan parça veya montaj şablonu boşsa üreteç şablonu SolidWorks klasörlerinden kendisi buluyor.
+- **Görseller:** Referans düzlemleri ve eksenler gizlendi.
+- **Doğrulama:** Bütün parçalar ve montajlar 2027'de yeniden üretildi. Girişim 0, uç noktası ileri kinematikle birebir aynı, menteşe 0–110° temiz.
 ## [1.2.2] - 2026-12-02 (R6.1: Dikdörtgen anahtar kesimi)
 
 ### Düzeltilenler

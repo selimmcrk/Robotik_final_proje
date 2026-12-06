@@ -45,7 +45,11 @@ Fiyatlar 2026-12-01 tarihinde ürün sayfalarından alınmıştır. KDV durumu s
 | Elektronik (`Elektronik Parça Listesi.md`, kargo dahil) | ≈ 1,240 TL |
 | Hırdavat (kargo dahil) | ≈ 1,750 TL |
 | **Genel toplam** | **≈ 3,000 TL** (Robotsepeti 10'lu paket fiyatlıysa ≈ 2,730 TL) |
-| Ayrıca: PLA filament (≈ 0.65 kg; kol + kutu) | ≈ 400–500 TL (elde yoksa, tahmini) |
+| Ayrıca: PLA+ filament, **1 kg siyah + 1 kg kırmızı** (R7 renk düzeni; ≈ 0.7 kg kullanılır) | ≈ 800–1,000 TL (elde yoksa, tahmini) |
+
+## Baskı renkleri (R7)
+- **Siyah PLA+ (≈ 350–400 g):** 01 Taban, 06 Burç, 08 Pot braketleri, 11 Ara pullar, 12 Taret pulu, 13 Kutu gövdesi, 16 ve 17 Kanal kapakları (Nano kullanılırsa 15).
+- **Kırmızı PLA+ (≈ 300–350 g):** 02 Gövde/Kolon (taret dahil), 03 Kol-1, 04 Kol-2, 05 Uç efektör, 14 Kutu kapağı.
 
 ## Kargodan tasarruf önerileri
 Hırdavat beş ayrı mağazadan geliyor, bu da beş ayrı kargo demek: yaklaşık 530 TL. Kargonun en büyük payı küçük siparişlerden geliyor:
