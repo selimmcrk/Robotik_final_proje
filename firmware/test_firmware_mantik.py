@@ -543,6 +543,46 @@ def test_pinler():
                 all(re.search(r"L%d = %s\.0f?;" % (i + 1, v), s) for i, v in enumerate(("200", "160", "140", "90"))))
 
 
+def test_lcd():
+    """LCD 2004 (I2C) ekranı: bağlantı, zamanlama ve 20x4 yerleşimi (statik kontrol)."""
+    print("8) LCD 2004 I2C ekrani")
+    s = oku(POT_INO)
+    kontrol("lcd: LiquidCrystal_I2C dahil", "#include <LiquidCrystal_I2C.h>" in s)
+    kontrol("lcd: adres 0x27 ve 0x3F denenir", "{0x27, 0x3F}" in s and "Wire.endTransmission() == 0" in s)
+    kontrol("lcd: setup icinde lcdBaslat()", re.search(r"void setup\(\)[\s\S]*?lcdBaslat\(\);[\s\S]*?\n}", s) is not None)
+    kontrol("lcd: loop icinde lcdGuncelle()", re.search(r"void loop\(\)[\s\S]*?lcdGuncelle\(millis\(\)\);", s) is not None)
+    kontrol("lcd: lcd.clear() yalniz baslangicta", s.count("->clear()") == 1)
+    kontrol("lcd: yarim satir (10 karakter) yazimi", "memcmp(&lcdTampon[r][c], &lcdHedef[r][c], 10)" in s)
+    kontrol("lcd: B sonucu ekrana aktarilir", "ekranMod   = EKRAN_SONUC;" in s and "sonAB = d;" in s)
+    kontrol("lcd: Turkce karakter yok (HD44780)",
+            not re.search(r'(metinKoy|mesajGoster)\([^)]*[çğıöşüÇĞİÖŞÜ]', s))
+    # 20x4 yerleşim: her alan satıra sığmalı ve aynı ekranda alanlar üst üste binmemeli
+    govde = s[s.index("void ekranIcerigiKur"):s.index("void lcdBaslat")]
+    bloklar = re.split(r"\n\s*(?:case \w+:|default:)", govde)[1:]
+    for bi, blok in enumerate(bloklar):
+        alan = {}
+        for r, c, metin in re.findall(r'metinKoy\((\d), (\d+), "([^"]*)"\)', blok):
+            alan.setdefault(int(r), []).append((int(c), int(c) + len(metin), metin))
+        for r, c, w in re.findall(r'sayiKoy\((\d), (\d+), [^,]+, (\d+), \d\)', blok):
+            alan.setdefault(int(r), []).append((int(c), int(c) + int(w), "sayi"))
+        for r, l in alan.items():
+            kontrol("lcd ekran %d satir %d 20 karaktere sigar" % (bi, r), all(b <= 20 for _, b, _ in l),
+                    str(l))
+            l2 = sorted(l)
+            ust = [l2[i][1] > l2[i + 1][0] for i in range(len(l2) - 1)]
+            # ayni satirda if/else ile alternatif yazilan alanlar (durum satiri) haric
+            if r == 3 and bi == 3:
+                continue
+            kontrol("lcd ekran %d satir %d alanlar cakismaz" % (bi, r), not any(ust), str(l2))
+    # mesaj metinleri 20 karakteri gecmemeli
+    for m in re.findall(r'mesajGoster\("([^"]*)", "([^"]*)"\)', s):
+        kontrol("lcd mesaj <= 20: %s / %s" % m, len(m[0]) <= 20 and len(m[1]) <= 20)
+    # sayı biçimi: dtostrf(v,7,1) Python karşılığıyla örnek canlı satır
+    d = lambda v, w, p: ("%*.*f" % (w, p, v))
+    satir0 = "T1" + d(-30, 7, 1) + " T2" + d(60, 7, 1)
+    kontrol("lcd ornek satir 'T1  -30.0 T2   60.0'", satir0 == "T1  -30.0 T2   60.0", repr(satir0))
+
+
 if __name__ == "__main__":
     test_kinematik()
     test_sarma()
@@ -551,6 +591,7 @@ if __name__ == "__main__":
     test_protokol()
     test_pot()
     test_pinler()
+    test_lcd()
     print()
     print("Gecen kontrol: %d, basarisiz: %d" % (GECEN, len(KALAN)))
     if KALAN:

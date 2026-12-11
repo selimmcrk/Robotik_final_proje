@@ -7,6 +7,21 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.4.0] - 2026-12-11 (LCD 2004 ekran firmware desteği)
+
+### Eklenenler
+- **LCD 2004 (I²C) firmware desteği (`firmware/kol_pot/kol_pot.ino`):**
+  - **Adres:** Açılışta 0x27 / 0x3F otomatik bulunur. Ekran yoksa ölçüm seri portla sürer.
+  - **Canlı ekran:** θ1..θ4, uç noktası X/Y/Z ve durum satırı (KAYDET: A / B bekliyor / son |AB|).
+  - **B kaydından sonra:** |AB| ile dx/dy/dz sayfası, ardından dθ1..dθ4 sayfası 4'er saniye gösterilir.
+  - **Kısa mesajlar:** A kaydı, sıfır pozu kalibrasyonu, ölçüm sıfırlama.
+  - **Zamanlama:** Ölçüm ve butonlar aksamasın diye ekran her 30 ms'de yarım satır (10 karakter) ve yalnızca değiştiyse yazılır. Tam ekran ≈ 4 Hz. `lcd.clear()` kullanılmadığı için titreme olmaz.
+  - **Derleme ve bellek:** Uno'da temiz derlendi, uyarı yok. Program %47 (15,430 B), RAM %55 (1,140 B).
+  - **Kapatma:** `#define LCD_KULLAN 0` ile kapatılabilir.
+- **Testler:** `test_firmware_mantik.py` dosyasına LCD kontrolleri eklendi (bağlantı, zamanlama, 20×4 yerleşimin taşmaması ve çakışmaması). 204/204 geçti.
+
+### Değişenler
+- **Belgeler:** `BAGLANTI.md` §1.3, TASARIM_SPEC pin tablosu ve rapor §4.6 güncellendi. Eski plandaki opsiyonel OLED yerine LCD 2004 + I²C yazıldı (A4/A5).
 ## [1.3.1] - 2026-12-06 (Klasör düzeni ve sipariş kayıtları)
 
 ### Eklenenler

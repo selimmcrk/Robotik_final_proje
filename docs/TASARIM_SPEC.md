@@ -96,7 +96,7 @@ bağlanır (R3; bkz. docs/revizyonlar/REVIZYON_R3.md). Sensör kabloları uzuvla
 | Pot θ1..θ4 wiper | A0, A1, A2, A3 |
 | Uç butonu "KAYDET" (A, sonra B) | D2 (INPUT_PULLUP, buton GND'ye) |
 | "SIFIRLA / kalibrasyon" butonu | D3 (INPUT_PULLUP) |
-| Opsiyonel OLED SSD1306 128×64 I²C | A4 (SDA), A5 (SCL) |
+| LCD 2004 + PCF8574 I²C (kutu kapağında; adres 0x27 / 0x3F otomatik) | A4 (SDA), A5 (SCL) |
 
 ### Varyant M — ESP32 DevKit (ESP32-WROOM-32)
 | Sinyal | Pin |

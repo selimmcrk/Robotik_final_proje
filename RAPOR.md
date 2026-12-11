@@ -984,7 +984,7 @@ Montaj vidaları (R3): pot braketi M3×45 (8 adet; vidanın kılavuz deliğinde 
 | Pot θ4 (bilek) wiper | A3 | |
 | KAYDET butonu | D2 – GND | INPUT_PULLUP, dış direnç yok |
 | SIFIRLA butonu | D3 – GND | INPUT_PULLUP |
-| OLED SSD1306 (opsiyonel) | A4 (SDA), A5 (SCL) | Bu firmware sürümünde kullanılmıyor |
+| LCD 2004 + I²C modülü (PCF8574) | A4 (SDA), A5 (SCL), 5V, GND | Firmware'de destekli; adres 0x27 / 0x3F otomatik bulunur |
 | Besleme | Kartın 5V pini | Potlar harici kaynaktan **beslenmemeli** |
 
 **Blok şema**
@@ -1267,14 +1267,26 @@ Kart, piller, breadboard ve koldan gelen kablolar kolun yanında masada duran 3D
 
 #### LCD bağlantısı
 
-I²C modülü: VCC → 5V, GND → GND, SDA → A4, SCL → A5 (Uno ve Nano aynı). Adres genelde 0x27 ya da 0x3F. Firmware'e LCD çıktısı henüz eklenmedi. Seri protokoldeki `J`, `A`, `B` ve `R` satırları ekrana yazılabilir. Örnek ekran:
+**Bağlantı:** I²C modülünün VCC'si 5V'a, GND'si GND'ye, SDA'sı A4'e, SCL'si A5'e bağlanır (Uno ve Nano'da aynı).
+
+**Firmware (`firmware/kol_pot/kol_pot.ino`):**
+- **Adres:** Açılışta önce 0x27, sonra 0x3F denenir. Ekran bulunamazsa ölçüm seri port üzerinden sürer.
+- **Kütüphane:** "LiquidCrystal I2C" (Frank de Brabander).
+- **Neden parça parça yazılıyor:** I²C ile bir karakter yaklaşık 1.3 ms sürer. Pot okuması ve butonlar aksamasın diye her 30 ms'de yalnızca 10 karakterlik bir yarım satır yazılır, o da yalnızca değiştiyse. Tam ekran yaklaşık 4 Hz'de yenilenir ve `lcd.clear()` kullanılmadığı için titreme olmaz.
+- **Bellek:** Uno'da program %47 (15.4 KB), RAM %55.
+
+**Ekranlar:**
 
 ```
-T1 +30.0  T2  +60.0
-T3-100.0  T4  -40.0
-X175.7 Y101.4 Z159.9
-AB=123.4mm  [A kayit]
+Canlı                   B kaydından sonra (4 s)  Ardından (4 s)
+T1  -30.0 T2   60.0     |AB| =   123.45 mm       Eksen donusleri dT
+T3 -100.0 T4  -40.0     dx  -12.3 dy   45.6      d1   30.0 d2  -10.0
+X  175.7  Y  101.4      dz  -20.1 (mm)           d3    5.0 d4    0.0
+Z  159.9 AB  123.4mm    KAYDET: yeni A           KAYDET: yeni A
 ```
+
+- **Canlı ekranın son satırı** duruma göre değişir: "KAYDET: A", "B bekliyor" ya da son |AB|.
+- **Kısa mesajlar** 1.5 s gösterilir: A kaydı, sıfır pozu kalibrasyonu ve ölçüm sıfırlama.
 ### Notlar / tutarsızlıklar
 
 1. **Pot lineerlik ve tolerans değerleri.** Plan "tolerans ±%20 tipik" der; bu direnç değeri toleransıdır. Açı doğruluğunu belirleyen lineerlik hatası farklı bir büyüklüktür (analiz belgesi ±%2, ±%1, ±%0.5 senaryoları kullanır; gerçek potun lineerliği datasheet'te çoğu zaman verilmez, doğrulanmadı).
@@ -1285,7 +1297,7 @@ AB=123.4mm  [A kayit]
 6. **Doğrulanmayan fiziksel ölçüler.** TCA9548A kart boyutu (~21 × 18 mm) ve ESP32 DevKit boyutu (~28 × 52 mm) üreticiye göre değişir (doğrulanmadı). Uno R4 Minima 68.6 × 53.4 mm görev tanımından alınmıştır, bu belgelerde doğrulanmamıştır. Nano klon kart ölçüsü R2'de 18.5 × 43.2 mm olarak düzeltilmiştir (eski değer 18 × 45); parça gelince kumpasla doğrulanmalıdır. Pot burç boyu datasheet'te 6.2–6.5 mm'dir (kodda burç 6.5 mm modellenmiştir).
 7. **Pot braketinde gövde yuvası yok.** `Pot_Burc_Deligi` Ø7.4 ve Ø3.2 yuvarlak `Pot_Tirnak_Deligi` (merkezden 7.8 mm) vardır; Ø17 flanşlı pot gövdesi için ayrı bir yuva kodda bulunmaz, gövde plakanın dışında oturur (`PotModel`: Ø17 flanş × 9.2, burç 6.5 mm, mil Ø6 toplam 15 mm, L15). Analiz belgesindeki "yuva Ø16.5–16.8" önerisi uygulanmamıştır. Plaka kalınlığı 3 mm olduğu için analizdeki "≤ ~4 mm" koşuluyla uyumludur.
 8. **Buton cebi.** Kodda `Buton_Deligi` Ø7.2 (PBS-110 Ø7 montaj deliği için), `Buton_Cebi` Ø12 (R = 6) alttan, üst yüzde 2.5 mm et (buton paneli) bırakacak şekilde kesilir (R2: 3 → 2.5 mm, PBS-110 panel kalınlığı en fazla 3.0 mm); bu et kalınlığı kodun `g − 2.5` ifadesinden çıkarılmıştır, SolidWorks modelinde ölçülerek doğrulanmalıdır. Buton pozisyonu bilek ekseninden X = 40 mm'dir. SIFIRLA butonu için CAD'de delik yoktur.
-9. **OLED.** Spec ve `BAGLANTI.md` opsiyonel SSD1306 (A4/A5) tanımlar, mevcut firmware kullanmaz; bu yüzden malzeme listesine alınmamıştır.
+9. **Ekran.** Eski plandaki opsiyonel OLED SSD1306 yerine LCD 2004 + I²C kullanılıyor (A4/A5). Firmware desteği eklendi (§4.6 "LCD bağlantısı").
 10. **Fiyat ve kablo uzunlukları** tamamen tahminidir; AS5600 modül aralığı (~90–300 TL) dışındaki fiyatlar `SENSOR_MCU_ANALIZ.md` içinde bile "doğrulanmadı" olarak işaretlidir. Kablo uzunlukları R3'te kablo yoluna göre tahmin edilmiştir (taban çıkış yarığı → bilek ~0.85 m, butona ~1 m); R5'te kapalı kablo tünellerine geçilmiş, yuvarlanmış yaklaşık uzunluklar korunmuştur. Tünel içi ve eksen çevresi dolaşım payları dahil değildir.
 11. **Vida adetleri (R3).** Pot braketi için M3×45 × 8 ve AS5600 braketi için M3×35 × 8 (4 braket × 2 vida). Baskı kaplin kalktığı için V4 (M3×8 mil set vidası) kaldırılmıştır; hazır kaplin kendi vidalarıyla gelir (satıcılar "her tarafta 2× M3" der, doğrulanmadı). V3 (M3×5 set vidası, 4 adet) yalnız AS5600 varyantında mıknatıs tutucunun mil set vidasıdır.
 12. **Kablo bağlantı noktası.** BAGLANTI.md'de DIR = GND "saat yönü artan" olarak tanımlanır; analiz belgesi yön tanımının satıcıya göre çeliştiğini belirtir. Montajdan sonra `J` satırıyla işaret kontrolü (4.5.3, adım 2) zorunludur.
@@ -1581,7 +1593,7 @@ Plan/istek ile kod arasındaki farklar ve kod içindeki dikkat çeken noktalar (
 6. **Doğrulanmayan fiziksel ölçüler.** TCA9548A kart boyutu (~21 × 18 mm) ve ESP32 DevKit boyutu (~28 × 52 mm) üreticiye göre değişir (doğrulanmadı). Uno R4 Minima 68.6 × 53.4 mm görev tanımından alınmıştır, bu belgelerde doğrulanmamıştır. Nano klon kart ölçüsü R2'de 18.5 × 43.2 mm olarak düzeltilmiştir (eski değer 18 × 45); parça gelince kumpasla doğrulanmalıdır. Pot burç boyu datasheet'te 6.2–6.5 mm'dir (kodda burç 6.5 mm modellenmiştir).
 7. **Pot braketinde gövde yuvası yok.** `Pot_Burc_Deligi` Ø7.4 ve Ø3.2 yuvarlak `Pot_Tirnak_Deligi` (merkezden 7.8 mm) vardır; Ø17 flanşlı pot gövdesi için ayrı bir yuva kodda bulunmaz, gövde plakanın dışında oturur (`PotModel`: Ø17 flanş × 9.2, burç 6.5 mm, mil Ø6 toplam 15 mm, L15). Analiz belgesindeki "yuva Ø16.5–16.8" önerisi uygulanmamıştır. Plaka kalınlığı 3 mm olduğu için analizdeki "≤ ~4 mm" koşuluyla uyumludur.
 8. **Buton cebi.** Kodda `Buton_Deligi` Ø7.2 (PBS-110 Ø7 montaj deliği için), `Buton_Cebi` Ø12 (R = 6) alttan, üst yüzde 2.5 mm et (buton paneli) bırakacak şekilde kesilir (R2: 3 → 2.5 mm, PBS-110 panel kalınlığı en fazla 3.0 mm); bu et kalınlığı kodun `g − 2.5` ifadesinden çıkarılmıştır, SolidWorks modelinde ölçülerek doğrulanmalıdır. Buton pozisyonu bilek ekseninden X = 40 mm'dir. SIFIRLA butonu için CAD'de delik yoktur.
-9. **OLED.** Spec ve `BAGLANTI.md` opsiyonel SSD1306 (A4/A5) tanımlar, mevcut firmware kullanmaz; bu yüzden malzeme listesine alınmamıştır.
+9. **Ekran.** Eski plandaki opsiyonel OLED SSD1306 yerine LCD 2004 + I²C kullanılıyor (A4/A5). Firmware desteği eklendi (§4.6 "LCD bağlantısı").
 10. **Fiyat ve kablo uzunlukları** tamamen tahminidir; AS5600 modül aralığı (~90–300 TL) dışındaki fiyatlar `SENSOR_MCU_ANALIZ.md` içinde bile "doğrulanmadı" olarak işaretlidir. Kablo uzunlukları (taban → bilek ~0.6 m) geometriden tahmin edilmiştir (L1+L2+L3 = 500 mm + yönlendirme payı).
 11. **Vida adetleri.** Pot braketi için plan M3×40 × 8 ve AS5600 braketi için M3×30 × 8 der (4 braket × 2 vida). Mil set vidası V4 (M3×8) kaplin başına 1 adet, lokma set vidası V3 (M3×5) kaplin veya tutucu başına 1 adet olarak sayılmıştır; kodda kaplinde iki set vidası deliği (`Mil_Set_Vidasi`, `Lokma_Set_Vidasi`) bulunur, mıknatıs tutucuda yalnız lokma set vidası vardır.
 12. **Kablo bağlantı noktası.** BAGLANTI.md'de DIR = GND "saat yönü artan" olarak tanımlanır; analiz belgesi yön tanımının satıcıya göre çeliştiğini belirtir. Montajdan sonra `J` satırıyla işaret kontrolü (4.5.3, adım 2) zorunludur.

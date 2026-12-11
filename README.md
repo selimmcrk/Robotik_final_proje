@@ -1,6 +1,6 @@
 # 4 Eksenli Pasif Robot Kol: A–B Mesafe ve Eksen Açısı Ölçümü
 
-**Sürüm 1.3.1**: klasör düzeni ve sipariş kayıtları (`siparis/`); 1.3.0 ile baskı renkleri (siyah taban, kırmızı kolon ve kollar, PLA+) ve SOLIDWORKS 2027 uyumu. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
+**Sürüm 1.4.0**: Arduino Uno firmware'ine LCD 2004 (I²C) ekran desteği; 1.3.x ile klasör düzeni, sipariş kayıtları ve baskı renkleri. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
 
 Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket ettirilir. Dört eksenli bir koldur (4R): taban yaw ekseni ve üç paralel pitch ekseni. Her eksende bir açı sensörü var. Kolun ucu koordinat tablasında A noktasından B noktasına götürülür. Mikrodenetleyici iki konum arasındaki farkı hesaplar:
 

@@ -45,11 +45,27 @@ Her potun 3 ucu vardır: iki dış uç (direncin uçları) ve orta uç (wiper, s
 KAYDET butonu ölçüm ucuna yakın (bilek/uç parçası üzerine) monte edilebilir; kabloyu kolun içinden geçirirken
 eklemlerde gergi bırakın.
 
-### 1.3 İsteğe bağlı
+### 1.3 LCD 2004 ekran (I²C, kutu kapağında)
 
-| Sinyal | Pin |
+| LCD I²C modülü (PCF8574) | Arduino Uno / Nano |
 |---|---|
-| OLED SSD1306 128×64 SDA / SCL | A4 / A5 (bu firmware sürümünde kullanılmıyor) |
+| GND | GND |
+| VCC | 5V |
+| SDA | A4 (Uno'da AREF yanındaki SDA pini de olur) |
+| SCL | A5 (Uno'da AREF yanındaki SCL pini de olur) |
+
+* **Kütüphane:** Arduino IDE → Kütüphane Yöneticisi → "LiquidCrystal I2C" (Frank de Brabander, 1.1.x).
+* **Adres:** Firmware adresi açılışta kendisi bulur: önce `0x27`, sonra `0x3F`. Bulunan adres Seri Monitör'e yazılır.
+  - Bulunamazsa uyarı çıkar, ölçüm seri port üzerinden normal devam eder.
+* **Ekran yanıyor ama yazı yoksa:** Modüldeki mavi trimpot ile kontrastı ayarlayın.
+* **Arka ışık yanmıyorsa:** Modüldeki jumper takılı olmalı.
+* **Kablo:** Kapak menteşeli olduğu için LCD kablosu en az 20 cm dişi–dişi jumper olmalı.
+* **Ekran içeriği:**
+  - Canlı ekranda θ1..θ4, uç noktası X/Y/Z ve son |AB| görünür.
+  - B kaydından sonra önce |AB| ve dx/dy/dz, sonra dθ1..dθ4 sayfası 4'er saniye gösterilir.
+  - A kaydı, kalibrasyon ve ölçüm sıfırlama kısa mesajla bildirilir.
+  - Satır düzeni `kol_pot.ino` başındaki açıklamada.
+* **Kapatmak için:** LCD kullanılmayacaksa `kol_pot.ino` içinde `#define LCD_KULLAN 0` yapın.
 
 ### 1.4 Kart seçimi (Arduino IDE)
 

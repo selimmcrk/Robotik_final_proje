@@ -17,6 +17,23 @@
     Pot θ1..θ4 orta uç (wiper) -> A0, A1, A2, A3   (pot uçları 5V ve GND)
     KAYDET butonu              -> D2 ile GND arası (INPUT_PULLUP)
     SIFIRLA butonu             -> D3 ile GND arası (INPUT_PULLUP)
+    LCD 2004 + I2C (PCF8574)   -> VCC=5V, GND=GND, SDA=A4, SCL=A5
+                                  (Uno'da AREF yanındaki SDA/SCL pinleri de aynı hat)
+
+  LCD EKRAN (20x4, I2C)
+    Kütüphane: "LiquidCrystal I2C" (Frank de Brabander, 1.1.x) - Kütüphane
+    Yöneticisi'nden kurulur. Adres açılışta otomatik bulunur (0x27, sonra 0x3F).
+    Ekran yoksa ya da bulunamazsa kod seri port ile normal çalışmaya devam eder.
+    Ekran yanıyor ama yazı yoksa: I2C modülündeki mavi trimpot ile kontrastı ayarlayın.
+    Ekran ölçümü yavaşlatmasın diye her seferinde yalnızca bir satır, o da
+    değiştiyse yazılır (tam ekran ~4 Hz). Türkçe karakter (ı, ş, ğ...) kullanılmaz.
+
+    Canlı ekran:            B kaydından sonra (4 s + 4 s), sonra canlıya döner:
+      T1  -30.0 T2   60.0     |AB| =   123.45 mm      Eksen donusleri dT
+      T3 -100.0 T4  -40.0     dx  -12.3 dy   45.6     d1   30.0 d2  -10.0
+      X  175.7  Y  101.4      dz  -20.1 (mm)          d3    5.0 d4    0.0
+      Z  159.9 AB  123.4mm    KAYDET: yeni A          KAYDET: yeni A
+    Son satır durumu gösterir: "KAYDET: A kaydi", "B bekliyor" ya da son |AB|.
 
   SERİ PROTOKOL (115200 baud, satır tabanlı, ondalık nokta, virgül ayraç)
     J,<t1>,<t2>,<t3>,<t4>,<x>,<y>,<z>               canlı, ~20 Hz
@@ -60,6 +77,14 @@
 #include <math.h>
 #include <stddef.h>   // offsetof
 #include <string.h>   // memset
+#include <stdlib.h>   // dtostrf
+
+// LCD 2004 I2C ekran. 0 yapılırsa LCD kodu derlenmez (kütüphane de gerekmez).
+#define LCD_KULLAN 1
+#if LCD_KULLAN
+  #include <Wire.h>
+  #include <LiquidCrystal_I2C.h>   // "LiquidCrystal I2C" (Frank de Brabander)
+#endif
 
 // ======================= MEKANİK SABİTLER (mm) ===========================
 // Nominal değerler; baskıdan sonra kumpasla ölçülüp burada güncellenmelidir.
@@ -72,6 +97,16 @@ const float L4 = 90.0f;    // Bilek ekseni -> uç nokta (A/B ölçüm ucu)
 const uint8_t POT_PIN[4]   = {A0, A1, A2, A3};  // θ1 taban, θ2 omuz, θ3 dirsek, θ4 bilek
 const uint8_t PIN_KAYDET   = 2;                 // KAYDET butonu (GND'ye)
 const uint8_t PIN_SIFIRLA  = 3;                 // SIFIRLA / kalibrasyon butonu (GND'ye)
+
+// ======================= LCD 2004 (I2C) ==================================
+// (LCD_KULLAN dosyanın başında, #include'ların yanında tanımlıdır.)
+const uint8_t  LCD_ADRES[2]       = {0x27, 0x3F};  // PCF8574 / PCF8574A tipik adresleri
+const uint8_t  LCD_SUTUN = 20, LCD_SATIR = 4;
+// I2C (100 kHz) ile bir karakter ~1.3 ms sürer. Ölçüm ve buton okuması aksamasın diye her
+// seferinde yarım satır (10 karakter, ~13 ms) ve yalnızca değiştiyse yazılır.
+const uint16_t LCD_PARCA_MS       = 30;     // 8 parça x 30 ms -> tam ekran ~4 Hz
+const uint16_t LCD_SONUC_SAYFA_MS = 4000;   // B'den sonra her sonuç sayfası 4 s gösterilir
+const uint16_t LCD_MESAJ_MS       = 1500;   // kısa mesajlar (A kaydı, kalibrasyon)
 
 // ======================= ADC ÇÖZÜNÜRLÜĞÜ ==================================
 // Uno R4 (Renesas RA4M1) 14 bit ADC destekler; klasik AVR kartlar 10 bittir.
@@ -152,6 +187,26 @@ Buton btnSifirla = {PIN_SIFIRLA, false, false, 0, 0, false};
 
 unsigned long sonOkuma = 0;
 unsigned long sonYayin = 0;
+
+// ---- LCD durumu ----
+#if LCD_KULLAN
+LiquidCrystal_I2C lcd27(0x27, LCD_SUTUN, LCD_SATIR);
+LiquidCrystal_I2C lcd3F(0x3F, LCD_SUTUN, LCD_SATIR);
+LiquidCrystal_I2C *lcd = NULL;     // bulunan adresteki ekran (yoksa NULL)
+#endif
+#define EKRAN_CANLI   0
+#define EKRAN_SONUC   1            // |AB|, dx, dy, dz
+#define EKRAN_DTETA   2            // dθ1..dθ4
+#define EKRAN_MESAJ   3            // kısa bilgi mesajı
+uint8_t       ekranMod   = EKRAN_CANLI;
+unsigned long ekranBitis = 0;      // geçici ekranın biteceği an (millis)
+char          lcdTampon[4][21];    // ekranda şu an yazılı olan satırlar
+char          lcdHedef[4][21];     // yazılması istenen satırlar
+uint8_t       lcdParca = 0;        // sıradaki yarım satır (0..7)
+unsigned long sonLcdYazim = 0;
+char          mesaj1[21], mesaj2[21];
+bool          sonucVar = false;    // en az bir A-B ölçümü yapıldı mı
+float         sonAB = 0, sonDx = 0, sonDy = 0, sonDz = 0, sonDt[4] = {0, 0, 0, 0};
 
 // ======================= YARDIMCI FONKSİYONLAR ==========================
 // Sağlama yalnızca 'saglama' alanından ÖNCEKİ baytları kapsar. (sizeof-1 KULLANMAYIN:
@@ -242,6 +297,122 @@ void pozSatiriYaz(char tip, const Poz &p) {
   Serial.println();
 }
 
+// ======================= LCD EKRAN ======================================
+// Not: Ekran içeriği önce lcdHedef[] tamponunda kurulur, lcdGuncelle() bunu parça parça
+// ve yalnızca değişen yerleri ekrana yazar (lcd.clear() kullanılmaz -> titreme olmaz).
+
+void hedefTemizle() {
+  for (uint8_t r = 0; r < 4; r++) { memset(lcdHedef[r], ' ', 20); lcdHedef[r][20] = 0; }
+}
+
+void metinKoy(uint8_t r, uint8_t c, const char *s) {
+  while (*s && c < 20) lcdHedef[r][c++] = *s++;
+}
+
+// v sayısını tam 'gen' karakterlik, sağa yaslı alana yazar (Uno'da sprintf %f çalışmaz).
+// Sayı alana sığmazsa alan '#' ile doldurulur.
+void sayiKoy(uint8_t r, uint8_t c, float v, uint8_t gen, uint8_t ond) {
+  char t[16];
+  if (isnan(v) || isinf(v) || gen > 12) { memset(t, '#', gen); t[gen] = 0; metinKoy(r, c, t); return; }
+  dtostrf(v, gen, ond, t);
+  if (strlen(t) > gen) { memset(t, '#', gen); t[gen] = 0; }
+  metinKoy(r, c, t);
+}
+
+void mesajGoster(const char *s1, const char *s2) {
+  strncpy(mesaj1, s1, 20); mesaj1[20] = 0;
+  strncpy(mesaj2, s2, 20); mesaj2[20] = 0;
+  ekranMod   = EKRAN_MESAJ;
+  ekranBitis = millis() + LCD_MESAJ_MS;
+  lcdParca   = 0;                 // yeni içerik hemen kurulsun
+}
+
+void ekranIcerigiKur(unsigned long simdi) {
+  // Geçici ekranların süresi doldu mu? Sonuç -> dθ sayfası -> canlı
+  if (ekranMod != EKRAN_CANLI && (long)(simdi - ekranBitis) >= 0) {
+    if (ekranMod == EKRAN_SONUC) { ekranMod = EKRAN_DTETA; ekranBitis = simdi + LCD_SONUC_SAYFA_MS; }
+    else                         { ekranMod = EKRAN_CANLI; }
+  }
+  hedefTemizle();
+  switch (ekranMod) {
+    case EKRAN_SONUC:                       // |AB| =   123.45 mm
+      metinKoy(0, 0, "|AB| =");  sayiKoy(0, 6, sonAB, 9, 2);  metinKoy(0, 16, "mm");
+      metinKoy(1, 0, "dx");      sayiKoy(1, 2, sonDx, 7, 1);
+      metinKoy(1, 10, "dy");     sayiKoy(1, 12, sonDy, 7, 1);
+      metinKoy(2, 0, "dz");      sayiKoy(2, 2, sonDz, 7, 1);  metinKoy(2, 10, "(mm)");
+      metinKoy(3, 0, "KAYDET: yeni A");
+      break;
+    case EKRAN_DTETA:                       // eksen başına dönülen açı (derece)
+      metinKoy(0, 0, "Eksen donusleri dT");
+      metinKoy(1, 0, "d1");  sayiKoy(1, 2, sonDt[0], 7, 1);
+      metinKoy(1, 10, "d2"); sayiKoy(1, 12, sonDt[1], 7, 1);
+      metinKoy(2, 0, "d3");  sayiKoy(2, 2, sonDt[2], 7, 1);
+      metinKoy(2, 10, "d4"); sayiKoy(2, 12, sonDt[3], 7, 1);
+      metinKoy(3, 0, "KAYDET: yeni A");
+      break;
+    case EKRAN_MESAJ:
+      metinKoy(1, 0, mesaj1);
+      metinKoy(2, 0, mesaj2);
+      break;
+    default:                                // CANLI: açılar ve uç noktası
+      metinKoy(0, 0, "T1");  sayiKoy(0, 2, anlik.t[0], 7, 1);
+      metinKoy(0, 10, "T2"); sayiKoy(0, 12, anlik.t[1], 7, 1);
+      metinKoy(1, 0, "T3");  sayiKoy(1, 2, anlik.t[2], 7, 1);
+      metinKoy(1, 10, "T4"); sayiKoy(1, 12, anlik.t[3], 7, 1);
+      metinKoy(2, 0, "X");   sayiKoy(2, 1, anlik.x, 7, 1);
+      metinKoy(2, 10, "Y");  sayiKoy(2, 11, anlik.y, 7, 1);
+      metinKoy(3, 0, "Z");   sayiKoy(3, 1, anlik.z, 7, 1);
+      if (aKayitli)      metinKoy(3, 9, "B bekliyor");
+      else if (sonucVar) { metinKoy(3, 9, "AB"); sayiKoy(3, 11, sonAB, 7, 1); metinKoy(3, 18, "mm"); }
+      else               metinKoy(3, 9, "KAYDET: A");
+      break;
+  }
+}
+
+void lcdBaslat() {
+#if LCD_KULLAN
+  Wire.begin();
+  for (uint8_t i = 0; i < 2 && lcd == NULL; i++) {
+    Wire.beginTransmission(LCD_ADRES[i]);
+    if (Wire.endTransmission() == 0) lcd = (LCD_ADRES[i] == 0x27) ? &lcd27 : &lcd3F;
+  }
+  if (lcd == NULL) {
+    Serial.println(F("# UYARI: LCD bulunamadi (0x27 / 0x3F). SDA=A4, SCL=A5, 5V ve GND baglantisini kontrol edin."));
+    return;
+  }
+  lcd->init();
+  lcd->backlight();
+  lcd->clear();
+  for (uint8_t r = 0; r < 4; r++) { memset(lcdTampon[r], ' ', 20); lcdTampon[r][20] = 0; }
+  Serial.print(F("# LCD bulundu, adres 0x"));
+  Serial.println(lcd == &lcd27 ? F("27") : F("3F"));
+  mesajGoster("4 Eksen Robot Kol", "LCD hazir");
+#endif
+}
+
+// Her çağrıda en fazla bir yarım satır (10 karakter) yazar; değişmeyen parçaları atlar.
+void lcdGuncelle(unsigned long simdi) {
+#if LCD_KULLAN
+  if (lcd == NULL || (simdi - sonLcdYazim) < LCD_PARCA_MS) return;
+  sonLcdYazim = simdi;
+  for (uint8_t deneme = 0; deneme < 8; deneme++) {
+    if (lcdParca == 0) ekranIcerigiKur(simdi);   // her tur başında içerik bir kez kurulur
+    uint8_t r = lcdParca / 2, c = (lcdParca % 2) * 10;
+    lcdParca = (lcdParca + 1) % 8;
+    if (memcmp(&lcdTampon[r][c], &lcdHedef[r][c], 10) != 0) {
+      char parca[11];
+      memcpy(parca, &lcdHedef[r][c], 10); parca[10] = 0;
+      lcd->setCursor(c, r);
+      lcd->print(parca);
+      memcpy(&lcdTampon[r][c], parca, 10);
+      return;                                     // bu çağrıda bu kadar
+    }
+  }
+#else
+  (void)simdi;
+#endif
+}
+
 void sifirPozuKalibrasyonu() {
   sensorleriGuncelle();
   for (uint8_t i = 0; i < 4; i++) hamSifir[i] = hamFiltre[i];
@@ -250,11 +421,13 @@ void sifirPozuKalibrasyonu() {
   Serial.print(F("# KALIBRASYON: Sifir pozu kaydedildi (EEPROM). ham_sifir ="));
   for (uint8_t i = 0; i < 4; i++) sayiYaz(hamSifir[i]);
   Serial.println();
+  mesajGoster("SIFIR POZU", "KAYDEDILDI (EEPROM)");
 }
 
 void olcumSifirla() {
   aKayitli = false;
   Serial.println(F("# Olcum sifirlandi. KAYDET ile yeni A konumunu kaydedin."));
+  mesajGoster("OLCUM SIFIRLANDI", "KAYDET: yeni A");
 }
 
 void kaydetA() {
@@ -262,6 +435,7 @@ void kaydetA() {
   aKayitli = true;
   pozSatiriYaz('A', pozA);
   Serial.println(F("# A kaydedildi. Kolu B konumuna goturup tekrar KAYDET'e basin."));
+  mesajGoster("A KAYDEDILDI", "B'ye gotur, KAYDET");
 }
 
 void sonucYaz() {
@@ -287,11 +461,20 @@ void sonucYaz() {
   Serial.print(F("# dTeta3 (dirsek) = ")); Serial.print(dt[2], 2); Serial.println(F(" derece"));
   Serial.print(F("# dTeta4 (bilek)  = ")); Serial.print(dt[3], 2); Serial.println(F(" derece"));
   Serial.println(F("# Yeni olcum icin KAYDET'e basin (yeni A)."));
+
+  // LCD: önce |AB| ve dx/dy/dz sayfası, ardından dθ sayfası, sonra canlı ekran
+  sonAB = d; sonDx = dx; sonDy = dy; sonDz = dz;
+  for (uint8_t i = 0; i < 4; i++) sonDt[i] = dt[i];
+  sonucVar   = true;
+  ekranMod   = EKRAN_SONUC;
+  ekranBitis = millis() + LCD_SONUC_SAYFA_MS;
+  lcdParca   = 0;
 }
 
 void kaydetB() {
   if (!aKayitli) {
     Serial.println(F("# UYARI: Once A kaydedilmeli ('a' veya KAYDET)."));
+    mesajGoster("ONCE A KAYDEDIN", "KAYDET'e basin");
     return;
   }
   pozHesapla(pozB);
@@ -397,6 +580,7 @@ void setup() {
 
   yardimYaz();
   kalibrasyonYukle();
+  lcdBaslat();
   sensorleriGuncelle();
   pozHesapla(anlik);
   sonOkuma = sonYayin = millis();
@@ -419,4 +603,6 @@ void loop() {
     pozHesapla(anlik);
     pozSatiriYaz('J', anlik);
   }
+
+  lcdGuncelle(millis());
 }
