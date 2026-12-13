@@ -7,6 +7,11 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.4.1] - 2026-12-13 (omuz potu montaj notu düzeltmesi)
+
+### Düzeltilenler
+- **Omuz potunun montaj konumu (belge):** `firmware/BAGLANTI.md` §1.1 ve rapor §4 her potun sıfır pozunda (kol yatay) ortalanmasını söylüyordu. Bu, tasarım şartnamesi ve rapor §1 / §3.4 ile çelişiyordu. Omuz (θ2: −27.7…207.7°) yatayda ortalanırsa θ2 ~150°'yi geçince pot mekanik sonuna dayanır. Doğrusu: omuz potu kol dikken (θ2 = 90°), diğerleri θ = 0'da ortada. BAGLANTI.md'ye eksen tablosu ve `r` ile ham değer kontrolü eklendi. Rapor §3.6'daki "omuz için dikey" ifadesi sıfır pozuyla karışmasın diye düzeltildi. Firmware değişmedi.
+
 ## [1.4.0] - 2026-12-11 (LCD 2004 ekran firmware desteği)
 
 ### Eklenenler

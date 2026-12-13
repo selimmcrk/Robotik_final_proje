@@ -114,7 +114,7 @@ Montaj vidaları (R3): pot braketi M3×45 (8 adet; vidanın kılavuz deliğinde 
 * **INPUT_PULLUP:** iç pull-up açıktır, buton diğer ucu GND'ye gider; basılı = LOW. Yazılımsal debounce 30 ms.
 * Dört potun 5V ve GND uçları ortak hatta toplanır; her pota ayrı ve kısa kablo çekmek gürültüyü azaltır.
 * Bir eksende açı ters artıyorsa pot 5V/GND uçları yer değiştirilir **veya** `ISARET[]` o eksen için −1 yapılır (yalnız biri uygulanır).
-* Montajda pot, eksen çalışma aralığının ortasına hizalanır (sıfır pozunda mil yaklaşık orta konum); mekanik sona dayanma okumayı doyurur ve potu kırabilir.
+* Montajda pot, eksen çalışma aralığının ortasına hizalanır: θ1, θ3 ve θ4'te sıfır pozunda, omuzda (θ2: −27.7…207.7°) kol dikken (θ2 = 90°) mil orta konumdadır (bkz. 3.4 adım 7–8). Mekanik sona dayanma okumayı doyurur ve potu kırabilir.
 * Besleme gerilimi: kart USB'den 5 V alır; Uno R4 ve Nano'nun lojiği 5 V'tur, ek regülatör gerekmez.
 
 #### 4.3.2 Varyant M: AS5600 + TCA9548A + ESP32

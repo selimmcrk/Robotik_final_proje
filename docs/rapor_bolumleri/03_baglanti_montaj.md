@@ -203,7 +203,7 @@ Dönme ve boşluk testi: Mafsalları elle döndürün; takılma veya gıcırtı 
 ### 3.6 Bakım ve kontrol
 
 * **Boşluk kontrolü:** Her mafsalı eksen yönünde itip çekin; eksenel oynama olmamalı. Oynama varsa nyloc somunu yeniden sıkın veya 0.1–0.2 mm şim ekleyin. Radyal oynama için uzuvu uçtan yan yönde zorlayın.
-* **Periyodik sıfır kontrolü:** Her ölçüm oturumundan önce kolu sıfır pozuna getirin (tamamen yatay ve ileri; omuz için dikey) ve ham sensör değerlerini kontrol edin. Sapma varsa SIFIRLA ile yeniden sıfırlayın, kaplin set vidalarının kaymadığından emin olun.
+* **Periyodik sıfır kontrolü:** Her ölçüm oturumundan önce kolu sıfır pozuna getirin (θ1 = θ2 = θ3 = θ4 = 0: tamamen yatay ve ileri) ve ham sensör değerlerini kontrol edin. Sapma varsa SIFIRLA ile yeniden sıfırlayın, kaplin set vidalarının kaymadığından emin olun.
 * **Sıkma kontrolü:** Düzenli olarak nyloc somunları, kaplin (K1) ve mıknatıs tutucu (V3) set vidalarını ve M3 braket vidalarını kontrol edin. Nyloc somun yeniden kullanıldıkça kilit etkisi azalır; birkaç kez söküldükten sonra değiştirin (genel bilgi).
 * **Kablo kontrolü:** Servis halkalarının mafsal hareketinde gerilmediğini ve tünel portlarında sürtünmediğini görsel olarak kontrol edin.
 * **Rulmanlar:** Temiz tutun, aşırı yağlamayın; gıcırtı veya sertleşme görülürse rulmanı değiştirin.

@@ -31,9 +31,20 @@ Her potun 3 ucu vardır: iki dış uç (direncin uçları) ve orta uç (wiper, s
 * Gürültü için (isteğe bağlı) her wiper ile GND arasına **100 nF** kondansatör koyun.
 * Bir eksende açı ters yönde artıyorsa ya o potun 5V/GND uçlarını yer değiştirin ya da firmware'deki
   `ISARET[]` dizisinde o ekseni `-1` yapın (ikisinden yalnızca birini yapın).
-* **Montaj:** Pot, eksenin çalışma aralığının ortasına hizalanmalıdır. Kol sıfır pozundayken (yatay, ileri)
-  pot milini yaklaşık orta konuma getirip kaplini öyle sıkın; böylece eksen her iki yönde ~±135° dönebilir.
-  Pot mekanik sonuna dayanırsa okuma doyar ve kırılabilir.
+* **Montaj:** Pot, eksenin **çalışma aralığının ortasına** hizalanmalıdır (pot ~300°, yani orta konumdan
+  ±150° döner). Pot milini orta konuma getirip kaplini aşağıdaki pozda sıkın:
+
+  | Eksen | Çalışma aralığı | Pot orta konumdayken kol |
+  |---|---|---|
+  | θ1 taban | ±140° | θ1 = 0 (ileri) |
+  | θ2 omuz | −27.7° … +207.7° | **θ2 = 90° (Kol-1 dik)** |
+  | θ3 dirsek, θ4 bilek | ±117.7° | θ = 0 (uzuv düz devam ediyor) |
+
+  Omuz yatay pozda ortalanırsa θ2 ~150°'yi geçince pot mekanik sonuna dayanır. Pot mekanik sonuna
+  dayanırsa okuma doyar ve pot kırılabilir. Kontrol: kol sıfır pozundayken `r` ile ham değerlere bakın.
+  θ1, θ3 ve θ4 ADC ortasına yakın (10 bitte ~512) olmalı. θ2 ise ortadan ~90° kadar uzakta olmalı
+  (10 bitte ~205 veya ~819, pot yönüne göre). Sıfır pozu kalibrasyonu bu farkı kendiliğinden karşılar,
+  firmware değişikliği gerekmez.
 
 ### 1.2 Butonlar
 
