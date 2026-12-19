@@ -1,6 +1,6 @@
 # Proje Durumu ve Yapılacaklar
 
-Son güncelleme: **2026-12-19** (sürüm 1.5.0)
+Son güncelleme: **2026-12-20** (sürüm 1.6.0)
 
 Projeyi bu konuşmalara erişimi olmadan devralan biri için özet: neler bitti, fiziksel kolda neler bulundu,
 sırada ne var. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) dosyasında.
@@ -18,7 +18,8 @@ sırada ne var. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRAS
 | **Elektronik: kablolama ve lehim** (4 pot, 2 buton, LCD 2004 I²C, Arduino Uno) | **Bitti** | `firmware/BAGLANTI.md` |
 | Firmware (`kol_pot.ino`, LCD destekli), karta yüklü | Bitti | `firmware/kol_pot/` |
 | Kalibrasyon yardımcı betiği | Bitti (1.5.0) | `pc/kalib_oku.py` |
-| **Kalibrasyon** | **Devam ediyor** (aşağıda) | `docs/KALIBRASYON_REHBERI.md` |
+| **Yazılımsal kalibrasyon firmware'i** (seri komutla sıfır/kazanç/işaret, EEPROM; uca dayanma uyarısı), karta yüklü | **Bitti (1.6.0)** | `firmware/kol_pot/` |
+| **Kalibrasyon** | **Devam ediyor**: sıfır alındı, kazanç ve işaret kaldı (bkz. §2.5) | `docs/KALIBRASYON_REHBERI.md` |
 
 Projede kalan tek büyük iş kalibrasyon. Ardından gerçek ölçüm sonuçlarıyla raporun güncellenmesi gelecek.
 
@@ -56,12 +57,15 @@ Kol dik poza alınınca değer 350'ye çıktı.
 
 **Yapılan:** Potları kaplinde yeniden ortalama işine başlandı. Rehberdeki yöntem: kol dikken pot tarafındaki set vidası gevşetilir,
 pot mili çevrilerek ham ≈ 512 yapılır. Oturumun sonunda alınan, kol pozu bilinmeyen bir okumada omuz 499, bilek 473, dirsek 315 idi.
-Yani omuz ve bilek ayarlanmış olabilir, dirsek henüz ayarlanmamış görünüyor. **Ortalamanın bitip bitmediği doğrulanmadı.**
-Kalibrasyona rehberin **Adım 2**'sinden (dik pozda kontrol) başlayın.
+Yani omuz ve bilek ayarlanmış olabilir, dirsek henüz ayarlanmamış görünüyor.
 
-### 2.3 EEPROM'da eski ve geçersiz bir sıfır kaydı var
-`ham_sifir = 58.09, 315.04, 393.24, 687.35`. Bu kayıt potlar ortalanmadan önce bir ara SIFIRLA'ya uzun basılınca alınmış.
-LCD'de dururken T1 ≈ 179° görünmesinin nedeni bu. Rehberin Adım 6'sında yenisiyle değiştirilecek.
+**Sonuç (2026-12-20):** Fiziksel ortalama denendi. Ama set vidası sıkılırken pot mili her seferinde kayıyor ve ayar bozuluyordu.
+Bu yüzden fiziksel ortalamadan vazgeçildi, kalibrasyon yazılıma taşındı (v1.6.0, bkz. 2.5).
+Potun tam ortada olması artık gerekmiyor; tek şart, çalışma aralığında uca dayanmaması.
+
+### 2.3 EEPROM'daki eski sıfır kaydı (çözüldü)
+`ham_sifir = 58.09, 315.04, 393.24, 687.35`. Potlar ortalanmadan önce SIFIRLA'ya uzun basılınca alınmıştı.
+LCD'de dururken T1 ≈ 179° görünmesinin nedeni buydu. 2026-12-20'de yazılımsal sıfırla değiştirildi (2.5).
 
 ### 2.4 Taban potu
 * Taban potu kaplin miline ulaşıyor, ama **kaplinin set vidalarına ulaşmak mümkün değildi** (bkz. 3.1).
@@ -69,6 +73,28 @@ LCD'de dururken T1 ≈ 179° görünmesinin nedeni bu. Rehberin Adım 6'sında y
 * Oturumun sonundaki okumalarda taban ham değeri büyük oynadı: bir okumada ≈ 1, bir okumada std ≈ 19.
   Bu okumalar sırasında taban elle dönüyor olabilir. Yine de taban kaplininin pot milini **gerçekten sıkı tuttuğu doğrulanmadı.**
   Rehberin Adım 1–3'ünde ilk kontrol edilecek eksen bu.
+* 2026-12-20'de kol dik ve taban ileri bakarken taban ham değeri **274** idi, yani ortadan ≈ 70–80° uzakta.
+  Bu yüzden taban bir yönde ≈ 75–80°'den sonra potun ucuna dayanacak. Hangi yönde olduğu Adım 2 taramasıyla belirlenecek.
+  Firmware bu bölgede LCD'de `!` gösterir. Koordinat tablası güvenli bölgede kullanılabilir ya da pot erişim deliğinden yeniden ortalanabilir.
+
+### 2.5 Yazılımsal kalibrasyon (firmware v1.6.0, 2026-12-20)
+* Firmware'e seri komutlar eklendi:
+  * `sN=A`: tek eksen sıfırı.
+  * `pN=A`: iki nokta kazanç ve işaret.
+  * `kN=G`, `iN=±1`, `v=1`.
+* Değerler EEPROM kaydı sürüm 2'de saklanıyor. Eski sürüm 1 kaydı açılışta otomatik taşındı (kartta doğrulandı).
+* Kart: Arduino Uno. Derleme `arduino-cli` ile: program %67, RAM %66, uyarı yok. Yükleme COM10 üzerinden.
+* **Alınan sıfır:** Kol tamamen dik, taban ileri bakarken `s1=0 s2=90 s3=0 s4=0` gönderildi:
+
+  | Eksen | T1 | T2 | T3 | T4 |
+  |---|---|---|---|---|
+  | Dik pozdaki ham | 274.2 | 506.0 | 555.9 | 529.3 |
+  | ham_sıfır (EEPROM) | 274.19 | 198.97 | 555.94 | 529.25 |
+
+  Kart resetlendikten sonra değerlerin korunduğu doğrulandı.
+* **Henüz yapılmadı:** Kazanç ve işaret varsayılanda (0.29326, +1). Yani yön ve ölçek **doğrulanmadı**.
+  Özellikle T2'nin ham_sıfırı, işaret varsayımıyla hesaplandı: işaret yanlışsa Kol-1 yatayken T2 0 yerine 180 gösterir.
+  Rehberin Adım 3'ü (her eksende iki nokta, `pN=A`) bunu düzeltir.
 
 ---
 
@@ -95,15 +121,14 @@ Kural `firmware/BAGLANTI.md` §1.1 ve rehberin Adım 2'sinde yazıyor.
 
 Ayrıntılar [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) içinde, adım numaraları rehbere göredir.
 
-- [ ] **1. Potların ortalanmasını tamamla ve doğrula** (Adım 1–2). Kol dikken dört potun ham değeri 512 ± 20 olmalı.
-- [ ] **2. Taban kaplininin pot milini tuttuğunu doğrula.** Tabanı ±90° çevirip 0'a geri getirin; ham değer aynı yere dönmeli (±2 adım).
-- [ ] **3. Doyma taraması** (Adım 3), dört eksen.
-- [ ] **4. Çok noktalı kazanç ve işaret ölçümü** (Adım 4), dört eksen, eksen başına en az 4–5 açı.
-- [ ] **5. `--hesapla` çıktısını `kol_pot.ino`'ya yaz ve kartı yükle** (Adım 5).
-- [ ] **6. Sıfır pozu** (Adım 6). Eski EEPROM kaydı bununla değişir.
-- [ ] **7. L1…L4'ü kumpasla ölç**, firmware ve `pc/kinematik.py`'ye yaz (Adım 7).
-- [ ] **8. Doğrulama** (Adım 8): dik poz, taban şablonu, 100 ve 200 mm A–B ölçümleri. Sonuçları rehberin kayıt formuna ve buraya yaz.
-- [ ] 9. (İsteğe bağlı) LCD'de ±0.1° titremeyi gizlemek için firmware'e küçük bir ölü bant ya da histerezis ekle.
-- [ ] 10. (İsteğe bağlı) Kazanç ve işareti seri komutla EEPROM'a yazma özelliği ekle. Böylece kalibrasyonda firmware'i yeniden yüklemek gerekmez.
-- [ ] 11. CAD: taban erişim deliğini üretece ekle (3.1), STL ve STEP'i yeniden üret, CHANGELOG'a yaz.
-- [ ] 12. Rapor: gerçek kalibrasyon değerleri ve doğrulama sonuçlarıyla §4.5 ve sonuç bölümünü güncelle; `RAPOR.docx`'i yeniden üret.
+- [x] Yazılımsal kalibrasyon firmware'i (v1.6.0) karta yüklendi; dik pozda sıfır alındı (2.5).
+- [ ] **1. Taban kaplininin pot milini tuttuğunu doğrula.** Tabanı ±45° çevirip 0'a geri getirin; ham değer aynı yere dönmeli (±2 adım).
+- [ ] **2. Uca dayanma taraması** (Adım 2), dört eksen. Özellikle tabanın hangi yönde kaç dereceden sonra dayandığını not edin.
+- [ ] **3. İki nokta kazanç ve işaret** (Adım 3, `pN=A`), dört eksen.
+- [ ] **4. Dik pozda son sıfır** (Adım 4, `s1=0 s2=90 s3=0 s4=0`).
+- [ ] **5. L1…L4'ü kumpasla ölç**, firmware ve `pc/kinematik.py`'ye yaz (Adım 5).
+- [ ] **6. Doğrulama** (Adım 6): dik poz, yön, yatay, 100 ve 200 mm A–B ölçümleri. Sonuçları rehberin kayıt formuna ve buraya yaz.
+- [ ] 7. (İsteğe bağlı) LCD'de ±0.1° titremeyi gizlemek için firmware'e küçük bir ölü bant ya da histerezis ekle.
+- [ ] 8. (İsteğe bağlı) Taban potunu erişim deliğinden yeniden ortalayarak tabanın tam ±140° aralığını kullanılabilir yap.
+- [ ] 9. CAD: taban erişim deliğini üretece ekle (3.1), STL ve STEP'i yeniden üret, CHANGELOG'a yaz.
+- [ ] 10. Rapor: gerçek kalibrasyon değerleri ve doğrulama sonuçlarıyla §4.5 ve sonuç bölümünü güncelle; `RAPOR.docx`'i yeniden üret.

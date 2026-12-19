@@ -133,6 +133,14 @@ def hesapla(kayit: str) -> int:
     if eksik:
         print("(Hesaplanamayan eksenlerde varsayılan değer bırakıldı: " + ", ".join(eksik) + ")")
     print("Kartı yeniden yükledikten sonra sıfır pozu kalibrasyonunu ('z') MUTLAKA tekrarlayın.")
+    komutlar = []
+    for i in range(4):
+        if kazanc[i] is not None:
+            komutlar += [f"k{i + 1}={kazanc[i]:.5f}", f"i{i + 1}={isaret[i]:+d}"]
+    if komutlar:
+        print("\n--- Firmware v1.6.0+: kodu yüklemeden seri komutla yazmak için (önerilen) ---")
+        print(f'py -3 pc\\kalib_oku.py --port COM10 --komut "{" ".join(komutlar)}"')
+        print("Ardından kol dikken: --komut \"s1=0 s2=90 s3=0 s4=0\"")
     return 0
 
 
@@ -166,13 +174,13 @@ def main() -> int:
     s = ac(a.port, a.baud)
     try:
         if a.komut:
-            s.write(a.komut.encode())
+            s.write((a.komut.strip() + "\n").encode())
             for ln in satirlar(s, 1.5):
                 if not ln.startswith("J,"):
                     print(ln)
             s.write(b"r")
             for ln in satirlar(s, 0.6):
-                if ln.startswith("# HAM") or ln.startswith("# KAZANC"):
+                if ln.startswith(("# HAM", "# KAZANC", "# ISARET")):
                     print(ln)
             return 0
 

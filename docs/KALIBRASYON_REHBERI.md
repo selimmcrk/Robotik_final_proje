@@ -1,20 +1,24 @@
 # Kalibrasyon Rehberi: Varyant P (4 × pot + Arduino Uno)
 
-Bu rehber, monte edilmiş ve kablolanmış kolun potansiyometrelerini sıfırdan kalibre etmek içindir.
+Bu rehber, monte edilmiş ve kablolanmış kolun potansiyometrelerini kalibre etmek içindir.
 Projeyi ilk kez açan biri de yalnızca bu dosyayı izleyerek kalibrasyonu bitirebilmelidir.
 Projenin şu anki durumu ve kalibrasyonda nerede kalındığı: [PROJE_DURUMU.md](PROJE_DURUMU.md).
 
 | | |
 |---|---|
-| Firmware | [`firmware/kol_pot/kol_pot.ino`](../firmware/kol_pot/kol_pot.ino) |
-| Yardımcı betik | [`pc/kalib_oku.py`](../pc/kalib_oku.py) (ham değer okuma, canlı gösterge, tarama, kazanç hesabı) |
+| Firmware | [`firmware/kol_pot/kol_pot.ino`](../firmware/kol_pot/kol_pot.ino) (**v1.6.0 ve sonrası**: yazılımsal kalibrasyon komutları) |
+| Yardımcı betik | [`pc/kalib_oku.py`](../pc/kalib_oku.py) (komut gönderme, ham değer okuma, canlı gösterge, tarama, çok noktalı hesap) |
 | Bağlantılar | [`firmware/BAGLANTI.md`](../firmware/BAGLANTI.md) |
 | Açı ve ölçü tanımları | [`docs/TASARIM_SPEC.md`](TASARIM_SPEC.md) |
-| Süre | İlk kez ≈ 1.5–2 saat; sonradan yalnız sıfır pozu ≈ 5 dakika |
+| Süre | İlk kez ≈ 30–45 dk; kaplin kayarsa yalnız sıfır ≈ 1 dk |
+
+> **v1.6.0'dan itibaren kalibrasyon tamamen yazılımla yapılır.** Potları kaplinde tam ortalamaya,
+> kolu yatay tutmaya ya da kodu yeniden yüklemeye gerek yoktur. Bütün değerler seri komutlarla
+> kartın EEPROM'una yazılır ve her açılışta oradan yüklenir.
 
 ---
 
-## 0. Önce şunu anlayın: üç parametre, üç ayrı neden
+## 0. Temel fikir: üç parametre, üç ayrı neden
 
 Firmware her eksenin açısını şu formülle hesaplar:
 
@@ -23,24 +27,25 @@ açı = İŞARET × (ham − ham_sıfır) × KAZANÇ        [derece]
 ```
 
 * `ham`: potun ADC değeri (Uno'da 0…1023).
-* Üç parametrenin her biri farklı bir şeye bağlıdır. Hangisinin ne zaman yeniden ölçüleceği buna göre belirlenir:
+* Üç parametre de EEPROM'da saklanır:
 
-| Parametre | Neye bağlı? | Nerede saklanır? | Ne zaman yeniden ölçülür? |
+| Parametre | Neye bağlı? | Komut | Ne zaman yeniden alınır? |
 |---|---|---|---|
-| **KAZANÇ** (°/adım) | Yalnız potun kendisi (elektriksel açısı ≈ 270–300°) | `kol_pot.ino` → `KAZANC[]` (koda yazılır, kart yeniden yüklenir) | Yalnız pot **değiştirilirse**. Kaplin gevşetilip yeniden sıkılırsa **değişmez** |
-| **İŞARET** (+1 / −1) | Potun takılış yönü ve 5V/GND uçlarının sırası | `kol_pot.ino` → `ISARET[]` | Pot ters takılırsa ya da 5V/GND uçları yer değiştirirse |
-| **ham_sıfır** | Pot milinin kaplin içinde hangi açıda sıkıldığı | Kartın EEPROM'u (`z` komutu ya da SIFIRLA 3 s) | Kaplin vidası **her gevşetildiğinde**, pot her sökülüp takıldığında |
+| **ham_sıfır** | Pot milinin kaplin içinde hangi açıda sıkıldığı | `sN=A` | Kaplin vidası **her gevşetildiğinde**, pot her sökülüp takıldığında |
+| **KAZANÇ** (°/adım) | Yalnız potun kendisi (elektriksel açısı ≈ 270–300°) | `pN=A` (iki nokta) ya da `kN=G` | Yalnız pot **değiştirilirse** |
+| **İŞARET** (+1 / −1) | Potun takılış yönü ve 5V/GND uçlarının sırası | `pN=A` ya da `iN=±1` | Pot ters takılırsa ya da 5V/GND uçları yer değiştirirse |
 
-> **Altın kural:** Pot sökülüp takıldığında ya da kaplin kaydığında bütün kalibrasyon bozulmaz. Yalnızca
-> ham_sıfır bozulur ve bu **tek bir komutla (`z`) 5 dakikada** yeniden alınır (Adım 6). Kazancı bir kez
-> doğru ölçtüyseniz o pot için bir daha ölçmeniz gerekmez.
+`N` eksen numarasıdır: 1 taban, 2 omuz, 3 dirsek, 4 bilek. `A` açıdır (derece).
 
-Bu yüzden sıralama önemlidir:
-1. Önce mekanik işleri bitirin: potları ortalayın (Adım 2) ve doyma olmadığını görün (Adım 3).
-2. Sonra kazancı ve işareti ölçün (Adım 4–5).
-3. **En son** sıfır pozunu alın (Adım 6).
+> **Altın kural:** Pot sökülüp takıldığında ya da kaplin kaydığında yalnızca ham_sıfır bozulur.
+> Kol **dik** dururken tek bir komutla (`s1=0 s2=90 s3=0 s4=0`) 1 dakikada yeniden alınır.
+> Kazanç ve işaret bir kez ölçüldüyse o pot için bir daha ölçülmez.
 
-Sıfır pozunu aldıktan sonra kaplin vidası gevşerse yalnızca Adım 6'yı tekrarlayın.
+**Potun fiziksel olarak ortada olması gerekmez.** Yazılım, potun hangi açıda sıkıldığını ham_sıfır ile telafi eder.
+Tek mekanik şart: eklem çalışma aralığında gezerken pot ucuna (0 ya da 1023) **dayanmamalı**. Dayanırsa:
+* LCD'de o açının yanında `!` görünür.
+* Seri porta `# UYARI: Pot ucuna dayandi` yazılır.
+* O konumda alınan ölçüm geçersizdir.
 
 ---
 
@@ -49,24 +54,39 @@ Sıfır pozunu aldıktan sonra kaplin vidası gevşerse yalnızca Adım 6'yı te
 | Malzeme | Ne için |
 |---|---|
 | PC + Python 3.11 + `pyserial` (`py -3 -m pip install pyserial`) | `pc/kalib_oku.py` |
-| Arduino IDE + "LiquidCrystal I2C" kütüphanesi (Frank de Brabander) | Firmware'i yeniden yüklemek |
 | USB kablosu (kart CH340 klonuysa CH340 sürücüsü) | Kart ↔ PC |
 | Telefonda **eğim ölçer / su terazisi** uygulaması | Pitch açılarını (θ2, θ3, θ4) ölçmek |
 | Kağıda çizilmiş ya da basılmış **iletki şablonu** (0°, ±45°, ±90° çizgileri) | Taban açısını (θ1) ölçmek |
-| Kumpas | Uzuv boyları L1…L4 |
-| Cetvel ya da milimetrik kağıt | Son doğrulama (A–B mesafesi) |
-| M3 set vidası için **1.5 mm alyan** (kaplin vidaları) | Potu ortalamak |
-| Kitap, kutu, maskeleme bandı | Kolu belli pozlarda sabit tutmak |
+| Kumpas, cetvel ya da milimetrik kağıt | Uzuv boyları ve son doğrulama |
+| 1.5 mm alyan (kaplinin M3 set vidaları) | Yalnız pot uca dayanıyorsa (Adım 2) |
 
-**Port:** Arduino IDE'nin **Seri Monitörü ve Seri Çizici'si kapalı olmalı**, aksi halde `kalib_oku.py` portu açamaz.
-Portu öğrenmek için:
+Arduino IDE yalnızca firmware'i ilk kez yüklemek için gerekir. Kalibrasyon için gerekmez.
 
-```powershell
-py -3 pc\kalib_oku.py
-```
+**Komut göndermenin iki yolu:**
+1. **Önerilen:** `pc/kalib_oku.py --komut`
+   ```powershell
+   py -3 pc\kalib_oku.py --port COM10 --komut "s1=0 s2=90 s3=0 s4=0"
+   ```
+2. Arduino IDE → Seri Monitör (115200 baud) → kutuya `s1=0 s2=90 s3=0 s4=0` yazıp Enter.
 
-Örnek çıktı: `COM10 - USB-SERIAL CH340`. Aşağıdaki komutlarda `COM10` yerine kendi portunuzu yazın.
-`kalib_oku.py` portu her açtığında Uno kendini resetler. Bu normaldir, EEPROM'daki kayıt silinmez.
+* Port: `py -3 pc\kalib_oku.py` portları listeler, ör. `COM10 - USB-SERIAL CH340`. Aşağıda `COM10` yerine kendi portunuzu yazın.
+* Seri Monitör ile `kalib_oku.py` aynı anda açık olamaz. Biri portu tutarken diğeri "açılamadı" der.
+* `kalib_oku.py` portu her açtığında Uno resetlenir. Bu normaldir, EEPROM'daki kalibrasyon silinmez.
+
+**Komutların tam listesi:**
+
+| Komut | Anlamı |
+|---|---|
+| `r` | Ham değerler, ham_sıfır, kazanç ve işareti yazdır |
+| `sN=A` | "N. eksen şu an A derecede." Yalnız o eksenin sıfırını alır. Ör. `s1=0`, `s2=90` |
+| `pN=A` | İki nokta kazanç ölçümü. Bir açıda gönderin, sonra en az 20° farklı başka bir açıda tekrar gönderin. Kazanç, işaret ve sıfır hesaplanır |
+| `kN=G` | Kazancı doğrudan yaz (°/adım), ör. `k2=0.28492` |
+| `iN=+1` / `iN=-1` | İşareti doğrudan yaz |
+| `z` | Eski yöntem: kol **tamamen yatay ve ileri**yken dört eksenin sıfırı birden (SIFIRLA butonuna 3 s basmakla aynı) |
+| `v=1` | Kalibrasyonu varsayılana döndür (kazanç 0.29326, işaret +1, sıfır ADC ortası) |
+| `h` | Yardım |
+
+Birden çok komut boşlukla ayrılarak tek seferde gönderilebilir.
 
 ---
 
@@ -74,14 +94,13 @@ py -3 pc\kalib_oku.py
 
 Şartnamedeki tanımlar ([TASARIM_SPEC.md](TASARIM_SPEC.md) §1):
 
-* **θ1 (taban):** Yukarıdan bakınca **saat yönünün tersi (+)**. θ1 = 0 iken kol masanın +x yönüne, yani "ileri" bakar.
-* **θ2 (omuz):** Kol-1'in **yatayla** yaptığı açı. Kol-1 ileri yatayken 0°, dikken 90°, geriye yatmışken 180°.
-* **θ3 (dirsek):** Kol-2'nin Kol-1'e göre açısı. Kol-2, Kol-1'in **düz devamıysa** 0°.
+* **θ1 (taban):** Yukarıdan bakınca **saat yönünün tersi (+)**. θ1 = 0 iken kol "ileri" bakar (koordinat tablasının +x yönü).
+* **θ2 (omuz):** Kol-1'in **yatayla** yaptığı açı. İleri yatay 0°, dik 90°, geriye yatık 180°.
+* **θ3 (dirsek):** Kol-2'nin Kol-1'e göre açısı. Düz devamıysa 0°.
 * **θ4 (bilek):** Uç efektörün Kol-2'ye göre açısı. Düz devamıysa 0°.
-* θ2, θ3 ve θ4'te **pozitif yön**, uzvu kaldırma yönüdür. Kol yandan bakınca saat yönünün tersine döner:
-  ileriden yukarıya, yukarıdan geriye doğru.
+* θ2, θ3 ve θ4'te **pozitif yön**, uzvu kaldırma yönüdür: yandan bakınca ileriden yukarıya, yukarıdan geriye.
 
-Telefonun eğim ölçeri, üstüne konduğu uzvun **yatayla** yaptığı açıyı (mutlak açı, φ) verir. Eklem açılarına dönüşüm:
+Telefonun eğim ölçeri, üstüne konduğu uzvun **yatayla** yaptığı açıyı (mutlak açı, φ) verir:
 
 ```
 θ2 = φ(Kol-1)
@@ -89,7 +108,7 @@ Telefonun eğim ölçeri, üstüne konduğu uzvun **yatayla** yaptığı açıy�
 θ4 = φ(Uç)    − φ(Kol-2)
 ```
 
-İşi kolaylaştırmak için ölçülen uzvun "altındaki" uzuvlar **dik** tutulur. Kol dikken telefon her uzvun açısını kolayca verir:
+Kolaylık için ölçülen uzvun altındaki uzuvlar **dik** tutulur:
 
 ```
           θ3 = 0 (düz devam)              Kol-1 dik (θ2 = 90) iken Kol-2'nin pozisyonu:
@@ -103,261 +122,161 @@ Telefonun eğim ölçeri, üstüne konduğu uzvun **yatayla** yaptığı açıy�
             Kol-1 (dik)
 ```
 
-"İleri", θ1 = 0 iken kolun baktığı yöndür (+x). θ4 için de aynısı geçerlidir: Kol-1 ve Kol-2 dik, uç efektör eğilir.
+θ4 için de aynısı geçerlidir: Kol-1 ve Kol-2 dik, uç efektör eğilir.
 
 ---
 
-## Adım 1: Bağlantı ve gürültü kontrolü (5 dk)
+## Adım 1: Bağlantı kontrolü (2 dk)
 
 Kola dokunmadan:
 
 ```powershell
-py -3 pc\kalib_oku.py --port COM10 --n 40 --etiket "durgun"
+py -3 pc\kalib_oku.py --port COM10 --n 30 --etiket "durgun"
 ```
 
-* Dört eksende de `std` değeri 0.5'in altında olmalı. Tipik değer 0.03–0.2'dir.
-* Kol dururken LCD'de açıların ±0.1° oynaması **normaldir**. Bu ADC'nin son basamağının titremesidir ve uçta ≈ 1 mm'den az bir etki yapar.
-* Hiçbir eksen `<- POT UCA DAYALI` uyarısı vermemeli. Ham değer 0 ya da 1023'e yapışmamalı.
-  * **Kol garip bir pozdaysa** bir eksenin uca dayanması normal olabilir. Kolu dik poza alıp tekrar ölçün.
-  * Değer pozdan bağımsız olarak hep 0 ise: wiper GND'ye kısa devre ya da kopuk.
-  * Hep 1023 ise: wiper 5V'a kısa devre.
-  * Bağlantı tablosu: [BAGLANTI.md](../firmware/BAGLANTI.md) §1.1.
-* `std` 1'den büyükse: kablo temassız ya da ölçüm sırasında kol oynadı. Wiper ile GND arasına 100 nF kondansatör eklemek yardımcı olur.
+* `std` dört eksende de 0.5'in altında olmalı (tipik 0.03–0.2).
+* Kol dururken LCD'de açıların ±0.1° oynaması **normaldir**. Bu ADC'nin son basamağıdır, uçta 1 mm'den az etki eder.
+* `<- POT UCA DAYALI` uyarısı çıkarsa:
+  * Kol garip bir pozda olabilir. Dik poza alıp tekrar okuyun.
+  * Değer pozdan bağımsız olarak hep 0 ise wiper GND'ye kısa devre ya da kopuk; hep 1023 ise 5V'a kısa devre. Bkz. [BAGLANTI.md](../firmware/BAGLANTI.md) §1.1.
 
 ---
 
-## Adım 2: Potları ortalama (mekanik, eksen başına ≈ 10 dk)
+## Adım 2: Uca dayanma kontrolü (eksen başına 1 dk)
 
-**Neden?** Pot yalnızca ≈ 300° döner (orta konumdan ±150°). Eklemlerin çalışma aralığı ±117.7°'ye (omuzda 235°'ye) kadar çıkar.
-Kaplin, pot milini ortadan 40–50° kaymış halde sıkarsa eklem aralığının bir ucunda pot sonuna dayanır:
-
-* O bölgede ölçüm donar, kart hareketi görmez.
-* Pot zorlanıp kırılabilir.
-
-Bu sorunu **yazılım ya da kalibrasyon düzeltemez**, mekanik olarak düzeltilmelidir.
-
-**Her pot, eksen aşağıdaki pozdayken ortada (ham ≈ 512) olmalıdır:**
-
-| Eksen | Ortalama pozu | Hedef ham | Tolerans |
-|---|---|---|---|
-| θ1 taban | Kol ileri bakıyor (θ1 = 0) | 512 | ±20 |
-| θ2 omuz | **Kol-1 dimdik yukarı (θ2 = 90°)**, yatay değil! | 512 | ±15 |
-| θ3 dirsek | Kol-2, Kol-1'in düz devamı (θ3 = 0) | 512 | ±20 |
-| θ4 bilek | Uç efektör, Kol-2'nin düz devamı (θ4 = 0) | 512 | ±20 |
-
-En kolay yol: kolu tamamen **dik** poza alın (Kol-1, Kol-2 ve uç dik yukarı, taban ileri). Bu tek pozda dört pot da ortada olmalıdır.
-
-1. Canlı göstergeyi açın:
-   ```powershell
-   py -3 pc\kalib_oku.py --port COM10 --canli
-   ```
-   Ekranda her eksen için ham değer ve parantez içinde **ortadan farkı** görünür, ör. `T2  351.4 (-160.1)`.
-   Hedef, parantez içindeki değerin 0'a yakın olmasıdır.
-2. Ayarlanacak uzvu ortalama pozunda sabitleyin (bant, kitap ya da ikinci bir kişi).
-3. Kaplinin **yalnızca pot tarafındaki** (Ø6.35, potun girdiği uç) set vidalarını 1.5 mm alyanla gevşetin.
-   **M8 mil tarafındaki vidalara dokunmayın**, onlar uzvu mile bağlar.
-4. Uzvu oynatmadan pot milini parmakla çevirin. Parantez içindeki değer 0'a yaklaşmalı.
-   * 100 adım ≈ 29° demektir; 160 adımlık bir sapma yaklaşık sekizde bir tur eder.
-5. Vidaları sıkın. Sıkarken mil biraz dönebilir, sıktıktan sonra değere tekrar bakın. Tolerans içindeyse bitti.
-6. Diğer eksenlere geçin. Ctrl+C ile çıkın.
-
-**Taban (θ1) için not:** Basılı tabanda kaplin vidalarına ulaşacak bir yol **yoktur** (tasarım eksikliği, bkz.
-[PROJE_DURUMU.md](PROJE_DURUMU.md) "Bilinen sorunlar"). Mevcut kolda tabana sonradan bir erişim deliği delindi; alyan oradan girer.
-Taban potunu ayarlarken kol ileri baksın: tablanın kenarına ya da masaya bir referans çizgisi çizin.
-
----
-
-## Adım 3: Doyma taraması (eksen başına 1 dk)
-
-Her eksenin bütün çalışma aralığında potun uca dayanmadığını doğrulayın. Komutu çalıştırın ve 20 saniye içinde **o ekseni yavaşça
-bir uçtan (mekanik durdurucusundan) diğer uca, sonra geri** götürün:
+Her ekseni bütün çalışma aralığında gezdirip potun uca dayanmadığını doğrulayın. Komutu çalıştırın ve 20 saniye içinde
+o ekseni **yavaşça bir uçtan (mekanik durdurucusundan) diğer uca, sonra geri** götürün:
 
 ```powershell
 py -3 pc\kalib_oku.py --port COM10 --tara 20 --etiket "tara_t2"
 ```
 
-* İlgili eksende `doymuş örnek = %0` olmalı. `min` değeri 5'ten büyük, `max` değeri 1018'den küçük olmalı.
-* `aralık`, eksenin döndüğü açıyı kabaca verir: omuzda ≈ 235°, dirsek ve bilekte ≈ 235°, tabanda ≈ 280°.
-* Doyma varsa Adım 2'ye dönün ve potu daha iyi ortalayın.
-* Her eksen için tekrarlayın (`tara_t1`, `tara_t3`, `tara_t4`).
-* Bu adımda bir ekseni hareket ettirirken diğer eksenlerin değeri de değişebilir. Yalnız hareket ettirdiğiniz ekseni değerlendirin.
+* İlgili eksende `doymuş örnek = %0` olmalı. `min` 5'ten büyük, `max` 1018'den küçük olmalı.
+* Dört eksen için tekrarlayın. Yalnız hareket ettirdiğiniz eksenin satırına bakın.
+
+**Doyma varsa** (yalnız o zaman) potu kaplinde döndürmek gerekir. Kol dikken o potun ham değeri ≈ 512'ye yaklaşmalı.
+**Tam olması gerekmez:**
+* Omuz, dirsek ve bilekte 512 ± 60 yeterli.
+* Tabanda mümkün olduğunca yakın olsun (aşağıdaki nota bakın).
+
+Yöntem:
+1. Canlı göstergeyi açın: `py -3 pc\kalib_oku.py --port COM10 --canli`. Parantez içi ortadan farkı gösterir.
+2. Kaplinin **yalnız pot tarafındaki** set vidasını gevşetin. M8 mil tarafına dokunmayın.
+3. Pot milini çevirip parantez içini tolerans içine getirin, vidayı sıkın.
+4. Sıkarken birkaç adım kaymasının **önemi yok**. Bu sapmayı Adım 4'teki yazılımsal sıfır telafi eder.
+
+> **Taban için not:** Pot ≈ 270–300° döner, tabanın mekanik aralığı ise ±140° = 280°. Taban potu ortadan uzakta sıkılmışsa
+> taban bir yönde potun ucuna dayanır, ör. ham ≈ 274 ise sağa ya da sola ≈ 75–80°'den sonra. Bunu yazılım düzeltemez.
+> İki seçenek var:
+> * Koordinat tablasını kolun önüne koyup tabanı o güvenli bölgede kullanın. LCD'deki `!` sınırı gösterir.
+> * Ya da tabandaki erişim deliğinden potu yeniden ortalayın.
 
 ---
 
-## Adım 4: Kazanç ve işaret ölçümü (çok noktalı, ≈ 30–40 dk)
+## Adım 3: Kazanç ve işaret (eksen başına ≈ 3 dk, iki nokta)
 
-Her eksende en az **4–5 farklı bilinen açıda** ham değer kaydedilir. Betik bu noktalara doğru uydurur
-(en küçük kareler) ve kazancı, işareti ve potun doğrusallığını verir. İki noktalı yöntemden daha sağlamdır,
-çünkü kötü ölçülmüş bir nokta hemen "sapma" olarak görünür.
+Her eksen iki **bilinen** açıya getirilir ve her açıda `pN=A` komutu gönderilir. Kart kazancı, işareti ve sıfırı kendisi hesaplar
+ve EEPROM'a yazar. Açıları telefonla ±0.5° içinde ayarlayın. İki açı birbirine ne kadar uzaksa sonuç o kadar hassas olur
+(en az 20°, tercihen 90°).
 
-**Başlamadan önce:** Eski kayıtları karıştırmamak için yeni bir kayıt dosyası kullanın, ör.
-`--kayit pc\kalib_2026-12-20.csv`. Bu dosya adını bu adımdaki **bütün** komutlarda ve Adım 5'te aynı yazın.
+### 3.1 Omuz (θ2): telefon Kol-1'in üstünde
+1. Kol-1'i **dik** getirin (telefon 90°): `py -3 pc\kalib_oku.py --port COM10 --komut "p2=90"`
+2. Kol-1'i **ileri yatay** getirin (telefon 0°; altına kitap ya da kutu koyun): `--komut "p2=0"`
 
-**Her ölçümde:**
-1. Uzvu açıya getirin. Telefonu uzvun düz bir yüzeyine koyun ve açıyı **±0.5°** içinde tutun.
-2. Kol tamamen hareketsizken komutu çalıştırın. Komut ≈ 3 saniye sürer, bu sırada dokunmayın.
-3. Çıktıda `UYARI: std > 1` görürseniz o ölçümü tekrarlayın.
-4. Her açıyı tercihen **iki kez** ölçün (uzvu uzaklaştırıp geri getirerek). Bu, kaplin boşluğunu da ortaya çıkarır.
+### 3.2 Dirsek (θ3): Kol-1 dik sabit, telefon Kol-2'nin üstünde
+1. Kol-2 **dik**, Kol-1'in devamı: `--komut "p3=0"`
+2. Kol-2 **öne yatay**, telefon 0°: `--komut "p3=-90"`. Öne doğru bükmek negatiftir, bkz. §2.
 
-Etiketteki açı, şartnamedeki **eklem açısıdır** (§2'deki tanımlar).
+### 3.3 Bilek (θ4): Kol-1 ve Kol-2 dik, telefon uç efektörün üstünde
+1. Uç **dik**: `--komut "p4=0"`
+2. Uç **öne yatay**: `--komut "p4=-90"`
 
-### 4.1 Omuz (θ2): Kol-2 ve uç ne durumda olursa olsun, telefon Kol-1'in üstünde
+### 3.4 Taban (θ1): kağıt iletki şablonu
+Şablonu masaya, merkezi taban ekseninin altına gelecek şekilde bantlayın. 0° çizgisi kolun "ileri" yönü olsun.
+Uç pimini çizgilere değdirin. Yukarıdan bakınca **sola dönüş pozitiftir.**
+1. Önde 0° çizgisi: `--komut "p1=0"`
+2. Sol 90° çizgisi: `--komut "p1=90"`. Taban o yönde uca dayanıyorsa (`HATA ... ucuna dayali`) bunun yerine sağ 90°'yi kullanın: `p1=-90`.
 
-| Poz | Telefonun gösterdiği | Komut |
-|---|---|---|
-| Kol-1 ileri yatay | 0° | `py -3 pc\kalib_oku.py --port COM10 --kayit pc\kalib_2026-12-20.csv --etiket "t2=0"` |
-| 45° yukarı, önde | 45° | `... --etiket "t2=45"` |
-| Dik | 90° | `... --etiket "t2=90"` |
-| 45° geriye yatık | 45° (geride) | `... --etiket "t2=135"` |
-| (isteğe bağlı) hafif aşağı, önde | −20° | `... --etiket "t2=-20"` |
+Her ikinci noktadan sonra şuna benzer bir çıktı gelir:
 
-`...`, ilk satırdaki `py -3 pc\kalib_oku.py --port COM10 --kayit pc\kalib_2026-12-20.csv` kısmının aynısıdır.
+```
+# KALIBRASYON: T2 kazanc = 0.28492 derece/adim (pot ~291 derece), isaret = 1, ham_sifir = 350.10 (EEPROM).
+```
 
-### 4.2 Dirsek (θ3): Kol-1 **dik** (θ2 = 90°) sabit, telefon Kol-2'nin üstünde
+* Kazanç 0.26–0.30 arasında olmalı. Pot ≈ 270–300° demektir.
+  * Firmware çok farklı bir değeri reddeder (`HATA: hesaplanan kazanc ... makul degil`). Bu durumda açı yanlış girilmiştir ya da pot uca dayanmıştır.
+* İlk noktadan sonra fikrinizi değiştirirseniz ilk noktayı yeniden göndermeniz yeterli. 20°'den yakın bir açı yeni ilk nokta sayılır.
 
-| Kol-2 | Telefon (yatayla) | Etiket |
-|---|---|---|
-| Öne yatay | 0°, önde | `t3=-90` |
-| 45° öne eğik | 45°, önde | `t3=-45` |
-| Dik (Kol-1'in devamı) | 90° | `t3=0` |
-| 45° geriye eğik | 45°, geride | `t3=45` |
-| Geriye yatay | 0°, geride | `t3=90` |
-
-Kol-1'in gerçekten dik olduğunu her ölçümden önce telefonla kontrol edin. Kol-1 dik değilse, ör. 88°'deyse,
-θ3 = φ(Kol-2) − φ(Kol-1) formülüyle düzeltilmiş açıyı yazın.
-
-### 4.3 Bilek (θ4): Kol-1 ve Kol-2 **dik**, telefon uç efektörün üstünde
-
-4.2'deki tablonun aynısı; etiketler `t4=-90`, `t4=-45`, `t4=0`, `t4=45`, `t4=90`.
-
-### 4.4 Taban (θ1): kağıt iletki şablonu
-
-1. İletki şablonunu (0°, ±45°, ±90° çizgileri) masaya, **merkezi taban dönme ekseninin tam altına** gelecek şekilde bantlayın.
-   0° çizgisi kolun "ileri" (+x) yönü olsun.
-2. Kolu öne uzatıp uç pimini masaya değdirin. Pim, şablon merkezinden ≈ 200–300 mm uzakta bir çizginin üzerinde olsun.
-   Kolun pitch pozu bu ölçüm için önemli değildir, yalnız taban açısı ölçülür.
-3. Yukarıdan bakınca **saat yönünün tersi pozitiftir**: sola dönüş +, sağa dönüş −.
-
-| Uç pimi hangi çizgide | Etiket |
-|---|---|
-| Sağ 90° | `t1=-90` |
-| Sağ 45° | `t1=-45` |
-| Önde 0° | `t1=0` |
-| Sol 45° | `t1=45` |
-| Sol 90° | `t1=90` |
+> **Daha hassas, isteğe bağlı:** Çok noktalı ölçüm. Her eksende 4–5 açıda `--etiket "t2=45"` gibi kayıt alın.
+> Sonra `py -3 pc\kalib_oku.py --hesapla --kayit DOSYA.csv` çalıştırın. Çıktının sonunda `kN=... iN=...` komut satırı hazır gelir.
+> Bu yöntem potun doğrusallığını da gösterir (`en büyük sapma` 1°'nin altında olmalı).
 
 ---
 
-## Adım 5: Kazancı hesapla ve firmware'e yaz (10 dk)
+## Adım 4: Sıfır (her kaplin ayarından sonra; 1 dk)
 
-```powershell
-py -3 pc\kalib_oku.py --hesapla --kayit pc\kalib_2026-12-20.csv
-```
+Adım 3, sıfırı da ayarlar. Ama son ve en kolay doğrulanan referans olarak **kol dikken** sıfırı bir kez daha alın:
 
-Her eksen için şu çıktılar gelir:
-
-* `KAZANÇ`, yani °/adım. Beklenen değer 0.26–0.30 aralığıdır; potun elektriksel açısı ≈ 270–300° demektir.
-* `İŞARET`.
-* `en büyük sapma`: **1°'nin altında** olmalı. Değilse o eksenin noktalarından biri kötü ölçülmüştür.
-  O noktayı tekrar ölçün. Kötü satırı CSV'den Excel ya da Not Defteri ile silebilirsiniz.
-* `açı 0'daki ham`: bu değeri Adım 6'nın kontrolü için not edin.
-* Bir `UYARI: ... pot uca dayanıyor` satırı çıkarsa Adım 2'ye dönün.
-
-Çıktının sonunda firmware'e yazılacak iki satır hazır gelir, örneğin:
-
-```
-const float KAZANC[4] = {0.29326f, 0.28492f, 0.29969f, 0.29326f};
-const int8_t ISARET[4] = {+1, +1, -1, +1};
-```
-
-1. `firmware/kol_pot/kol_pot.ino` dosyasında `const float KAZANC[4] = ...` (iki satırlık) ve `const int8_t ISARET[4] = ...`
-   satırlarını bulun (≈ 128–133. satırlar) ve bu satırlarla değiştirin.
-2. Arduino IDE ile yükleyin: Kart: Arduino Uno, port COM10.
-3. Seri Monitör'ü kapatın, sonra kontrol edin:
+1. Kolu tamamen dik getirin: Kol-1, Kol-2 ve uç dik yukarı, taban ileri (şablonun 0° çizgisi). Telefonla her uzvun 90° olduğunu kontrol edin.
+2. Gönderin:
    ```powershell
-   py -3 pc\kalib_oku.py --port COM10 --komut h
+   py -3 pc\kalib_oku.py --port COM10 --komut "s1=0 s2=90 s3=0 s4=0"
    ```
-   `# KAZANC` satırında yeni değerler görünmeli.
+3. Çıktıda dört satır `# KALIBRASYON: Tn = ... derece kabul edildi` görünür. LCD'de "Tn SIFIRI ALINDI" yazar.
 
-> İşaret düzeltmesini **ya** `ISARET[]` ile **ya da** potun 5V/GND uçlarını değiştirerek yapın, ikisini birden yapmayın.
-> Kabloyla düzeltirseniz kazancı yeniden ölçmeniz gerekmez, ama `ISARET` değerini +1 bırakın.
-
-Firmware yeniden yüklenince EEPROM'daki sıfır kaydı **silinmez**. Ama kazanç ve işaret değiştiği için **Adım 6 zorunludur**.
+Tek bir eksen kaydıysa yalnız onu düzeltin, ör. tabanı ileri getirip `s1=0`.
+Kol yatay tutulabiliyorsa eski `z` komutu da kullanılabilir.
 
 ---
 
-## Adım 6: Sıfır pozu (her kaplin ayarından sonra tekrar; 5 dk)
+## Adım 5: Uzuv boylarını ölç (15 dk)
 
-**Sıfır pozu:** θ1 = θ2 = θ3 = θ4 = 0. Taban ileri bakar. Kol-1, Kol-2 ve uç efektör **tek düz çizgide, yatay, ileri** uzanır.
-Uç, masadan ≈ 200 mm yüksekte ve tabandan ≈ 390 mm ileridedir.
-
-1. Kolu bu poza getirin. Kol yerçekimiyle düşer, Kol-1 ve Kol-2'nin altına kitap ya da kutu koyarak destekleyin.
-2. Telefonu sırayla Kol-1, Kol-2 ve uç efektörün üstüne koyun. Üçü de **0.0° ± 0.3°** göstermeli.
-   Taban, şablonun 0° çizgisinde olmalı.
-3. Kola dokunmadan sıfırı kaydedin:
-   ```powershell
-   py -3 pc\kalib_oku.py --port COM10 --komut z
-   ```
-   Ya da kartın SIFIRLA butonunu **3 saniye** basılı tutun. LCD'de "SIFIR POZU KAYDEDILDI" yazar.
-   Çıktıda `# KALIBRASYON: Sifir pozu kaydedildi (EEPROM). ham_sifir = ...` satırı görünür.
-4. **Kontrol:** `ham_sifir` değerlerini Adım 5'teki `açı 0'daki ham` değerleriyle karşılaştırın.
-   Fark 3 adımdan (≈ 1°) küçük olmalı.
-   * Fark büyükse sıfır pozu tam yatay değildir ya da Adım 4'ten sonra kaplin kaymıştır. Pozu düzeltip tekrar `z` gönderin.
-5. Bu pozda LCD ve `J` satırı yaklaşık şunu göstermeli:
-   `T1..T4 ≈ 0`, `X ≈ 390`, `Y ≈ 0`, `Z ≈ 200` (uzuv boyları nominalse).
-
----
-
-## Adım 7: Uzuv boylarını ölç (15 dk)
-
-Firmware nominal boyları kullanır: L1 = 200, L2 = 160, L3 = 140, L4 = 90 mm. Baskı ve montaj farkları uçta birkaç mm hata yapar.
+Firmware nominal boyları kullanır: L1 = 200, L2 = 160, L3 = 140, L4 = 90 mm.
 
 | Boy | Nereden nereye | Nasıl ölçülür |
 |---|---|---|
-| L1 | Masa yüzeyi → omuz ekseni (M8 mil merkezi) | Kumpasın derinlik çubuğu ya da cetvel ile masadan milin üst kenarına, eksi 4 mm (mil yarıçapı) |
-| L2 | Omuz mili merkezi → dirsek mili merkezi | Kumpasla iki milin **dış kenarları** arası, eksi 8 mm (bir mil çapı) |
+| L1 | Masa yüzeyi → omuz ekseni (M8 mil merkezi) | Masadan milin üst kenarına, eksi 4 mm (mil yarıçapı) |
+| L2 | Omuz mili merkezi → dirsek mili merkezi | İki milin **dış kenarları** arası, eksi 8 mm (bir mil çapı) |
 | L3 | Dirsek mili merkezi → bilek mili merkezi | Aynı yöntem |
 | L4 | Bilek mili merkezi → uç piminin ucu | Mil dış kenarından pim ucuna, eksi 4 mm |
 
-Yeni değerleri iki yere yazın:
-
-* `firmware/kol_pot/kol_pot.ino` → `const float L1 = ...` … `L4` (≈ 91–94. satırlar). Sonra kartı yeniden yükleyin.
-  Bu değişiklik sıfır kaydını bozmaz.
-* `pc/kinematik.py` başındaki `L1..L4` sabitleri (PC tarafındaki hesap ve testler için).
+Fark 1 mm'den büyükse yeni değerleri `firmware/kol_pot/kol_pot.ino` (`const float L1 = ...` … `L4`) ve `pc/kinematik.py` içine yazın,
+sonra firmware'i yükleyin. Yükleme EEPROM'daki kalibrasyonu **silmez**.
 
 ---
 
-## Adım 8: Doğrulama (20 dk)
+## Adım 6: Doğrulama (20 dk)
 
-1. **Dik poz:** Kol-1, Kol-2 ve uç dik, taban ileri. Beklenen: `T2 ≈ 90`, `T3 ≈ 0`, `T4 ≈ 0`, `X ≈ 0`, `Z ≈ L1+L2+L3+L4 ≈ 590`.
-2. **Taban:** Uç pimi şablonun ±45° ve ±90° çizgilerindeyken `T1` bu değerleri ±1° içinde göstermeli.
-3. **A–B mesafesi:** Milimetrik kağıt ya da cetvel üzerinde aralarında **100 mm** ve **200 mm** olan işaretler belirleyin.
-   * Uç pimini birinci işarete koyun, KAYDET'e basın (A).
-   * İkinci işarete götürün, tekrar basın (B). LCD'de `|AB|` görünür.
-   * Her mesafeyi 5 kez, farklı kol pozlarıyla tekrarlayın. Sonuçları kaydetmek için:
+1. **Dik poz:** Beklenen `T1 ≈ 0`, `T2 ≈ 90`, `T3 ≈ 0`, `T4 ≈ 0`, `X ≈ 0`, `Z ≈ 590`.
+2. **Yön:** Her uzvu yukarı kaldırınca açısı artmalı. Tabanı sola çevirince T1 artmalı.
+   Ters çıkarsa `iN=-1` (ya da `iN=+1`) ile düzeltin, sonra Adım 4.
+3. **Yatay:** Kol-1 ileri yatay (telefon 0°) iken `T2 ≈ 0` olmalı (±1°). Taban şablonun ±45° çizgilerinde `T1 ≈ ±45` olmalı.
+4. **A–B mesafesi:** Milimetrik kağıt ya da cetvel üzerinde aralarında **100 mm** ve **200 mm** olan işaretler belirleyin.
+   * Uç pimini birinci işarete koyun, KAYDET'e basın. Sonra ikinciye götürüp tekrar basın. LCD'de `|AB|` görünür.
+   * Her mesafeyi 5 kez, farklı kol pozlarıyla tekrarlayın. Kaydetmek için:
      ```powershell
      py -3 pc\izleyici.py --port COM10 --csv pc\olcumler.csv
      ```
-   * Kayıt formuna (Adım 10) ortalamayı ve en büyük hatayı yazın.
    * **Hedef:** 100 mm'de ±3 mm, 200 mm'de ±5 mm. Hata bütçesi: [pc/hata_butcesi.py](../pc/hata_butcesi.py), rapor §4.5.
-4. Hata büyükse kontrol sırası:
-   * Uzuv boyları (Adım 7).
-   * Sıfır pozu (Adım 6).
-   * Sapması büyük eksenin kazancı (Adım 4).
-   * Kaplin boşluğu: uzvu tutup potu oynatmadan elle zorlayın; değer oynuyorsa set vidası gevşektir.
+5. Hata büyükse kontrol sırası:
+   * Uzuv boyları (Adım 5).
+   * Sıfır (Adım 4).
+   * Kazancı şüpheli eksen (Adım 3, açıları daha dikkatli ölçerek).
+   * Kaplin boşluğu: uzvu tutup zorlayın; değer oynuyorsa set vidası gevşektir.
 
 ---
 
-## Adım 9: Sonradan bir şey değişirse ne yapmalı?
+## Adım 7: Sonradan bir şey değişirse
 
 | Ne oldu? | Yapılacak |
 |---|---|
-| Bir kaplin vidası gevşedi ya da pot sökülüp aynı pot takıldı | O eksende Adım 2 (ortalama), sonra **yalnız Adım 6** (sıfır pozu), sonra Adım 8.1 ile kontrol. Kazanç **aynı kalır** |
-| Pot yenisiyle değiştirildi | O eksende Adım 2, 3, 4, 5, sonra Adım 6 |
-| Pot kablosunun 5V/GND uçları değişti | Yön ters döner. O eksende `ISARET` değerini çevirin (Adım 5), sonra Adım 6 |
-| Firmware yeniden yüklendi (kazanç değişmeden) | Gerekmez; EEPROM'daki sıfır korunur. Emin olmak için Adım 8.1 |
-| LCD açıları saçma gösteriyor (ör. dururken T1 = 179°) | EEPROM'da eski ya da yanlış bir sıfır kaydı var. Adım 6 |
-| Açılışta "EEPROM'da gecerli kalibrasyon yok" uyarısı | Adım 6 |
+| Kaplin vidası gevşedi ya da aynı pot sökülüp takıldı | Vidayı sıkın, kol dikken **yalnız** `sN=...` (Adım 4). Kazanç aynı kalır |
+| Pot yenisiyle değiştirildi | O eksende Adım 2 ve Adım 3, sonra Adım 4 |
+| Pot kablosunun 5V/GND uçları değişti | `iN` ile işareti çevirin, sonra Adım 4 |
+| Firmware yeniden yüklendi | Gerekmez; EEPROM korunur. `r` ile kontrol edin |
+| LCD'de bir açının yanında `!` var | O pot uca dayalı, o konumdaki ölçüm geçersiz. Eklemi geri getirin; sık oluyorsa Adım 2 |
+| Açılışta "EEPROM'da gecerli kalibrasyon yok" | Adım 3 ve 4 |
+| Her şey karıştı, baştan başlamak istiyorum | `v=1`, sonra Adım 3 ve 4 |
 
 ---
 
@@ -366,25 +285,27 @@ Yeni değerleri iki yere yazın:
 | Belirti | Olası neden | Çözüm |
 |---|---|---|
 | `kalib_oku.py`: "COM10 açılamadı" | Seri Monitör ya da başka bir betik portu tutuyor | Onları kapatın |
-| Port listesi boş | USB kablosu yalnız şarj kablosu ya da CH340 sürücüsü yok | Başka kablo deneyin, sürücüyü kurun |
-| Bir eksen hep ≈ 0 ya da ≈ 1023 | Pot uca dayalı (poz) ya da wiper kısa devre | Kolu dik poza alıp tekrar okuyun; değişmiyorsa kabloyu ölçün |
+| Port listesi boş | Kablo yalnız şarj kablosu ya da CH340 sürücüsü yok | Başka kablo deneyin, sürücüyü kurun |
+| `HATA: Tn potu ucuna dayali; sifir alinmadi` | O eksen pot sınırında | Eklemi biraz oynatın; olmuyorsa Adım 2 |
+| `HATA: hesaplanan kazanc ... makul degil` | İki noktadan birinde açı yanlış girildi ya da pot uca dayalıydı | Adım 3'ü o eksen için tekrarlayın |
 | Değer rastgele zıplıyor (std > 5) | Wiper kopuk (pin boşta) | Lehimi ve kabloyu kontrol edin |
 | Kol dururken açı ±0.1° oynuyor | ADC'nin son basamağı | Normal. İsteğe bağlı: wiper–GND arasına 100 nF |
-| Açı ters yönde artıyor | İşaret | Adım 5 (`ISARET`) |
-| Uzvu elle zorlayınca açı değişiyor ama uzuv dönmüyor | Kaplin boşluğu ya da gevşek set vidası | Vidaları sıkın, sonra Adım 6 |
-| `en büyük sapma` > 1° | Kötü ölçülmüş nokta ya da pot doğrusal değil | O noktayı tekrar ölçün; tekrar çıkarsa daha fazla nokta alın |
-| LCD boş | Kontrast | I²C modülündeki mavi trimpot |
+| Açı ters yönde artıyor | İşaret | `iN=-1` / `iN=+1`, sonra Adım 4 |
+| Uzvu zorlayınca açı değişiyor ama uzuv dönmüyor | Kaplin boşluğu ya da gevşek set vidası | Vidaları sıkın, sonra Adım 4 |
+| Seri Monitör'de komut çalışmıyor | Satır sonu ayarı | Hangi ayarda olursa olsun 0.4 s sonra işlenir; olmazsa "Newline" seçin |
 
 ---
 
-## Adım 10: Kayıt formu (doldurup PROJE_DURUMU.md'ye işleyin)
+## Adım 8: Kayıt formu (doldurup PROJE_DURUMU.md'ye işleyin)
 
-| Eksen | Ortalama pozunda ham | Tarama min / max | KAZANÇ | İŞARET | Sapma (°) | ham_sıfır |
-|---|---|---|---|---|---|---|
-| θ1 taban | | | | | | |
-| θ2 omuz | | | | | | |
-| θ3 dirsek | | | | | | |
-| θ4 bilek | | | | | | |
+`py -3 pc\kalib_oku.py --port COM10 --komut r` çıktısındaki değerleri yazın:
+
+| Eksen | Dik pozda ham | Tarama min / max | KAZANÇ | İŞARET | ham_sıfır |
+|---|---|---|---|---|---|
+| θ1 taban | | | | | |
+| θ2 omuz | | | | | |
+| θ3 dirsek | | | | | |
+| θ4 bilek | | | | | |
 
 | Ölçülen boy | L1 | L2 | L3 | L4 |
 |---|---|---|---|---|

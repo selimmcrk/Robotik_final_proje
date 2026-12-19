@@ -583,7 +583,48 @@ def test_lcd():
     kontrol("lcd ornek satir 'T1  -30.0 T2   60.0'", satir0 == "T1  -30.0 T2   60.0", repr(satir0))
 
 
+def test_kalib_komut():
+    """Yazılımsal kalibrasyon komutları (sn=A, pn=A, kn=G, in=±1, v=1) ve EEPROM sürüm 2."""
+    print("9) Yazilimsal kalibrasyon komutlari")
+    s = oku(POT_INO)
+    # firmware formülleri (Python karşılığı)
+    aci = lambda ham, hs, g, isr: isr * (ham - hs) * g
+    sifir = lambda ham, a, g, isr: ham - a / (isr * g)               # sifirAyarla
+    def iki_nokta(a1, h1, a2, h2):                                    # noktaEkle
+        egim = (h2 - h1) / (a2 - a1)
+        return 1.0 / abs(egim), (1 if egim > 0 else -1), h2 - a2 * egim
+    g0 = 300.0 / 1023.0
+    for isr in (1, -1):
+        hs = sifir(252.0, 0.0, g0, isr)
+        kontrol("s1=0: o anki konum 0 olur (isaret %+d)" % isr, abs(aci(252.0, hs, g0, isr)) < 1e-9)
+        hs = sifir(507.0, 90.0, g0, isr)
+        kontrol("s2=90: o anki konum 90 olur (isaret %+d)" % isr, abs(aci(507.0, hs, g0, isr) - 90) < 1e-9)
+    # gerçek pot: 280°, ters takılmış, sıfırı 600'de
+    g_ger, isr_ger, hs_ger = 280.0 / 1023.0, -1, 600.0
+    ham_of = lambda a: hs_ger + a / (isr_ger * g_ger)
+    g, isr, hs = iki_nokta(0.0, ham_of(0.0), 90.0, ham_of(90.0))
+    kontrol("p: kazanc bulunur", abs(g - g_ger) < 1e-9)
+    kontrol("p: isaret bulunur", isr == isr_ger)
+    kontrol("p: ham_sifir bulunur", abs(hs - hs_ger) < 1e-6)
+    kontrol("p: -45 dogru okunur", abs(aci(ham_of(-45.0), hs, g, isr) + 45) < 1e-6)
+    # statik kontroller
+    kontrol("eeprom surum 2", "EEPROM_SURUM  = 2;" in s)
+    kontrol("kayit kazanc/isaret alanlari", "float    kazanc[4];" in s and "int8_t   isaret[4];" in s)
+    kontrol("surum 1 kaydi tasinir", "KalibKayitV1" in s and "(k1.surum == 1)" in s)
+    kontrol("poz hesabi EEPROM degerlerini kullanir",
+            "(float)isaret[i] * (hamFiltre[i] - hamSifir[i]) * kazanc[i]" in s)
+    for k in ("case 's': sifirAyarla", "case 'p': noktaEkle", "case 'k':", "case 'i':"):
+        kontrol("komut: " + k, k in s)
+    kontrol("komut zaman asimi (satir sonu yoksa)", "KOMUT_ZAMAN_ASIMI_MS" in s)
+    kontrol("doyma uyarisi loop icinde", re.search(r"void loop\(\)[\s\S]*?doymaUyarisi\(", s) is not None)
+    kontrol("doymada sifir alinmaz", re.search(r"void sifirAyarla[\s\S]*?if \(doyma\[i\]\)", s) is not None)
+    kontrol("kazanc makullugu", "kazancMakul(g)" in s)
+    # AVR yerleşimi: 2+1+1+16+16+4 = 40 -> saglama ofseti 40
+    kontrol("v2 kayit AVR boyutu 41", struct.calcsize("<HBB4f4f4bB") == 41)
+
+
 if __name__ == "__main__":
+    test_kalib_komut()
     test_kinematik()
     test_sarma()
     test_ortalama()

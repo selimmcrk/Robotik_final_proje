@@ -7,6 +7,31 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.6.0] - 2026-12-20 (Yazılımsal kalibrasyon)
+
+### Neden
+- Potları kaplinde fiziksel olarak ortalamak denendi. Ama set vidası sıkılırken pot mili her seferinde kayıyor ve ayar bozuluyordu. Kalibrasyon bu yüzden tamamen yazılıma taşındı.
+
+### Eklenenler
+- **Seri kalibrasyon komutları (`firmware/kol_pot/kol_pot.ino`).** Bütün değerler EEPROM'a yazılır; kodu düzenleyip yeniden yüklemek gerekmez:
+  - `sN=A`: "N. eksen şu an A derecede". Yalnız o eksenin sıfırı alınır. Kol dikken `s1=0 s2=90 s3=0 s4=0` yeterli; kolu yatay tutmak gerekmez.
+  - `pN=A`: iki nokta kazanç ölçümü (iki farklı açıda, en az 20° ara). Kazanç, işaret ve sıfır hesaplanır. Makul olmayan kazanç reddedilir.
+  - `kN=G`, `iN=±1`: kazanç ve işareti doğrudan yazar (ör. `pc/kalib_oku.py --hesapla` çok noktalı sonucu). `v=1` varsayılana döndürür.
+  - Satır sonu gerekmez: komut boşluk, satır sonu ya da 0.4 s beklemeyle biter. Eski tek harfli komutlar (`r`, `z`, `a`, `b`, `h`) aynı.
+- **Uca dayanma uyarısı.** Pot 0 ya da 1023'e dayanınca LCD'de açının yanında `!` görünür ve seri porta `# UYARI` yazılır. A/B kaydında da uyarı verilir. Uca dayalı bir eksende sıfır ya da kazanç alınmaz.
+- **Testler:** `test_firmware_mantik.py`'ye 9. bölüm eklendi: sıfır ve iki nokta formüllerinin Python karşılığı, komut ve EEPROM kontrolleri. 229/229 geçti.
+
+### Değişenler
+- **EEPROM kaydı sürüm 2:** ham_sıfır, kazanç ve işaret birlikte saklanıyor. Sürüm 1 kaydı açılışta otomatik okunup taşınıyor (kartta doğrulandı). Koddaki `KAZANC[]` ve `ISARET[]` artık yalnız varsayılan.
+- `r` çıktısına `# ISARET` satırı eklendi; `# KAZANC` etkin (EEPROM) değerleri gösteriyor.
+- `pc/kalib_oku.py`: `--komut` birden çok komutu tek satırda gönderiyor; `--hesapla` sonucu seri komut satırı olarak da veriyor.
+- **`docs/KALIBRASYON_REHBERI.md` yeni yönteme göre yeniden yazıldı:** uca dayanma kontrolü, iki nokta kazanç, dik pozda sıfır. Fiziksel ortalama artık yalnız pot uca dayanıyorsa gerekiyor ve tolerans genişledi. `firmware/BAGLANTI.md` §3 ve `docs/PROJE_DURUMU.md` güncellendi.
+- **Derleme (Uno, arduino-cli):** program %67 (21,702 B), RAM %66 (1,363 B), uyarı yok.
+
+### Fiziksel kolda yapılan
+- Firmware karta yüklendi. Kol dik ve taban ileri bakarken `s1=0 s2=90 s3=0 s4=0` ile sıfır alındı; reset sonrası korunuyor.
+- Kazanç ve işaret henüz ölçülmedi, varsayılanda (ayrıntı `docs/PROJE_DURUMU.md` §2.5).
+
 ## [1.5.0] - 2026-12-19 (Fiziksel kol ve kalibrasyon rehberi)
 
 ### Durum

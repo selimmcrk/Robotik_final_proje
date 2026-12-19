@@ -143,9 +143,13 @@ eklemlerde gergi bırakın.
 
 ## 3. Kalibrasyon adımları
 
-> **Varyant P (pot) için ayrıntılı ve güncel yöntem:** [docs/KALIBRASYON_REHBERI.md](../docs/KALIBRASYON_REHBERI.md).
-> Rehberde potları ortalama, doyma taraması, telefon eğim ölçeriyle çok noktalı kazanç ölçümü, `pc/kalib_oku.py` kullanımı ve
-> bir şey değiştiğinde hangi adımın tekrarlanacağı var. Aşağıdaki kısa özet iki varyant için geneldir.
+> **Varyant P (pot), firmware v1.6.0 ve sonrası: kalibrasyon yazılımla, seri komutlarla yapılır.**
+> Ayrıntılı yöntem: [docs/KALIBRASYON_REHBERI.md](../docs/KALIBRASYON_REHBERI.md).
+> * Komutlar: `sN=A` tek eksen sıfırı (ör. kol dikken `s1=0 s2=90 s3=0 s4=0`), `pN=A` iki nokta kazanç ve işaret, `kN=G`, `iN=±1`, `v=1`.
+> * Değerler EEPROM'a yazılır. Kodda `KAZANC[]` ya da `ISARET[]` düzenleyip yeniden yüklemek gerekmez.
+> * Potun kaplinde tam ortada olması gerekmez; tek şart, çalışma aralığında uca dayanmaması.
+>
+> Aşağıdaki kısa özet eski yöntemdir; Varyant M (AS5600) için hâlâ geçerlidir.
 
 Açı formülü (her eksen): **açı = İŞARET × (ham − ham_sıfır) × KAZANÇ**
 
