@@ -7,6 +7,24 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.6.1] - 2026-12-20 (Kalibrasyon oturumu: omuz, dirsek, bilek tamam; taban kaplini kayıyor)
+
+### Kalibrasyon sonuçları (kartın EEPROM'unda; ayrıntı `docs/PROJE_DURUMU.md` §2.6)
+- **Omuz** 0.26473 °/adım (≈ 271°), **dirsek** 0.26045 (≈ 266°), **bilek** 0.26942 (≈ 276°). Üçünün de işareti −1 (potlar şartname yönüne göre ters takılı). Hesapla uca dayanma yok.
+- **Taban kalibre edilemedi:** Pot kapline tam oturmuyor, kaplin kayıyor. Taban 90° dönünce pot ≈ 57° dönüyor, geri dönüşte ≈ 7° fark kalıyor. Geçici olarak `k1=0.26487` (diğer potların ortalaması) yazıldı; taban açısı şu an güvenilmez.
+- Oturumun ham seri kaydı: `docs/kalibrasyon_kayitlari/2026-12-20_oturum.md`.
+
+### Düzeltilenler
+- **Firmware kazanç sınırı:** 0.5×…2× yerine 0.75×…1.20× varsayılan (≈ 0.22–0.35 °/adım). Kayan kaplinin verdiği 0.422'lik sahte kazanç artık reddediliyor. Testlere sınır kontrolleri eklendi (232/232).
+- **Rehber:** `--komut` her çalıştığında portu yeniden açar ve Uno resetlenir; `pN=A`'nın 1. noktası silinir. Rehber artık iki nokta için `--dinle` ya da Seri Monitör kullanmayı söylüyor. Yanlış poz ve kaplin kayması kontrolleri ile sorun giderme satırları eklendi.
+
+### Eklenenler
+- `pc/kalib_oku.py --dinle DOSYA`: Portu tek oturumda açık tutar, dosyaya eklenen her satırı karta gönderir. Kart yeniden başlarsa uyarı verir.
+- `docs/PROJE_DURUMU.md`: "Kaldığımız yer" kutusu, §2.6 kalibrasyon sonuçları, §3.3 taban kaplini sorunu ve denenebilecekler.
+
+### Bilinen
+- v1.6.0'ın ilk yüklemesinden sonra kart ≈ 1.3 s'de bir kendini yeniden başlatıyordu. Aynı kod yeniden yüklenince düzeldi, nedeni bulunamadı. v1.6.1 yüklemesi kararlı (Uno: program %67, RAM %66, uyarı yok).
+
 ## [1.6.0] - 2026-12-20 (Yazılımsal kalibrasyon)
 
 ### Neden

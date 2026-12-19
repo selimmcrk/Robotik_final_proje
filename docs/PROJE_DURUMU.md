@@ -1,9 +1,20 @@
 # Proje Durumu ve Yapılacaklar
 
-Son güncelleme: **2026-12-20** (sürüm 1.6.0)
+Son güncelleme: **2026-12-20** (sürüm 1.6.1)
 
 Projeyi bu konuşmalara erişimi olmadan devralan biri için özet: neler bitti, fiziksel kolda neler bulundu,
 sırada ne var. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) dosyasında.
+
+> ## Kaldığımız yer (2026-12-20)
+> * **Omuz (T2), dirsek (T3), bilek (T4): kalibre edildi.** İki nokta kazanç, işaret ve sıfır kartın EEPROM'unda (§2.6).
+> * **Taban (T1): kalibre edilemedi. Mekanik sorun var:** taban potu kapline tam oturmuyor, kaplin kayıyor (§2.6, §3.3).
+>   EEPROM'da geçici bir kazanç (0.26487, diğer potların ortalaması) ve geçici bir sıfır var. **Taban açısı şu an güvenilmez.**
+> * **Devam etmek için:**
+>   1. Taban kaplinini düzeltin (§3.3).
+>   2. Tabanın iki noktasını alın: `p1=0`, sonra `p1=90`. Rehber Adım 3.4; aynı oturumda gönderilmeli, `--dinle` kullanın.
+>   3. Kol dikken son sıfırı alın (`s1=0 s2=90 s3=0 s4=0`).
+>   4. Uzuv boyları ve doğrulama (yapılacaklar 5–6).
+> * Oturumun ham seri kaydı: [kalibrasyon_kayitlari/2026-12-20_oturum.md](kalibrasyon_kayitlari/2026-12-20_oturum.md).
 
 ---
 
@@ -19,7 +30,8 @@ sırada ne var. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRAS
 | Firmware (`kol_pot.ino`, LCD destekli), karta yüklü | Bitti | `firmware/kol_pot/` |
 | Kalibrasyon yardımcı betiği | Bitti (1.5.0) | `pc/kalib_oku.py` |
 | **Yazılımsal kalibrasyon firmware'i** (seri komutla sıfır/kazanç/işaret, EEPROM; uca dayanma uyarısı), karta yüklü | **Bitti (1.6.0)** | `firmware/kol_pot/` |
-| **Kalibrasyon** | **Devam ediyor**: sıfır alındı, kazanç ve işaret kaldı (bkz. §2.5) | `docs/KALIBRASYON_REHBERI.md` |
+| **Kalibrasyon: omuz, dirsek, bilek** | **Bitti** (2026-12-20, §2.6); uzuv boyları ve doğrulama kaldı | `docs/KALIBRASYON_REHBERI.md` |
+| **Kalibrasyon: taban** | **Bekliyor**: önce kaplin kayması giderilmeli (§3.3) | |
 
 Projede kalan tek büyük iş kalibrasyon. Ardından gerçek ölçüm sonuçlarıyla raporun güncellenmesi gelecek.
 
@@ -96,6 +108,40 @@ LCD'de dururken T1 ≈ 179° görünmesinin nedeni buydu. 2026-12-20'de yazılı
   Özellikle T2'nin ham_sıfırı, işaret varsayımıyla hesaplandı: işaret yanlışsa Kol-1 yatayken T2 0 yerine 180 gösterir.
   Rehberin Adım 3'ü (her eksende iki nokta, `pN=A`) bunu düzeltir.
 
+### 2.6 Kalibrasyon oturumu (2026-12-20)
+Ham kayıt: [kalibrasyon_kayitlari/2026-12-20_oturum.md](kalibrasyon_kayitlari/2026-12-20_oturum.md).
+Yöntem: rehber Adım 3, iki nokta (`pN=A`), telefon eğim ölçeri. Komutlar `pc/kalib_oku.py --dinle` ile tek port oturumunda gönderildi.
+
+**Kartın EEPROM'undaki değerler (oturum sonu, `r` çıktısı):**
+
+| Eksen | KAZANÇ (°/adım) | Pot açısı | İŞARET | ham_sıfır | Noktalar | Durum |
+|---|---|---|---|---|---|---|
+| T1 taban | 0.26487 | — | +1 | 371.74 | 0° ham 371.7; "90°" ham 583.6 | **Geçici.** Kaplin kayıyor |
+| T2 omuz | 0.26473 | ≈ 271° | −1 | 845.88 | 90° ham 505.9; 0° ham 845.9 | Kalibre |
+| T3 dirsek | 0.26045 | ≈ 266° | −1 | 550.02 | 0° ham 550.0; −90° ham 895.6 | Kalibre |
+| T4 bilek | 0.26942 | ≈ 276° | −1 | 523.74 | 0° ham 523.7; −90° ham 857.9 | Kalibre |
+
+* **Uca dayanma (hesapla):**
+  * Omuz: tüm aralıkta (−27.7…207.7°) ham 61…950.
+  * Dirsek: ±117.7°'de ham 98…1002. Öne tam bükmede sınıra (1023) yakın, ama içeride.
+  * Bilek: ham 87…961.
+* **Üç pitch potunun işareti −1:** Potlar şartnamedeki pozitif yöne göre ters takılı. Varsayılan +1 ile açılar ters çıkacaktı.
+* **Omuz kontrolü:** Kalibrasyondan sonra kol "dik" dururken T2 ≈ 94.5° okundu. Kol-1 o sırada 4–5° geriye yatık olabilir.
+  Doğrulamada (yapılacaklar 6) telefonla kontrol edilmeli.
+* **Dirsekte yanlış ilk nokta:** İlk `p3=0` gönderildiğinde Kol-2 aslında öne yataydı (ham 896). Doğru pozda (ham 550) yeniden gönderildi ve eskisinin yerine geçti.
+  Ham 896'nın daha sonra "öne yatay" ölçümüyle (895.6) aynı çıkması, kaplinin kaymadığını doğruluyor.
+* **Taban, kaplin kayması:**
+  * Taban "ileri"den "90° sola" çevrilince ham değer yalnız 212 adım değişti. Bu, diğer potların kazancıyla ≈ 57° eder; kart kazancı 0.42208 (≈ 432°'lik pot) hesapladı. Fiziksel olarak mümkün değil.
+  * Taban tekrar "ileri" getirilince ham değer 371.7 yerine 343.8 okundu (≈ 7° geri dönüş farkı).
+  * Sonuç: pot mili tabanla birlikte tam dönmüyor. Kullanıcı da potun kapline tam oturmadığını gözlemledi.
+  * Hatalı kazanç yerine EEPROM'a geçici olarak `k1=0.26487` yazıldı.
+* **Firmware düzeltmesi (v1.6.1):** Kazanç kabul sınırı 0.5×…2× yerine 0.75×…1.20× varsayılan (≈ 0.22–0.35 °/adım) yapıldı.
+  Böylece kayan kaplinin 0.422'si artık reddediliyor.
+* **Kartın sürekli yeniden başlaması:**
+  * v1.6.0'ın ilk yüklemesinden sonra kart ≈ 1.3 s'de bir kendini yeniden başlatıyordu ve hiç `J` satırı göndermiyordu.
+  * Hata ayıklama satırlarıyla yüklenen kopya kararlıydı; aynı kod yeniden yüklenince de kararlı çalıştı: 30 s'de tek açılış, 20 Hz `J`.
+  * Neden bulunamadı. En olası açıklama bozuk bir ilk yükleme. v1.6.1 yüklemesi de kararlı: 12 s'de tek açılış, EEPROM korundu.
+
 ---
 
 ## 3. Bilinen sorunlar
@@ -114,6 +160,24 @@ LCD'de dururken T1 ≈ 179° görünmesinin nedeni buydu. 2026-12-20'de yazılı
 ### 3.2 Montaj: potlar kaplinde ortalanmadan sıkılmış
 Bkz. 2.2. Kurala göre her pot, eksenin çalışma aralığının ortasında sıkılır: omuz **dikken**, diğerleri θ = 0'da.
 Kural `firmware/BAGLANTI.md` §1.1 ve rehberin Adım 2'sinde yazıyor.
+v1.6.0'dan beri bu yalnız potun uca dayanmaması için önemli; ham_sıfır yazılımla alınıyor.
+
+### 3.3 Mekanik: taban potu kapline tam oturmuyor, kaplin kayıyor (açık)
+* **Belirti:** Bkz. 2.6.
+  * Taban 90° dönünce pot yalnız ≈ 57° dönüyor.
+  * Geri gelince ham değer aynı yere dönmüyor (≈ 7° fark).
+  * Kullanıcı gözlemi (2026-12-20): pot mili kapline tam oturmuyor.
+* **Olası nedenler:**
+  * Pot mili kaplinin Ø6.35 tarafına az giriyor (çizime göre ≈ 7.5 mm; set vidası uçtan ≈ 3.5 mm içeride).
+  * WH148'in mili tırtıklı (Ø6, 18 diş); set vidası dişe oturmazsa kayıyor.
+  * Vidalara yalnız elle açılan erişim deliğinden ulaşılabiliyor (3.1).
+* **Denenebilecekler:**
+  1. Pot tarafındaki iki set vidasını da sıkın; sıkarken vidanın tırtıkların arasına oturmasını sağlayın.
+  2. Potu braketinde yukarı iterek milin kapline daha derin girmesini sağlayın (gerekirse braket altına pul ya da araya ince bir ara parça).
+  3. Mile ince bir bant ya da ısı daralan makaron sararak 6 → 6.35 boşluğunu azaltın.
+  4. Kalıcı çözüm, CAD'de: pot braketini yükseltmek ya da daha uzun milli pot (WH148 L20) kullanmak; erişim deliğini parçaya eklemek (yapılacaklar 9).
+* **Düzeldiğini anlama testi:** Tabanı ileri → 90° → ileri çevirin; ham değer başlangıçtakine ±2 adım içinde dönmeli.
+  `p1=0` / `p1=90` sonucu 0.25–0.30 °/adım çıkmalı.
 
 ---
 
@@ -122,10 +186,11 @@ Kural `firmware/BAGLANTI.md` §1.1 ve rehberin Adım 2'sinde yazıyor.
 Ayrıntılar [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) içinde, adım numaraları rehbere göredir.
 
 - [x] Yazılımsal kalibrasyon firmware'i (v1.6.0) karta yüklendi; dik pozda sıfır alındı (2.5).
-- [ ] **1. Taban kaplininin pot milini tuttuğunu doğrula.** Tabanı ±45° çevirip 0'a geri getirin; ham değer aynı yere dönmeli (±2 adım).
-- [ ] **2. Uca dayanma taraması** (Adım 2), dört eksen. Özellikle tabanın hangi yönde kaç dereceden sonra dayandığını not edin.
-- [ ] **3. İki nokta kazanç ve işaret** (Adım 3, `pN=A`), dört eksen.
-- [ ] **4. Dik pozda son sıfır** (Adım 4, `s1=0 s2=90 s3=0 s4=0`).
+- [x] Omuz, dirsek ve bilek için iki nokta kazanç, işaret ve sıfır (2.6). Hesapla uca dayanma yok.
+- [ ] **1. Taban kaplinini düzelt** (3.3) ve kaymadığını doğrula: ileri → 90° → ileri, ham değer ±2 adım içinde dönmeli.
+- [ ] **2. Taban iki nokta** (Adım 3.4: `p1=0`, `p1=90`; `--dinle` ile aynı oturumda). Kazanç 0.25–0.30 çıkmalı.
+- [ ] **3. Uca dayanma taraması** (Adım 2): özellikle taban, hangi yönde kaç dereceden sonra dayandığı.
+- [ ] **4. Dik pozda son sıfır** (Adım 4, `s1=0 s2=90 s3=0 s4=0`). Kol-1'in gerçekten 90° olduğunu telefonla kontrol edin (2.6 omuz notu).
 - [ ] **5. L1…L4'ü kumpasla ölç**, firmware ve `pc/kinematik.py`'ye yaz (Adım 5).
 - [ ] **6. Doğrulama** (Adım 6): dik poz, yön, yatay, 100 ve 200 mm A–B ölçümleri. Sonuçları rehberin kayıt formuna ve buraya yaz.
 - [ ] 7. (İsteğe bağlı) LCD'de ±0.1° titremeyi gizlemek için firmware'e küçük bir ölü bant ya da histerezis ekle.

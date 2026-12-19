@@ -619,6 +619,13 @@ def test_kalib_komut():
     kontrol("doyma uyarisi loop icinde", re.search(r"void loop\(\)[\s\S]*?doymaUyarisi\(", s) is not None)
     kontrol("doymada sifir alinmaz", re.search(r"void sifirAyarla[\s\S]*?if \(doyma\[i\]\)", s) is not None)
     kontrol("kazanc makullugu", "kazancMakul(g)" in s)
+    # sınırlar: 0.75x..1.20x varsayılan; ölçülen potlar (0.260-0.270) kabul, kayan kaplinin 0.422'si red
+    gmin, gmaks = 0.75 * g0, 1.20 * g0
+    kontrol("kazanc sinirlari kodda", "KAZANC_MIN (0.75f * VARSAYILAN_KAZANC)" in s
+            and "KAZANC_MAKS (1.20f * VARSAYILAN_KAZANC)" in s)
+    kontrol("olculen kazanclar kabul (0.26045..0.26942)",
+            all(gmin <= g <= gmaks for g in (0.26045, 0.26473, 0.26942)))
+    kontrol("kayan kaplin kazanci 0.42208 reddedilir", not (gmin <= 0.42208 <= gmaks))
     # AVR yerleşimi: 2+1+1+16+16+4 = 40 -> saglama ofseti 40
     kontrol("v2 kayit AVR boyutu 41", struct.calcsize("<HBB4f4f4bB") == 41)
 

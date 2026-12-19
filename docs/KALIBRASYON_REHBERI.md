@@ -62,12 +62,21 @@ Tek mekanik şart: eklem çalışma aralığında gezerken pot ucuna (0 ya da 10
 
 Arduino IDE yalnızca firmware'i ilk kez yüklemek için gerekir. Kalibrasyon için gerekmez.
 
-**Komut göndermenin iki yolu:**
-1. **Önerilen:** `pc/kalib_oku.py --komut`
+**Komut göndermenin üç yolu:**
+1. **Tek seferlik komutlar** (`sN=A`, `kN=G`, `iN=±1`, `r`): `pc/kalib_oku.py --komut`
    ```powershell
    py -3 pc\kalib_oku.py --port COM10 --komut "s1=0 s2=90 s3=0 s4=0"
    ```
-2. Arduino IDE → Seri Monitör (115200 baud) → kutuya `s1=0 s2=90 s3=0 s4=0` yazıp Enter.
+2. **İki nokta (`pN=A`) için portu açık tutan oturum.** `--komut` her çalıştığında portu yeniden açar.
+   Uno port her açıldığında **resetlenir**, `pN=A`'nın RAM'de tutulan 1. noktası da silinir.
+   Bu yüzden iki nokta ölçümünde portu tek oturumda açık tutan `--dinle` modunu kullanın:
+   ```powershell
+   py -3 -u pc\kalib_oku.py --port COM10 --dinle pc\komutlar.txt
+   ```
+   * Bu pencere açık kalır.
+   * `pc\komutlar.txt` dosyasına her satır eklediğinizde (Not Defteri'nde yazıp kaydederek ya da `Add-Content pc\komutlar.txt "p2=90"` ile) satır karta gönderilir ve cevabı pencerede görünür.
+   * Kart bir sebeple yeniden başlarsa `!!! KART YENIDEN BASLADI` uyarısı çıkar. O zaman bekleyen 1. noktayı yeniden gönderin.
+3. **Arduino IDE → Seri Monitör** (115200 baud): kutuya komutu yazıp Enter. Seri Monitör de portu açık tuttuğu için `pN=A` için uygundur.
 
 * Port: `py -3 pc\kalib_oku.py` portları listeler, ör. `COM10 - USB-SERIAL CH340`. Aşağıda `COM10` yerine kendi portunuzu yazın.
 * Seri Monitör ile `kalib_oku.py` aynı anda açık olamaz. Biri portu tutarken diğeri "açılamadı" der.
@@ -175,6 +184,10 @@ Yöntem:
 
 ## Adım 3: Kazanç ve işaret (eksen başına ≈ 3 dk, iki nokta)
 
+> **Önce portu açık tutan oturumu başlatın** (§1, yol 2: `--dinle` ya da Seri Monitör). Aşağıdaki
+> `--komut "pN=A"` gösterimi yalnızca hangi komutun gönderileceğini anlatır. İki noktayı **aynı oturumda** gönderin,
+> yoksa 1. nokta resetle silinir.
+
 Her eksen iki **bilinen** açıya getirilir ve her açıda `pN=A` komutu gönderilir. Kart kazancı, işareti ve sıfırı kendisi hesaplar
 ve EEPROM'a yazar. Açıları telefonla ±0.5° içinde ayarlayın. İki açı birbirine ne kadar uzaksa sonuç o kadar hassas olur
 (en az 20°, tercihen 90°).
@@ -203,8 +216,11 @@ Her ikinci noktadan sonra şuna benzer bir çıktı gelir:
 # KALIBRASYON: T2 kazanc = 0.28492 derece/adim (pot ~291 derece), isaret = 1, ham_sifir = 350.10 (EEPROM).
 ```
 
-* Kazanç 0.26–0.30 arasında olmalı. Pot ≈ 270–300° demektir.
-  * Firmware çok farklı bir değeri reddeder (`HATA: hesaplanan kazanc ... makul degil`). Bu durumda açı yanlış girilmiştir ya da pot uca dayanmıştır.
+* Kazanç 0.26–0.30 arasında olmalı. Pot ≈ 270–300° demektir. Bu koldaki üç pitch potu **0.260–0.270** (266–276°) çıktı.
+  * Firmware 0.22–0.35 dışındaki değeri reddeder (`HATA: hesaplanan kazanc ... makul degil`). Bu durumda açı yanlış girilmiştir, pot uca dayanmıştır ya da **kaplin kayıyordur**.
+  * **Kaplin kayması testi:** Ekseni 1. noktaya geri getirip `r` gönderin. Ham değer ilk okumadan birkaç adımdan fazla farklıysa pot mili uzuvla birlikte tam dönmüyordur. Önce kaplini düzeltin.
+* **Yanlış poz uyarısı:** 1. noktayı göndermeden önce `r` ile ham değere bakın. Aynı pozun önceki değerinden çok farklıysa (ör. 556 yerine 896) uzuv sandığınız pozda değildir.
+  Aynı komutu doğru pozda yeniden göndermek, yanlış 1. noktanın yerine geçer.
 * İlk noktadan sonra fikrinizi değiştirirseniz ilk noktayı yeniden göndermeniz yeterli. 20°'den yakın bir açı yeni ilk nokta sayılır.
 
 > **Daha hassas, isteğe bağlı:** Çok noktalı ölçüm. Her eksende 4–5 açıda `--etiket "t2=45"` gibi kayıt alın.
@@ -293,6 +309,9 @@ sonra firmware'i yükleyin. Yükleme EEPROM'daki kalibrasyonu **silmez**.
 | Açı ters yönde artıyor | İşaret | `iN=-1` / `iN=+1`, sonra Adım 4 |
 | Uzvu zorlayınca açı değişiyor ama uzuv dönmüyor | Kaplin boşluğu ya da gevşek set vidası | Vidaları sıkın, sonra Adım 4 |
 | Seri Monitör'de komut çalışmıyor | Satır sonu ayarı | Hangi ayarda olursa olsun 0.4 s sonra işlenir; olmazsa "Newline" seçin |
+| `pN=A` 2. noktada yeni "1. nokta" diyor | Arada kart resetlendi (`--komut` portu yeniden açtı) ya da iki açı 20°'den yakın | `--dinle` ya da Seri Monitör ile iki noktayı aynı oturumda gönderin |
+| Kart sürekli yeniden başlıyor (`J` satırı gelmiyor, açılış mesajı tekrar ediyor) | 2026-12-20'de bir kez görüldü, nedeni bulunamadı; firmware'i yeniden yüklemek düzeltti | `arduino-cli` / Arduino IDE ile yeniden yükleyin; EEPROM korunur |
+| Kazanç çok büyük (pot > 360° gibi) ya da geri dönünce ham değer farklı | Kaplin kayıyor | Set vidalarını sıkın (tırtıklı milde dişe oturtarak), sonra yeniden ölçün |
 
 ---
 

@@ -135,9 +135,11 @@ const float KAZANC[4] = {VARSAYILAN_KAZANC, VARSAYILAN_KAZANC,
 // Şartnamedeki pozitif yön: θ1 yukarıdan bakınca saat yönü tersi; θ2..θ4 yukarı kaldırma.
 const int8_t ISARET[4] = {+1, +1, +1, +1};
 
-// Kazanç makullük sınırları (°/adım). 10 bitte 270–300° pot ≈ 0.26–0.29.
-#define KAZANC_MIN (0.5f * VARSAYILAN_KAZANC)
-#define KAZANC_MAKS (2.0f * VARSAYILAN_KAZANC)
+// Kazanç makullük sınırları (°/adım): potun elektriksel açısı ≈ 225–360° (varsayılan 300°).
+// Ölçülen potlar 266–276° (0.260–0.270). Daha geniş sınır, kayan bir kaplinin verdiği
+// sahte kazancı (2026-12-20 tabanda 0.422 = "432°") kabul ediyordu.
+#define KAZANC_MIN (0.75f * VARSAYILAN_KAZANC)
+#define KAZANC_MAKS (1.20f * VARSAYILAN_KAZANC)
 // Pot ucuna dayanma eşiği (ADC adımı)
 #define DOYMA_PAYI 3.0f
 const uint16_t DOYMA_UYARI_MS = 2000;   // seri uyarı en sık 2 s'de bir

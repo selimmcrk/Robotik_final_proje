@@ -157,6 +157,8 @@ def main() -> int:
                     help="bu süre boyunca ham değerlerin min/max'ını izle (eksen uçtan uca gezdirilirken)")
     ap.add_argument("--canli", action="store_true", help="ham değerleri canlı göster (pot ortalama)")
     ap.add_argument("--hesapla", action="store_true", help="kayıtlardan KAZANC/ISARET hesapla (port gerekmez)")
+    ap.add_argument("--dinle", metavar="DOSYA",
+                    help="portu açık tut, DOSYA'ya eklenen her satırı karta gönder (pN=A iki noktası için)")
     a = ap.parse_args()
 
     if a.hesapla:
@@ -173,6 +175,26 @@ def main() -> int:
 
     s = ac(a.port, a.baud)
     try:
+        if a.dinle:
+            # Port tek oturumda açık kalır (Uno her port açılışında resetlenir ve pN=A'nın
+            # RAM'deki 1. noktası silinir). Dosyaya eklenen her satır karta gönderilir.
+            open(a.dinle, "a", encoding="utf-8").close()
+            islenen = len(open(a.dinle, encoding="utf-8").read().splitlines())
+            print(f"Dinleniyor: {a.dinle} (her yeni satır karta gönderilir; Ctrl+C ile çık)", flush=True)
+            while True:
+                satirlar_ = open(a.dinle, encoding="utf-8").read().splitlines()
+                for k in satirlar_[islenen:]:
+                    if k.strip():
+                        print(f">> {k.strip()}", flush=True)
+                        s.write((k.strip() + "\n").encode())
+                islenen = len(satirlar_)
+                for ln in satirlar(s, 0.3):
+                    if "4 Eksenli" in ln:
+                        print("!!! KART YENIDEN BASLADI: bekleyen pN=A 1. noktalari silindi, yeniden gonderin.",
+                              flush=True)
+                    if not ln.startswith("J,"):
+                        print(ln, flush=True)
+
         if a.komut:
             s.write((a.komut.strip() + "\n").encode())
             for ln in satirlar(s, 1.5):
