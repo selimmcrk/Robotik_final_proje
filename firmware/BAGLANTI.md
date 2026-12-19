@@ -143,6 +143,10 @@ eklemlerde gergi bırakın.
 
 ## 3. Kalibrasyon adımları
 
+> **Varyant P (pot) için ayrıntılı ve güncel yöntem:** [docs/KALIBRASYON_REHBERI.md](../docs/KALIBRASYON_REHBERI.md).
+> Rehberde potları ortalama, doyma taraması, telefon eğim ölçeriyle çok noktalı kazanç ölçümü, `pc/kalib_oku.py` kullanımı ve
+> bir şey değiştiğinde hangi adımın tekrarlanacağı var. Aşağıdaki kısa özet iki varyant için geneldir.
+
 Açı formülü (her eksen): **açı = İŞARET × (ham − ham_sıfır) × KAZANÇ**
 
 ### 3.1 Uzuv boylarını girin

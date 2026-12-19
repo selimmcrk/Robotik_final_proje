@@ -7,6 +7,34 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.5.0] - 2026-12-19 (Fiziksel kol ve kalibrasyon rehberi)
+
+### Durum
+- **Kol fiziksel olarak tamamlandı:** baskı, montaj, kablolama ve lehim bitti, `kol_pot` firmware'i Arduino Uno'da çalışıyor. Projede kalan iş kalibrasyon.
+
+### Eklenenler
+- **`docs/KALIBRASYON_REHBERI.md`:** Varyant P için baştan sona kalibrasyon rehberi.
+  - Adımlar: bağlantı ve gürültü kontrolü, potları kaplinde ortalama, doyma taraması, telefon eğim ölçeri ve kağıt iletki şablonuyla çok noktalı kazanç ve işaret ölçümü, firmware'e yazma, sıfır pozu, uzuv boyları, doğrulama.
+  - Hangi parametrenin neye bağlı olduğu anlatılıyor: kazanç yalnız pota bağlı; ham_sıfır ise kaplin her gevşetildiğinde yeniden alınır.
+  - Bir şey değiştiğinde yalnız hangi adımın tekrarlanacağı, sorun giderme tablosu ve kayıt formu.
+- **`docs/PROJE_DURUMU.md`:** Tamamlananlar, fiziksel kolda ölçülen bulgular, bilinen sorunlar ve sıralı yapılacaklar listesi.
+- **`pc/kalib_oku.py`:** Seri port kalibrasyon yardımcısı.
+  - Ham değer ortalaması ve etiketli kayıt (`--etiket "t2=90"`).
+  - Canlı gösterge (`--canli`), doyma taraması (`--tara`).
+  - Kayıtlardan en küçük kareler ile kazanç, işaret, sıfır tahmini ve doğrusallık hesabı (`--hesapla`); firmware'e yapıştırılacak satırları da üretir.
+  - Tek komut gönderme (`--komut z`).
+
+### Bulunanlar (fiziksel kol, ayrıntı `docs/PROJE_DURUMU.md` §2–3)
+- **Gürültü normal:** Kol dururken açılar ±0.1° oynuyor. Bu ADC'nin son basamağı, arıza değil.
+- **Pitch potları ortalanmadan sıkılmıştı:** Kol dikken omuz 350, dirsek 380, bilek 689 okundu (beklenen ≈ 512). Bu 40–50°'lik kayma, eklem aralığının bir ucunda potun uca dayanmasına yol açıyordu. Yeniden ortalamaya başlandı.
+- **Tasarım eksikliği:** Taban kaplininin set vidalarına tabanda erişim yolu yok. Fiziksel tabana elle bir erişim deliği delindi. CAD'e eklenmesi yapılacaklar listesinde.
+- EEPROM'da potlar ortalanmadan önce alınmış geçersiz bir sıfır kaydı var. Kalibrasyonun Adım 6'sında değiştirilecek.
+
+### Değişenler
+- `README.md`: "Durum ve kalibrasyon" bölümü eklendi. `firmware/BAGLANTI.md` §3 ve `pc/README.md` rehbere yönlendiriyor.
+- `.gitignore`: `pc/kalib_kayit.csv` yerel ölçüm kaydı olarak dışarıda bırakıldı.
+- Firmware ve CAD değişmedi.
+
 ## [1.4.1] - 2026-12-13 (omuz potu montaj notu düzeltmesi)
 
 ### Düzeltilenler

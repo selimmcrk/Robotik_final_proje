@@ -13,6 +13,7 @@ cad/uretec/bin/
 __pycache__/
 *.pyc
 .venv/
+pc/kalib_kayit.csv
 
 # Office gecici dosyalari
 ~*.docx

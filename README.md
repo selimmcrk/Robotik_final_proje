@@ -1,6 +1,6 @@
 # 4 Eksenli Pasif Robot Kol: A–B Mesafe ve Eksen Açısı Ölçümü
 
-**Sürüm 1.4.1**: kalibrasyon belgesinde omuz potunun montaj konumu düzeltildi; 1.4.0 ile Arduino Uno firmware'ine LCD 2004 (I²C) ekran desteği; 1.3.x ile klasör düzeni, sipariş kayıtları ve baskı renkleri. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
+**Sürüm 1.5.0**: kol fiziksel olarak monte edildi ve kablolandı; ayrıntılı [kalibrasyon rehberi](docs/KALIBRASYON_REHBERI.md), kalibrasyon betiği (`pc/kalib_oku.py`) ve [proje durumu / yapılacaklar](docs/PROJE_DURUMU.md) eklendi. 1.4.1 ile omuz potunun montaj konumu düzeltildi; 1.4.0 ile Arduino Uno firmware'ine LCD 2004 (I²C) ekran desteği; 1.3.x ile klasör düzeni, sipariş kayıtları ve baskı renkleri. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
 
 Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket ettirilir. Dört eksenli bir koldur (4R): taban yaw ekseni ve üç paralel pitch ekseni. Her eksende bir açı sensörü var. Kolun ucu koordinat tablasında A noktasından B noktasına götürülür. Mikrodenetleyici iki konum arasındaki farkı hesaplar:
 
@@ -56,6 +56,19 @@ SolidWorks dosyaları elle düzenlenmez, üreteçten üretilir.
    `build.ps1`, SolidWorks interop DLL'lerini kurulum klasöründen kopyalar. Bu DLL'ler lisanslı olduğu için repoda yok.
 4. Ölçü değiştiyse `docs/TASARIM_SPEC.md` ve rapor bölümlerini (`docs/rapor_bolumleri/`) güncelleyin.
 5. `RAPOR.md` bölümler birleştirilerek oluşur. Word sürümü şununla üretilir: `python docs/rapor_bolumleri/md2docx.py RAPOR.md RAPOR.docx` (Word gerekir).
+
+## Durum ve kalibrasyon
+Kol basıldı, monte edildi, kablolandı ve lehimlendi. Projede kalan iş **kalibrasyon**.
+
+* **Nerede kalındı, ne yapılacak:** [docs/PROJE_DURUMU.md](docs/PROJE_DURUMU.md)
+* **Kalibrasyon adım adım:** [docs/KALIBRASYON_REHBERI.md](docs/KALIBRASYON_REHBERI.md)
+  - Potları ortalama, doyma taraması, çok noktalı kazanç ve işaret, sıfır pozu, uzuv boyları, doğrulama.
+  - Bir şey değişince yalnız hangi adımın tekrarlanacağı da rehberde yazıyor.
+* **Yardımcı betik:**
+  ```powershell
+  py -3 pc\kalib_oku.py --port COM10 --canli
+  ```
+  Diğer modlar (`--tara`, `--etiket`, `--hesapla`, `--komut z`) rehberde anlatılıyor.
 
 ## Testler
 ```powershell

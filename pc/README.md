@@ -17,6 +17,8 @@ Tüm ölçüler, formüller ve seri protokol `../docs/TASARIM_SPEC.md` şartname
 | `calisma_alani.py` | Eklem sınırları içinde çalışma alanı taraması, masa yüzeyinde erişim yarıçapı, sensör çözünürlüğü kaynaklı uç hatası |
 | `calisma_alani_sonuc.txt` | `calisma_alani.py` çıktısı |
 | `izleyici.py` | Seri porttan (Arduino/ESP32) gelen veriyi canlı gösteren, A/B/R olaylarını tablo halinde yazdıran ve CSV'ye kaydeden konsol aracı |
+| `kalib_oku.py` | Pot kalibrasyon yardımcısı: ham değer ortalama (`--etiket`), canlı gösterge (`--canli`), doyma taraması (`--tara`), kayıtlardan kazanç/işaret hesabı (`--hesapla`), tek komut (`--komut z`). Kullanım: `../docs/KALIBRASYON_REHBERI.md` |
+| `kalib_kayit.csv` | `kalib_oku.py` varsayılan ölçüm kaydı (yerel, git'e girmez; rehber tarihli ayrı bir dosya önerir) |
 | `olcumler.csv` | `izleyici.py` gerçek ölçüm kayıtları (ilk ölçümde oluşur) |
 | `olcumler_simule.csv` | `--simule` modundaki sahte ölçümler (gerçek kayıtlarla karışmasın diye ayrı) |
 
