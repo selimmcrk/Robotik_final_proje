@@ -1,13 +1,13 @@
 # 4 Eksenli Pasif Robot Kol ile Koordinat Tablasında Mesafe ve Eksen Açısı Ölçümü
 
 <!-- KAPAK
-Üniversite: [[Üniversite adı]]
-Fakülte / Bölüm: [[Fakülte adı]], Elektrik-Elektronik Mühendisliği Bölümü
-Ders: Robotik [[(ders kodu)]], 4. sınıf final projesi
-Dönem: [[Akademik yıl ve dönem]]
-Öğretim elemanı: [[Unvanı, adı ve soyadı]]
+Üniversite: Balıkesir Üniversitesi
+Fakülte / Bölüm: Mühendislik Fakültesi, Elektrik-Elektronik Mühendisliği Bölümü
+Ders: EEE4165 Robotik, 4. sınıf final projesi
+Dönem: 2026–2027 Güz
+Öğretim elemanı: Dr. Öğr. Üyesi Davut Akdaş
 Hazırlayan: 12 kişilik proje grubu (öğrenci listesi puan tablosundadır)
-Teslim tarihi: [[Teslim tarihi]]
+Teslim tarihi: …… / …… / …………
 Proje deposu: github.com/selimmcrk/Robotik_final_proje
 -->
 
@@ -128,7 +128,7 @@ Model elle çizilmedi. Bütün ölçüleri içeren bir C# programı SolidWorks'�
 
 ### 4.2 Elektronik kutusu
 
-Kart, pil yuvası ve ekran için ayrı bir kutu tasarlandı (175 × 120 × 60,5 mm). Ekran, açma-kapama anahtarı ve SIFIRLA düğmesi kapaktadır. USB girişi yan duvarda olduğu için program, kutu açılmadan yüklenebilir.
+Kart, pil yuvası ve ekran için ayrı bir kutu tasarlandı (175 × 120 × 60,5 mm). Ekran, açma-kapama anahtarı ve düğmeler kapaktadır. USB girişi yan duvarda olduğu için program, kutu açılmadan yüklenebilir.
 
 ![Elektronik kutusu: kapalı, kapak açık ve üstten iç yerleşim (SolidWorks modeli)](gorseller/kesit_Kutu_Uno_izometrik.png|gorseller/kesit_Kutu_kapak_acik.png|gorseller/kesit_Kutu_Uno_ust.png){id=kutu h=4.15}
 
@@ -144,12 +144,12 @@ Malzeme olarak PLA+ seçildi. Ölçüm kolunda en önemli özellik rijitliktir, 
 | Gövde / kolon | 1 | Kırmızı | Dönen tabla, kolon ve omuz çatalı |
 | Kol-1 | 1 | Kırmızı | Omuz–dirsek arası, 160 mm |
 | Kol-2 | 1 | Kırmızı | Dirsek–bilek arası, 140 mm |
-| Uç efektör | 1 | Kırmızı | Ölçüm ucu ve KAYDET düğmesi |
+| Uç efektör | 1 | Kırmızı | Kolun ucu, ölçüm noktası |
 | Mil burcu | 1 | Siyah | Taban rulmanları arasındaki ara parça |
 | Potansiyometre braketi | 5 | Siyah | Eksen başına 1, artı 1 yedek |
 | Ara pul | 8 | Siyah | Mafsal başına 2, artı 2 yedek |
 | Tabla pulu | 2 | Siyah | Taban ile dönen tabla arası; 1 yedek |
-| Kutu gövdesi ve kapağı | 1 + 1 | Siyah / kırmızı | Elektronik kutusu |
+| Kutu gövdesi ve kapağı | 1 + 1 | Siyah | Elektronik kutusu (kapak tasarımda kırmızıydı) |
 | Kablo kanalı kapakları | 2 | Siyah | Kutu içi kablo düzeni |
 
 Kol parçaları için tahmini filament miktarı 450–475 g, baskı süresi yaklaşık 30 saattir. Bu değerler hesapla bulunmuştur; gerçek tüketim kaydedilmemiştir.
@@ -201,8 +201,8 @@ Potansiyometrelerin iki dış ucu kartın 5 V ve GND uçlarına, orta uçları a
 | Omuz potansiyometresi | A1 | Dış uçlar 5 V ve GND |
 | Dirsek potansiyometresi | A2 | Dış uçlar 5 V ve GND |
 | Bilek potansiyometresi | A3 | Dış uçlar 5 V ve GND |
-| KAYDET düğmesi | D2 – GND | Uç efektörde; kartın iç direnci kullanılır |
-| SIFIRLA düğmesi | D3 – GND | 3 saniye basılı tutulunca sıfırlar |
+| KAYDET düğmesi | D2 – GND | Kutunun kapağında; A ve B noktalarını kaydeder |
+| SIFIRLA düğmesi | D3 – GND | Kutunun kapağında; 3 saniye basılı tutulunca sıfırlar |
 | LCD ekran (I²C) | A4 (SDA), A5 (SCL) | Beslemesi 5 V |
 
 Kart bilgisayardan USB ile beslenebilir. Bilgisayarsız kullanım için tasarımda iki adet 18650 pil öngörülmüştür.
@@ -227,6 +227,10 @@ X  175.7  Y  101.4      dz  -20.1 (mm)          d3    5.0 d4    0.0
 Z  159.9 AB  123.4mm    KAYDET: yeni A          KAYDET: yeni A
 ```
 
+{sekil:ekran} cihazı çalışırken gösterir. Ekrandaki açılar (T1 = 14,5°, T2 = 35,6°, T3 = 117,9°, T4 = −7,0°) §3.2'deki formüllere konduğunda uç noktası (−193,4; −50,0; 138,1) mm bulunur. Ekrandaki x, y ve z değerleri bununla 1 mm içinde aynıdır. Bu, kartın hesabı doğru yaptığını gösterir. Açıların gerçeğe uygunluğu ayrı bir konudur ve §9'da ele alınır.
+
+![Elektronik kutusu çalışırken: ekranda açılar ve uç konumu, sağda düğmeler, altta açma-kapama anahtarı](../../docs/fotograflar/kutu_ekran.jpg){id=ekran w=6.4}
+
 - **Kalibrasyon bellekte tutulur:** Sıfır, kazanç ve işaret değerleri kartın kalıcı belleğine (EEPROM) yazılır. Program yeniden yüklenmeden seri komutla değiştirilebilir.
 - **Uyarı:** Bir potansiyometre sonuna dayanırsa ekranda o açının yanında `!` çıkar.
 - **Bilgisayar tarafı:** Aynı veriler USB üzerinden de gönderilir. Python betikleri canlı izleme, dosyaya kayıt ve kalibrasyon için kullanılır.
@@ -242,10 +246,16 @@ Montaj sırası, tasarım belgesinde aşağıdan yukarıya şöyle belirlendi:
 4. Kaplinler millere, potansiyometreler braketlere bağlanır.
 5. Dört potansiyometre, iki düğme ve LCD ekran karta bağlanır.
 
-Mekanik montaj, kablolama ve lehim 19 Aralık 2026 itibarıyla bitmişti. Montajda tasarımdan iki noktada ayrılındı:
+Mekanik montaj, kablolama ve lehim 19 Aralık 2026 itibarıyla bitmişti. Taban ahşap bir levhaya vidalandı; elektronik kutusu da aynı levhanın üzerindedir ({sekil:foto}).
+
+![Üretilen kol: solda dimdik (sıfırlama konumu), sağda katlanmış. Arka plandaki ilgisiz ayrıntılar bulanıklaştırılmıştır.](../../docs/fotograflar/kol_dik.jpg|../../docs/fotograflar/kol_katli.jpg){id=foto h=7.8}
+
+Uygulamada tasarımdan dört noktada ayrılındı:
 
 - **Taban erişim deliği:** Taban kaplininin sıkma vidalarına ulaşılamadığı için tabanın yan duvarına elle bir delik açıldı.
 - **Uç pimi:** 30 mm'lik çelik uç pimi takılmadı; ölçüm plastik uçla yapılıyor. Bilek ekseninden uca olan uzaklık cetvelle 80 mm ölçüldü ve programa bu değer girildi.
+- **KAYDET düğmesi:** Tasarımda uç efektördeydi; uygulamada kutunun kapağına, SIFIRLA düğmesinin yanına kondu. Uç efektördeki düğme deliği boştur.
+- **Kutu kapağı:** Tasarımda kırmızı olan kapak siyah basıldı.
 
 ## 9. Kalibrasyon ve doğrulama
 
@@ -366,7 +376,7 @@ Bu karşılaştırma üretici verilerine ve hesaba dayanır; iki sensör aynı k
 1. **Mesafe doğrulamasını bitirmek:** 100 mm ve 200 mm aralıkları, kol farklı konumlardayken en az beşer kez ölçmek; ortalamayı ve en büyük hatayı kaydetmek.
 2. **Uzuv boylarını ölçmek:** L1, L2 ve L3'ü kumpasla ölçüp programa girmek.
 3. **Uç pimini takmak:** Sivri çelik uç, noktaya plastik uçtan daha belirgin basar. Takılınca L4 = 90 mm yapılmalıdır.
-4. **Tabanı masaya sabitlemek** ve ölçüm kâğıdını bantlamak. Böylece kayma olasılığı ortadan kalkar.
+4. **Levhayı ve ölçüm kâğıdını sabitlemek:** Kol ahşap levhaya vidalıdır, ama levha ile kâğıt birbirine göre kayabilir. İkisi de masaya sabitlenirse bu olasılık ortadan kalkar.
 
 **Yeniden tasarlansaydı:**
 

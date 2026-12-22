@@ -25,6 +25,7 @@ from docx.shared import Cm, Pt, RGBColor
 from PIL import Image
 
 BURADA = os.path.dirname(os.path.abspath(__file__))
+KOK = os.path.dirname(os.path.dirname(BURADA))
 KAYNAK = os.path.join(BURADA, "TESLIM_RAPORU.md")
 DOCX = os.path.join(os.path.dirname(BURADA), "Robotik_Final_Raporu.docx")
 PDF = DOCX[:-5] + ".pdf"
@@ -221,7 +222,7 @@ def kapak(d, baslik, satirlar):
     r = p.add_run(baslik); r.font.size = Pt(23); r.bold = True; r.font.color.rgb = SIYAH
     p = d.add_paragraph(); p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.paragraph_format.space_before = Pt(18); p.paragraph_format.space_after = Pt(18)
-    p.add_run().add_picture(os.path.join(BURADA, "gorseller", "kesit_Pot_izometrik.png"), height=Cm(8.6))
+    p.add_run().add_picture(os.path.join(KOK, "docs", "fotograflar", "kol_genel.jpg"), height=Cm(9.4))
     t = d.add_table(rows=len(b), cols=2); t.alignment = WD_TABLE_ALIGNMENT.CENTER; t.autofit = False
     for i, (k, v) in enumerate(b.items()):
         for j, (m, w) in enumerate(((k, 4.2), (v, 10.6))):
