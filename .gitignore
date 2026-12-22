@@ -26,3 +26,8 @@ build/
 Thumbs.db
 desktop.ini
 pc/komutlar.txt
+
+# Kisisel veri: doldurulmus puan tablolari yuklenmez, yalniz bos sablon repoda durur
+**/Puan_Tablosu*
+!teslim/Puan_Tablosu_BOS.xlsx
+!teslim/kaynak/puan_tablosu_uret.py
