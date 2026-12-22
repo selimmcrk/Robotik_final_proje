@@ -1,13 +1,13 @@
 # 4 Eksenli Pasif Robot Kol
 
-Robotik dersi (Elektrik-Elektronik Mühendisliği, 4. sınıf) final projesi.
+Balıkesir Üniversitesi, Elektrik-Elektronik Mühendisliği, EEE4165 Robotik dersi final projesi (2026–2027 Güz).
 
 Bu kolun motoru yoktur; elle hareket ettirilir. Ucu A noktasından B noktasına götürülür. Her eksendeki potansiyometre açıyı ölçer, Arduino Uno da şunları hesaplayıp LCD ekranda gösterir:
 
 - A ile B arasındaki mesafe ve Δx, Δy, Δz bileşenleri,
 - her eksenin A'dan B'ye kaç derece döndüğü.
 
-![Kolun SolidWorks montajı](cad/montaj/gorsel_Pot_izometrik.png)
+![Kolun fotoğrafı: kırmızı uzuvlar, siyah taban ve yanında ekranlı elektronik kutusu](docs/fotograflar/kol_genel.jpg)
 
 ## Sonuç ne?
 
@@ -59,7 +59,7 @@ Tasarım belgelerinde omuz açısı yataydan ölçülür: θ2 = ekrandaki T2 + 9
 | `firmware/` | Arduino programı (`kol_pot`), AS5600 seçeneğinin programı (`kol_as5600`), bağlantılar |
 | `pc/` | Kinematik hesabı, seri port izleyici ve kalibrasyon betiği |
 | `siparis/` | Alınan parçalar, ödenen tutarlar, baskıya gönderilen dosyalar |
-| `docs/` | Projenin hikâyesi, durum, kalibrasyon, şartname, piyasa araştırması, ders notu |
+| `docs/` | Projenin hikâyesi, durum, kalibrasyon, şartname, piyasa araştırması, ders notu, fotoğraflar |
 
 ## Geliştirmek isteyenler için
 

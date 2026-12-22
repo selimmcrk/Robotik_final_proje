@@ -1,6 +1,6 @@
 # Proje Durumu ve Yapılacaklar
 
-Son güncelleme: **2026-12-23** (sürüm 1.8.0)
+Son güncelleme: **2026-12-23** (sürüm 1.8.1)
 
 Projeyi devralan biri için özet: neler bitti, fiziksel kolda neler bulundu, sırada ne var.
 Projenin baştan sona öyküsü [PROJE_HIKAYESI.md](PROJE_HIKAYESI.md) dosyasında. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) dosyasında.
@@ -31,6 +31,10 @@ Projenin baştan sona öyküsü [PROJE_HIKAYESI.md](PROJE_HIKAYESI.md) dosyasın
 | Kalibrasyon yardımcı betiği | Bitti (1.5.0) | `pc/kalib_oku.py` |
 | **Yazılımsal kalibrasyon firmware'i** (seri komutla sıfır/kazanç/işaret, EEPROM; uca dayanma uyarısı), karta yüklü | **Bitti (1.6.0)** | `firmware/kol_pot/` |
 | **Kalibrasyon: dört eksen** | **Bitti** (2026-12-22, §2.7); mesafe doğrulaması kaldı | `docs/KALIBRASYON_REHBERI.md` |
+
+**Tasarımdan farklar (fotoğraflarla görüldü, [fotograflar/](fotograflar/)):** KAYDET düğmesi uç efektörde değil, kutu kapağında SIFIRLA'nın yanında; kutu kapağı kırmızı yerine siyah; taban ahşap bir levhaya vidalı.
+
+**Kartın hesabı kontrol edildi:** Fotoğraftaki T1 = 14.5, T2 = 35.6, T3 = 117.9, T4 = −7.0 için formül (−193.4; −50.0; 138.1) verir, ekran bununla 1 mm içinde aynı. Bu yalnız hesabı doğrular, açıların doğruluğunu değil.
 
 Projede kalan tek büyük iş mesafe doğrulaması (§4, madde 1–2).
 

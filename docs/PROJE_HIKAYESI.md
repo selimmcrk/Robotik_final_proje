@@ -6,6 +6,8 @@ Bu belge projeyi hiç bilmeyen biri için yazıldı. Ne yaptığımızı, nerede
 
 **Bugünkü durum:** Kol çalışıyor ve dört ekseni kalibre edildi. Mesafeyi ise olduğundan kısa ölçüyor: 100 mm yerine yaklaşık 95 mm. Hedef ±3 mm idi, henüz tutmadı.
 
+![Kolun bitmiş hâli](fotograflar/kol_genel.jpg)
+
 | Aşama | Tarih (2026) | Sürümler |
 |---|---|---|
 | [1. Tasarım](#1-tasarım) | 23 Kasım – 2 Aralık | [v1.0.0](https://github.com/selimmcrk/Robotik_final_proje/releases/tag/v1.0.0) – [v1.2.2](https://github.com/selimmcrk/Robotik_final_proje/releases/tag/v1.2.2) |
@@ -49,7 +51,11 @@ Bu belge projeyi hiç bilmeyen biri için yazıldı. Ne yaptığımızı, nerede
 
 ## 3. Baskı ve montaj
 
-**Ne yaptık?** 13 çeşit parça baskıya gönderildi: masaya oturan kısım siyah, dönen kısımlar kırmızı ([liste](../siparis/baski/)). Montaj, kablolama ve lehim 19 Aralık'ta bitmişti.
+**Ne yaptık?** 13 çeşit parça baskıya gönderildi: masaya oturan kısım siyah, dönen kısımlar kırmızı ([liste](../siparis/baski/)). Montaj, kablolama ve lehim 19 Aralık'ta bitmişti. Kol ahşap bir levhaya vidalandı, elektronik kutusu da yanına kondu.
+
+![Kol katlanmış durumda, ekran çalışıyor](fotograflar/kol_katli.jpg)
+
+**Tasarımdan farklar:** KAYDET düğmesi kolun ucunda değil, kutunun kapağında. Kutu kapağı kırmızı değil, siyah basıldı.
 
 **Hatalar ve çözümler**
 

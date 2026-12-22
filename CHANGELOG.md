@@ -7,6 +7,16 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.8.1] - 2026-12-23 (Fotoğraflar ve okul bilgileri)
+
+### Eklenenler
+- **Fotoğraflar** (`docs/fotograflar/`): bitmiş kol, dik ve katlanmış konum, çalışan ekran. Raporda, README'de ve proje hikâyesinde kullanıldı. Arka plandaki ilgisiz ayrıntılar bulanıklaştırıldı.
+- Rapor kapağına ve puan tablosuna üniversite, bölüm, ders kodu (EEE4165), dönem ve öğretim elemanı yazıldı. Teslim tarihi boş.
+
+### Düzeltilenler
+- **Rapor gerçek kola göre düzeltildi:** KAYDET düğmesi uç efektörde değil kutu kapağında; kutu kapağı siyah; taban ahşap levhaya vidalı.
+- Ekrandaki uç konumu, fotoğraftaki açılarla formülden yeniden hesaplandı: 1 mm içinde aynı.
+
 ## [1.8.0] - 2026-12-23 (Teslim raporu ve puan tablosu)
 
 ### Eklenenler
