@@ -7,6 +7,22 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.8.0] - 2026-12-23 (Teslim raporu ve puan tablosu)
+
+### Eklenenler
+- **Final raporu** (`teslim/Robotik_Final_Raporu.docx` ve `.pdf`, 15 sayfa): amaç, kinematik, tasarım, maliyet, elektronik, yazılım, kalibrasyon, hata analizi, sorunlar ve iyileştirmeler. Kaynak metin ve üretici betik `teslim/kaynak/` içinde. `RAPOR.md` ayrıntılı teknik kaynak olarak kaldı.
+- **Puan tablosu** (`teslim/Puan_Tablosu_BOS.xlsx`): tek sayfa A4, 12 öğrencilik boş şablon. Doldurulmuş kopyalar kişisel veri içerdiği için `.gitignore` ile dışarıda tutulur.
+- **`docs/PROJE_HIKAYESI.md`:** Projeyi bilmeyenler için tarih sırasıyla ne yapıldı, nerede hata yapıldı, nasıl çözüldü, ne daha iyi olabilirdi.
+
+### Değişenler
+- **`README.md` baştan düzenlendi:** kısa tanıtım, güncel sonuç, "nereden okumalı" tablosu.
+- `docs/PROJE_DURUMU.md`: omuz açısının 22 Aralık ölçüm hatasındaki payı hesapla eklendi (§2.7).
+
+### Bilinen
+- Mesafe doğrulaması hâlâ bitmedi (100 mm → yaklaşık 95 mm). Rapor bunu açıkça yazar.
+- Raporun kapağında ve puan tablosunda üniversite, fakülte, ders kodu, dönem ve öğretim elemanı alanları boştur (sarı).
+- Firmware ve CAD değişmedi. Testler: firmware 237/237, kinematik 22/22.
+
 ## [1.7.0] - 2026-12-22 (Kol dimdikken dört açı da 0)
 
 ### Değişenler
