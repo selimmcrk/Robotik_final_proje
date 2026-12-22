@@ -1,6 +1,6 @@
 # Proje Durumu ve Yapılacaklar
 
-Son güncelleme: **2026-12-23** (sürüm 1.8.1)
+Son güncelleme: **2026-12-23** (sürüm 1.8.2)
 
 Projeyi devralan biri için özet: neler bitti, fiziksel kolda neler bulundu, sırada ne var.
 Projenin baştan sona öyküsü [PROJE_HIKAYESI.md](PROJE_HIKAYESI.md) dosyasında. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) dosyasında.
@@ -213,6 +213,11 @@ v1.6.0'dan beri bu yalnız potun uca dayanmaması için önemli; ham_sıfır yaz
 * **Düzeldiğini anlama testi:** Tabanı ileri → 90° → ileri çevirin; ham değer başlangıçtakine ±2 adım içinde dönmeli.
   `p1=0` / `p1=90` sonucu 0.25–0.30 °/adım çıkmalı.
 
+### 3.4 Mekanik: kolon omuz çatalının altında çatladı, yapıştırıldı
+* **Neden (proje sahibinin anlatımı, 2026-12-23):** Montajda fiberli M8 somun cıvataya zor geçti; zorlanırken kolon çatladı ve yapıştırıcıyla (UHU) onarıldı.
+* **Etkisi (hesap):** Kalıcı eğiklik sıfırlamada büyük ölçüde telafi edilir. Yük altında esneme telafi edilmez, çünkü pot yalnız çatal ile Kol-1 arasını ölçer. Kolon 40 mm geniş olduğundan 1° eğilme kenarda 0.7 mm, 2.6° eğilme 1.8 mm açılma demektir. Bu nedenle farkın bir bölümünü açıklayabilir, tamamını açıklaması beklenmez.
+* **Test (yapılmadı):** Telefonu kolonun çatlağın üstünde kalan yan yüzüne dayayın, Kol-1 öne yatayken ucu hafifçe yukarı itip bırakın. Telefondaki açı 0.3°'den fazla değişiyorsa onarım esniyor demektir; yeniden yapıştırın ya da parçayı yeniden basın.
+
 ---
 
 ## 4. Yapılacaklar (sırayla)
@@ -224,6 +229,7 @@ Ayrıntılar [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) içinde, adım num
 - [x] Potlar sökülüp takıldıktan sonra dört eksen yeniden kalibre edildi (2.7).
 - [x] Kol dimdikken SIFIRLA ile sıfırlandı, kol gezdirilip geri getirildi: dört açı da 0'a yakın (kullanıcı gözlemi, 2026-12-23). Kaplinlerde kayma görülmedi.
 - [ ] **1. A–B doğrulaması** (Adım 6): 100 ve 200 mm, farklı pozlarda. Hedef ±3 / ±5 mm. Üç işaret testinde hata ≈ %3.4 idi.
+- [ ] **Kolondaki onarımın esneyip esnemediğini dene** (3.4). A–B doğrulamasından önce yapın, 2 dakika sürer.
 - [ ] **2. L1, L2, L3'ü ölç** (Adım 5). Doğrulama hatası büyükse önce bu.
 - [ ] 7. (İsteğe bağlı) LCD'de ±0.1° titremeyi gizlemek için firmware'e küçük bir ölü bant ya da histerezis ekle.
 - [ ] 8. (İsteğe bağlı) Taban potunu erişim deliğinden yeniden ortalayarak tabanın tam ±140° aralığını kullanılabilir yap.

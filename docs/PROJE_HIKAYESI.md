@@ -62,11 +62,12 @@ Bu belge projeyi hiç bilmeyen biri için yazıldı. Ne yaptığımızı, nerede
 | Hata | Çözüm |
 |---|---|
 | Taban kaplininin vidalarına alyan girmiyordu | Tabanın yan duvarına elle delik açıldı. **Bu delik CAD dosyalarında hâlâ yok** |
+| Fiberli somun M8 cıvataya zor geçti; zorlarken kolon omuzun hemen altından çatladı | Çatlak yapıştırıldı. Ölçüme etkisi henüz denenmedi |
 | Belgede omuz potansiyometresinin yanlış konumda ortalanması yazıyordu | 13 Aralık'ta düzeltildi: omuz, kol **dikken** ortalanır (v1.4.1) |
 | Potansiyometreler ortalanmadan sıkıldı, 39–52° kaymışlardı | Yeniden ortalama denendi ama vida sıkılırken mil hep kaydı. Ayar yazılıma taşındı (4. aşama) |
 | Çelik uç pimi takılmadı | Uç boyu yeniden ölçüldü (80 mm) ve programa girildi |
 
-**Daha iyisi:** Bütün kolu basmadan önce tek bir mafsalı basıp denemeliydik. Vida erişimi ve kaplin sorunu o denemede ortaya çıkardı.
+**Daha iyisi:** Bütün kolu basmadan önce tek bir mafsalı basıp denemeliydik. Vida erişimi, kaplin ve zor geçen somun sorunu o denemede ortaya çıkardı. Fiberli somunu da önce parça dışında cıvataya alıştırmalıydık.
 
 ## 4. Arduino programı
 

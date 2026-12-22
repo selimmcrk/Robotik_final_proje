@@ -330,9 +330,12 @@ Tablodaki değerler en kötü durumdur ve tasarım ölçüsüyle (L4 = 90 mm) he
 **En güçlü ipucu omuz açısıdır.** Uç masaya dayalıyken telefon Kol-1 için −1°, kart ise −3,6° gösterdi. O konumda kaydedilen iki ham okumayla hesap yinelenip omuz açısı −1° alındığında uzaklık 231–233 mm'den 241–242 mm'ye (gerçek 240), yükseklik yaklaşık −10 mm'den 0–1 mm'ye (gerçek 0) gelmektedir. Yani o testteki hatanın büyük bölümünü tek başına omuz açısı açıklayabilir. Ancak daha sonra uygulanan +1,8°'lik omuz düzeltmesi 100 mm ölçümünü iyileştirmedi. Bu nedenle neden **kesinleşmiş değildir**. Araştırılması gereken olasılıklar şunlardır:
 
 - Uç masaya bastırıldığında mafsal boşluğu ya da uzuvların esnemesi,
+- Kolonun omuz altındaki yapıştırılmış çatlağın yük altında esnemesi (aşağıda),
 - L1, L2 ve L3'ün baskıdan sonra ölçülmemiş olması (programda tasarım değerleri kullanılıyor),
 - Telefonla yapılan açı ölçümünün kendi hatası,
 - Ölçüm sırasında kâğıdın kayması ya da ucun işarete tam değmemesi.
+
+**Kolondaki çatlak ne kadar etkiler?** Çatlak kalıcı bir eğiklik bıraktıysa bunun etkisi küçüktür: sıfırlama Kol-1 gerçekten dikken yapıldığı için eğiklik sıfır değerinin içinde kalır. Asıl etki, çatlak yük altında açılıp kapanırsa ortaya çıkar, çünkü potansiyometre çatalın eğildiğini göremez. Kolon burada 40 mm geniştir; 1° eğilme bir kenarda 0,7 mm, 2,6° eğilme 1,8 mm açılma demektir. Bu kadar açılma gözle görülürdü. Bu yüzden çatlak farkın bir bölümünü açıklayabilir, tamamını açıklaması beklenmez. Ölçülerek denenmemiştir.
 
 ## 10. Karşılaşılan sorunlar ve çözümleri
 
@@ -343,6 +346,7 @@ Tablodaki değerler en kötü durumdur ve tasarım ölçüsüyle (L4 = 90 mm) he
 | Sorun | Nedeni | Çözüm | Çıkarılan ders |
 |---|---|---|---|
 | Taban kaplininin vidalarına ulaşılamadı | Kaplin dar bir boşlukta kalıyordu; çizimde erişim deliği yoktu | Yan duvara elle delik açıldı | Tasarımda yalnız parçanın sığdığı değil, aletin girip giremediği de denetlenmeli |
+| Kolon, omuz çatalının altında çatladı | Fiberli somun M8 cıvataya zor geçiyordu; sıkılırken parçaya fazla kuvvet bindi | Çatlak yapıştırıldı | Fiberli somun önce parça dışında alıştırılmalı, iki anahtarla sıkılmalı |
 | Potansiyometreler sona dayanıyordu | Miller ortalanmadan sıkılmıştı; sapma 39–52° idi | Kalibrasyon yazılıma taşındı | Montajdan önce her sensörün orta konumu işaretlenmeli |
 | Fiziksel ortalama tutmadı | Vida sıkılırken mil her seferinde kayıyordu | Sıfır, kazanç ve işaret seri komutla ölçülüp belleğe yazılıyor | Mekanikte zor olan ayar yazılımda kolay olabilir |
 | Taban kaplini kaydı (20 Aralık) | Mil kapline tam oturmuyordu; 90° dönüşte potansiyometre yalnız 57° döndü | Potansiyometreler sökülüp yeniden takıldı; program makul olmayan kazancı artık reddediyor | Ölçüm sonucunun fiziksel olarak mümkün olup olmadığı denetlenmeli |
@@ -380,6 +384,7 @@ Bu karşılaştırma üretici verilerine ve hesaba dayanır; iki sensör aynı k
 
 **Yeniden tasarlansaydı:**
 
+- **Omuz çatalının dibi güçlendirilirdi.** Kolonun çatladığı köşe kalınlaştırılır ve kavis verilirdi.
 - **Tabana erişim deliği eklenirdi.** Fiziksel parçadaki delik henüz SolidWorks modelinde yoktur.
 - **Potansiyometre mili kapline daha derin girerdi.** Bugünkü tasarımda yaklaşık 7,5 mm girmektedir. 20 mm milli potansiyometre bunu 12,5 mm'ye çıkarır ve kaymayı zorlaştırır.
 - **Açı ölçümü için dayama yüzeyleri olurdu.** Uzuvlara 0° ve 90° için pim deliği konursa kalibrasyonda telefon gerekmez.

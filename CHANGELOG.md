@@ -7,6 +7,12 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.8.2] - 2026-12-23 (Kolondaki çatlak belgelere eklendi)
+
+### Eklenenler
+- Montajda fiberli somun zorlanırken kolonun omuz altından çatladığı ve yapıştırıldığı rapora, proje hikâyesine ve duruma (§3.4) yazıldı.
+- Çatlağın omuz açısına etkisi hesaplandı: 1° eğilme kenarda 0.7 mm açılma demektir. Farkın bir bölümünü açıklayabilir; ölçülerek denenmedi. Deneme adımı yapılacaklara eklendi.
+
 ## [1.8.1] - 2026-12-23 (Fotoğraflar ve okul bilgileri)
 
 ### Eklenenler
