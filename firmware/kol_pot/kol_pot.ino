@@ -94,7 +94,7 @@
 const float L1 = 200.0f;   // Masa yüzeyi -> omuz ekseni yüksekliği
 const float L2 = 160.0f;   // Omuz ekseni -> dirsek ekseni
 const float L3 = 140.0f;   // Dirsek ekseni -> bilek ekseni
-const float L4 = 90.0f;    // Bilek ekseni -> uç nokta (A/B ölçüm ucu)
+const float L4 = 80.0f;    // Bilek ekseni -> plastik uç (cetvelle; uç pimi takılı DEĞİL, pim takılırsa 90)
 
 // ======================= PİNLER ==========================================
 const uint8_t POT_PIN[4]   = {A0, A1, A2, A3};  // θ1 taban, θ2 omuz, θ3 dirsek, θ4 bilek
@@ -458,9 +458,33 @@ void ekranIcerigiKur(unsigned long simdi) {
   }
 }
 
+#if LCD_KULLAN
+bool          lcdKoptu = false;    // çalışırken I2C hattı takıldı, yeniden denenecek
+unsigned long sonLcdDeneme = 0;
+
+// Uno, LCD'ye yazarken resetlenirse PCF8574 SDA'yı LOW'da tutabilir ve Wire sonsuza kadar
+// bekler. SCL'ye en çok 9 darbe + STOP göndermek hattı serbest bırakır.
+void i2cHattiniKurtar() {
+  pinMode(SDA, INPUT_PULLUP);
+  pinMode(SCL, INPUT_PULLUP);
+  delayMicroseconds(10);
+  for (uint8_t i = 0; i < 9 && digitalRead(SDA) == LOW; i++) {
+    digitalWrite(SCL, LOW); pinMode(SCL, OUTPUT); delayMicroseconds(10);
+    pinMode(SCL, INPUT_PULLUP);                   delayMicroseconds(10);
+  }
+  digitalWrite(SDA, LOW); pinMode(SDA, OUTPUT);   delayMicroseconds(10);
+  pinMode(SDA, INPUT_PULLUP);                     delayMicroseconds(10);
+}
+#endif
+
 void lcdBaslat() {
 #if LCD_KULLAN
+  i2cHattiniKurtar();
   Wire.begin();
+#if defined(ARDUINO_ARCH_AVR)   // setWireTimeout: AVR Wire kutuphanesi
+  Wire.setWireTimeout(5000, true);   // hat takılırsa 5 ms sonra vazgeç, ölçüm sürsün
+  Wire.clearWireTimeoutFlag();
+#endif
   for (uint8_t i = 0; i < 2 && lcd == NULL; i++) {
     Wire.beginTransmission(LCD_ADRES[i]);
     if (Wire.endTransmission() == 0) lcd = (LCD_ADRES[i] == 0x27) ? &lcd27 : &lcd3F;
@@ -482,6 +506,17 @@ void lcdBaslat() {
 // Her çağrıda en fazla bir yarım satır (10 karakter) yazar; değişmeyen parçaları atlar.
 void lcdGuncelle(unsigned long simdi) {
 #if LCD_KULLAN
+#if defined(ARDUINO_ARCH_AVR)   // setWireTimeout: AVR Wire kutuphanesi
+  if (lcd != NULL && Wire.getWireTimeoutFlag()) {   // ekran hattı koptu: ölçümü yavaşlatma
+    lcd = NULL; lcdKoptu = true; sonLcdDeneme = simdi;
+    Serial.println(F("# UYARI: LCD hatti takildi, olcum suruyor; 5 s'de bir yeniden denenecek."));
+  }
+  if (lcdKoptu && (simdi - sonLcdDeneme) >= 5000) {
+    sonLcdDeneme = simdi;
+    lcdBaslat();
+    if (lcd != NULL) lcdKoptu = false;
+  }
+#endif
   if (lcd == NULL || (simdi - sonLcdYazim) < LCD_PARCA_MS) return;
   sonLcdYazim = simdi;
   for (uint8_t deneme = 0; deneme < 8; deneme++) {

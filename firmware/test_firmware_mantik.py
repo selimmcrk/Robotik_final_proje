@@ -539,8 +539,10 @@ def test_pinler():
                 re.search(r"\| %d \| SD%d \| SC%d \|" % (k, k, k), bag) is not None)
     for yol in (POT_INO, AS_INO):
         s = oku(yol)
-        kontrol(os.path.basename(yol) + " L1..L4 = 200/160/140/90",
-                all(re.search(r"L%d = %s\.0f?;" % (i + 1, v), s) for i, v in enumerate(("200", "160", "140", "90"))))
+        # Pot kolu uç pimi olmadan monte edildi: L4 = 80 (ölçülen). Tasarım değeri 90 (pimli).
+        l4 = "80" if yol == POT_INO else "90"
+        kontrol(os.path.basename(yol) + " L1..L4 = 200/160/140/" + l4,
+                all(re.search(r"L%d = %s\.0f?;" % (i + 1, v), s) for i, v in enumerate(("200", "160", "140", l4))))
 
 
 def test_lcd():
