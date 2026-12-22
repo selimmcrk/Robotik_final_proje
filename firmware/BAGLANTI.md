@@ -145,7 +145,8 @@ eklemlerde gergi bırakın.
 
 > **Varyant P (pot), firmware v1.6.0 ve sonrası: kalibrasyon yazılımla, seri komutlarla yapılır.**
 > Ayrıntılı yöntem: [docs/KALIBRASYON_REHBERI.md](../docs/KALIBRASYON_REHBERI.md).
-> * Komutlar: `sN=A` tek eksen sıfırı (ör. kol dikken `s1=0 s2=90 s3=0 s4=0`), `pN=A` iki nokta kazanç ve işaret, `kN=G`, `iN=±1`, `v=1`.
+> * Komutlar: `sN=A` tek eksen sıfırı (ör. kol dikken `s1=0 s2=0 s3=0 s4=0`), `pN=A` iki nokta kazanç ve işaret, `kN=G`, `iN=±1`, `v=1`.
+> * v1.7.0'dan beri **T2 kol dikken 0**, öne yatayken −90'dır. Kol dimdikken SIFIRLA'ya 3 s basmak dört ekseni sıfırlar. Bu belgedeki θ2 tanımı ve örnek çıktı eski (yataydan) tanımladır: θ2 = T2 + 90.
 > * Değerler EEPROM'a yazılır. Kodda `KAZANC[]` ya da `ISARET[]` düzenleyip yeniden yüklemek gerekmez.
 > * Potun kaplinde tam ortada olması gerekmez; tek şart, çalışma aralığında uca dayanmaması.
 >

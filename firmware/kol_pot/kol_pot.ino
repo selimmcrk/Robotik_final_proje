@@ -46,16 +46,16 @@
   SERİ KOMUTLAR (Seri Monitör, 115200 baud)
     Tek harfli komutlar (satır sonu gerekmez):
       r : ham ADC, ham_sıfır, kazanç ve işaret değerlerini yazdır
-      z : sıfır pozu kalibrasyonu, 4 eksen birden, kol tamamen yatay ve ileri
+      z : sıfır pozu kalibrasyonu, 4 eksen birden, kol DİMDİK yukarı, taban ileri
           (SIFIRLA butonunu 3 s basılı tutmakla aynı)
       a : butonsuz A kaydı
       b : butonsuz B kaydı (önce A kaydedilmiş olmalı)
       h : yardım
     Yazılımsal kalibrasyon komutları (n = eksen 1..4; boşlukla birden çok komut
-    yazılabilir, ör. "s1=0 s2=90 s3=0 s4=0"). Hepsi EEPROM'a yazılır, kodu
+    yazılabilir, ör. "s1=0 s2=0 s3=0 s4=0"). Hepsi EEPROM'a yazılır, kodu
     yeniden yüklemek gerekmez:
       sn=A  : "n. eksen şu an A derecede". Yalnız o eksenin sıfırı alınır.
-              Ör. kol dikken: s1=0 s2=90 s3=0 s4=0
+              Ör. kol dikken: s1=0 s2=0 s3=0 s4=0
       pn=A  : iki nokta kazanç ölçümü. Ekseni bilinen bir açıya getirip pn=A1,
               sonra başka bir açıya (en az 20° farklı) getirip pn=A2 gönderin.
               Kazanç ve işaret hesaplanır, sıfır da ayarlanır.
@@ -142,6 +142,8 @@ const int8_t ISARET[4] = {+1, +1, +1, +1};
 #define KAZANC_MAKS (1.20f * VARSAYILAN_KAZANC)
 // Pot ucuna dayanma eşiği (ADC adımı)
 #define DOYMA_PAYI 3.0f
+// Kol dikken omuzun yatayla açısı: T2 = 0 dik, -90 öne yatay
+#define OMUZ_DIK_ACI 90.0f
 const uint16_t DOYMA_UYARI_MS = 2000;   // seri uyarı en sık 2 s'de bir
 const uint16_t KOMUT_ZAMAN_ASIMI_MS = 400;   // satır sonu gelmezse komut bu süre sonra işlenir
 
@@ -155,7 +157,7 @@ const uint16_t UZUN_BASIS_MS     = 3000;   // SIFIRLA 3 s -> sıfır pozu kalibr
 
 // ======================= EEPROM KAYDI ====================================
 const uint16_t EEPROM_SIHIR  = 0x5242;  // 'RB'
-const uint8_t  EEPROM_SURUM  = 2;       // 2: ham_sıfır + kazanç + işaret (1: yalnız ham_sıfır)
+const uint8_t  EEPROM_SURUM  = 3;       // 3: omuz sıfırı kol DİKKEN (2: omuz sıfırı yatayda; 1: yalnız ham_sıfır)
 const int      EEPROM_ADRES  = 0;
 
 // ======================= VERİ YAPILARI ==================================
@@ -275,17 +277,25 @@ void varsayilanKalibrasyon() {
 
 void kalibrasyonKaydet();
 
+// Sürüm 1-2 kayıtlarında omuzun sıfırı yataydaydı; dikteki (eski 90°) ham değere taşır.
+void omuzSifiriniDikeTasi() { hamSifir[1] += OMUZ_DIK_ACI / ((float)isaret[1] * kazanc[1]); }
+
 void kalibrasyonYukle() {
   varsayilanKalibrasyon();
   KalibKayit k;
   EEPROM.get(EEPROM_ADRES, k);
-  bool gecerli = (k.sihir == EEPROM_SIHIR) && (k.surum == EEPROM_SURUM) &&
+  bool gecerli = (k.sihir == EEPROM_SIHIR) && (k.surum == EEPROM_SURUM || k.surum == 2) &&
                  (k.adcBit == ADC_BIT) && (k.saglama == saglamaHesapla(k));
   if (gecerli) {
     for (uint8_t i = 0; i < 4; i++) {
       hamSifir[i] = k.hamSifir[i];
       if (kazancMakul(k.kazanc[i]))               kazanc[i] = k.kazanc[i];
       if (k.isaret[i] == 1 || k.isaret[i] == -1)  isaret[i] = k.isaret[i];
+    }
+    if (k.surum == 2) {
+      omuzSifiriniDikeTasi();
+      kalibrasyonKaydet();
+      Serial.println(F("# Omuz sifiri yataydan dik konuma tasindi (EEPROM surum 3)."));
     }
     Serial.println(F("# Kalibrasyon EEPROM'dan yuklendi (sifir + kazanc + isaret)."));
     return;
@@ -296,12 +306,13 @@ void kalibrasyonYukle() {
   if ((k1.sihir == EEPROM_SIHIR) && (k1.surum == 1) && (k1.adcBit == ADC_BIT) &&
       (k1.saglama == saglamaHesaplaV1(k1))) {
     for (uint8_t i = 0; i < 4; i++) hamSifir[i] = k1.hamSifir[i];
+    omuzSifiriniDikeTasi();
     kalibrasyonKaydet();
-    Serial.println(F("# Eski EEPROM kaydi (surum 1) yuklendi ve surum 2'ye tasindi; kazanc/isaret varsayilan."));
+    Serial.println(F("# Eski EEPROM kaydi (surum 1) yuklendi ve surum 3'e tasindi; kazanc/isaret varsayilan."));
     return;
   }
   Serial.println(F("# UYARI: EEPROM'da gecerli kalibrasyon yok. Ham sifir = ADC ortasi."));
-  Serial.println(F("# UYARI: Kol dikken 's1=0 s2=90 s3=0 s4=0' gonderin (veya yatay pozda 'z')."));
+  Serial.println(F("# UYARI: Kol dikken 's1=0 s2=0 s3=0 s4=0' gonderin (veya SIFIRLA'yi 3 s basili tutun)."));
 }
 
 void kalibrasyonKaydet() {
@@ -348,13 +359,15 @@ void doymaUyarisi(unsigned long simdi) {
   Serial.println();
 }
 
-// İleri kinematik (şartname bölüm 2)
+// İleri kinematik (şartname bölüm 2). Şartnamede θ2 yataydan ölçülür; burada T2, kol DİKKEN 0'dır
+// (öne yatay = -90), hesapta 90 eklenir. Böylece kol dimdikken dört açı da 0 görünür.
 void ileriKinematik(Poz &p) {
   const float D2R = (float)(M_PI / 180.0);
   float t1   = p.t[0] * D2R;
-  float s2   = p.t[1] * D2R;
-  float s23  = (p.t[1] + p.t[2]) * D2R;
-  float s234 = (p.t[1] + p.t[2] + p.t[3]) * D2R;
+  float o2   = p.t[1] + OMUZ_DIK_ACI;
+  float s2   = o2 * D2R;
+  float s23  = (o2 + p.t[2]) * D2R;
+  float s234 = (o2 + p.t[2] + p.t[3]) * D2R;
   float r = L2 * cos(s2) + L3 * cos(s23) + L4 * cos(s234);
   p.x = r * cos(t1);
   p.y = r * sin(t1);
@@ -730,10 +743,10 @@ void satirKomutu(char *s) {
 
 void yardimYaz() {
   Serial.println(F("# ---- 4 Eksenli Pasif Robot Kol - Varyant P (Potansiyometre) ----"));
-  Serial.println(F("# Komutlar: r=ham degerler, z=sifir pozu kalibrasyonu (kol yatay),"));
+  Serial.println(F("# Komutlar: r=ham degerler, z=sifir pozu kalibrasyonu (kol dimdik),"));
   Serial.println(F("#           a=A kaydet, b=B kaydet, h=yardim"));
   Serial.println(F("# Kalibrasyon (EEPROM'a yazilir, n=1..4): sn=A eksen su an A derece (or. kol dikken"));
-  Serial.println(F("#   s1=0 s2=90 s3=0 s4=0), pn=A iki nokta kazanc (iki farkli aciyla gonderin),"));
+  Serial.println(F("#   s1=0 s2=0 s3=0 s4=0), pn=A iki nokta kazanc (iki farkli aciyla gonderin),"));
   Serial.println(F("#   kn=G kazanc yaz, in=+1/-1 isaret yaz, v=1 varsayilana don"));
   Serial.println(F("# KAYDET (D2): 1. basis A, 2. basis B + sonuc, 3. basis yeni A"));
   Serial.println(F("# SIFIRLA (D3): kisa basis olcumu sifirlar, 3 s basili tutma = sifir pozu kalibrasyonu"));

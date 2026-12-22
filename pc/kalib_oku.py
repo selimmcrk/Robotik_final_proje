@@ -10,12 +10,12 @@ Modlar:
   python pc\\kalib_oku.py                                   # portları listeler
   python pc\\kalib_oku.py --port COM10 --canli              # ham değerler canlı (pot ortalama)
   python pc\\kalib_oku.py --port COM10 --tara 20            # 20 s min/max (doyma kontrolü)
-  python pc\\kalib_oku.py --port COM10 --etiket "t2=90"     # ortalama al, kayda ekle
+  python pc\\kalib_oku.py --port COM10 --etiket "t2=0"     # ortalama al, kayda ekle
   python pc\\kalib_oku.py --hesapla                         # kayıtlardan KAZANC / ISARET hesapla
   python pc\\kalib_oku.py --port COM10 --komut z            # tek komut gönder (z = sıfır pozu)
 
-Etiket biçimi: "t<eksen>=<açı>"; örnek "t2=90", "t3=-45". Açı, şartnamedeki eklem
-açısıdır (derece). Bir etikette birden çok eksen olabilir: "t2=90 t3=0 t4=0".
+Etiket biçimi: "t<eksen>=<açı>"; örnek "t2=0", "t3=-45". Açı, LCD'deki eklem
+açısıdır (derece); kol dimdikken dördü de 0, Kol-1 öne yatayken t2=-90. Bir etikette birden çok eksen olabilir: "t2=0 t3=0 t4=0".
 Kayıt dosyası varsayılan olarak pc/kalib_kayit.csv (git'e girmez); --kayit ile değişir.
 """
 from __future__ import annotations
@@ -34,8 +34,8 @@ VARSAYILAN_KAYIT = os.path.join(BURADA, "kalib_kayit.csv")
 ADLAR = ["t1 taban", "t2 omuz", "t3 dirsek", "t4 bilek"]
 ADC_MAKS = 1023.0
 VARSAYILAN_KAZANC = 300.0 / ADC_MAKS
-# Eklem sınırları (derece), docs/TASARIM_SPEC.md
-SINIRLAR = [(-140.0, 140.0), (-27.7, 207.7), (-117.7, 117.7), (-117.7, 117.7)]
+# Eklem sınırları (derece), docs/TASARIM_SPEC.md; omuz dikten ölçülür
+SINIRLAR = [(-140.0, 140.0), (-117.7, 117.7), (-117.7, 117.7), (-117.7, 117.7)]
 
 
 # ---------------------------------------------------------------------------
@@ -140,7 +140,7 @@ def hesapla(kayit: str) -> int:
     if komutlar:
         print("\n--- Firmware v1.6.0+: kodu yüklemeden seri komutla yazmak için (önerilen) ---")
         print(f'py -3 pc\\kalib_oku.py --port COM10 --komut "{" ".join(komutlar)}"')
-        print("Ardından kol dikken: --komut \"s1=0 s2=90 s3=0 s4=0\"")
+        print("Ardından kol dikken: --komut \"s1=0 s2=0 s3=0 s4=0\"")
     return 0
 
 
@@ -150,7 +150,7 @@ def main() -> int:
     ap.add_argument("--port")
     ap.add_argument("--baud", type=int, default=115200)
     ap.add_argument("--n", type=int, default=15, help="ortalama için kaç kez 'r' gönderilecek")
-    ap.add_argument("--etiket", default="", help='ör. "t2=90" ya da "t2=90 t3=0 t4=0"')
+    ap.add_argument("--etiket", default="", help='ör. "t2=0" ya da "t2=0 t3=0 t4=0"')
     ap.add_argument("--kayit", default=VARSAYILAN_KAYIT, help="ölçüm kayıt dosyası (CSV)")
     ap.add_argument("--komut", help="tek karakter komut gönder (ör. z, h) ve cevabı yaz")
     ap.add_argument("--tara", type=float, metavar="SANIYE",

@@ -94,8 +94,9 @@ def test_kinematik():
         s = oku(yol)
         govde = s[s.index("void ileriKinematik"):]
         govde = govde[:govde.index("}") + 1]
-        kontrol(os.path.basename(yol) + " s23=t2+t3", "(p.t[1] + p.t[2]) * D2R" in govde)
-        kontrol(os.path.basename(yol) + " s234=t2+t3+t4", "(p.t[1] + p.t[2] + p.t[3]) * D2R" in govde)
+        t2 = "o2" if yol == POT_INO else "p.t[1]"      # pot kolunda T2 dikte 0, hesapta +90
+        kontrol(os.path.basename(yol) + " s23=t2+t3", "(%s + p.t[2]) * D2R" % t2 in govde)
+        kontrol(os.path.basename(yol) + " s234=t2+t3+t4", "(%s + p.t[2] + p.t[3]) * D2R" % t2 in govde)
         kontrol(os.path.basename(yol) + " x=r*cos(t1)", "p.x = r * cos(t1)" in govde)
         kontrol(os.path.basename(yol) + " y=r*sin(t1)", "p.y = r * sin(t1)" in govde)
         kontrol(os.path.basename(yol) + " z formulu",
@@ -610,7 +611,18 @@ def test_kalib_komut():
     kontrol("p: ham_sifir bulunur", abs(hs - hs_ger) < 1e-6)
     kontrol("p: -45 dogru okunur", abs(aci(ham_of(-45.0), hs, g, isr) + 45) < 1e-6)
     # statik kontroller
-    kontrol("eeprom surum 2", "EEPROM_SURUM  = 2;" in s)
+    kontrol("eeprom surum 3", "EEPROM_SURUM  = 3;" in s)
+    # T2 kol dikken 0: hesapta +90, eski kaydın omuz sıfırı taşınır
+    kontrol("omuz dikte 0", "#define OMUZ_DIK_ACI 90.0f" in s and "float o2   = p.t[1] + OMUZ_DIK_ACI;" in s
+            and "float s2   = o2 * D2R;" in s)
+    x, y, z = ik_firmware((0, 0 + 90, 0, 0), L=(200, 160, 140, 80))
+    kontrol("dort aci 0 -> kol dik (0, 0, 580)", abs(x) < 1e-6 and abs(y) < 1e-6 and abs(z - 580) < 1e-6)
+    for g, isr in ((0.26017, -1), (0.27, 1)):
+        eski = 844.75 if isr < 0 else 200.0
+        yeni = eski + 90.0 / (isr * g)
+        kontrol("omuz sifiri tasima (isaret %+d)" % isr, all(abs((aci(h, eski, g, isr) - 90) - aci(h, yeni, g, isr)) < 1e-9
+                                                           for h in (300, 495, 838)))
+    kontrol("surum 2 kaydi bir kez tasinir", re.search(r"if \(k\.surum == 2\) \{\s*omuzSifiriniDikeTasi\(\);\s*kalibrasyonKaydet\(\);", s))
     kontrol("kayit kazanc/isaret alanlari", "float    kazanc[4];" in s and "int8_t   isaret[4];" in s)
     kontrol("surum 1 kaydi tasinir", "KalibKayitV1" in s and "(k1.surum == 1)" in s)
     kontrol("poz hesabi EEPROM degerlerini kullanir",
