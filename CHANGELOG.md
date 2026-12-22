@@ -7,6 +7,31 @@ Bu projenin sürüm numaraları [Semantic Versioning](https://semver.org/lang/tr
 
 Tasarım revizyonları (R1…R4) raporun Ek B bölümünde ayrıntılı anlatılır.
 
+## [1.7.0] - 2026-12-22 (Kol dimdikken dört açı da 0)
+
+### Değişenler
+- **Omuz açısı (T2) artık dikten ölçülüyor:** dik 0°, öne yatay −90°. Önce yatay 0°, dik 90° idi. Kol dimdikken LCD'de dört açı da 0 görünür. X/Y/Z ve |AB| hesabı aynı.
+- **SIFIRLA 3 s / `z`:** Artık kol **dimdikken** yapılır. Seri komut karşılığı `s1=0 s2=0 s3=0 s4=0`. `p2` ve `t2` etiketleri de dikten ölçülür.
+- EEPROM kaydı sürüm 3: eski kaydın omuz sıfırı açılışta bir kez kendiliğinden taşınır (kartta doğrulandı).
+- Yalnız `kol_pot.ino`, `kalib_oku.py` ve rehber değişti. Şartname, rapor, `pc/kinematik.py` ve AS5600 firmware'inde θ2 hâlâ yataydan ölçülür: θ2 = T2 + 90.
+- Testler: firmware 237/237.
+
+## [1.6.2] - 2026-12-22 (Dört eksen yeniden kalibre edildi)
+
+### Kalibrasyon (kartın EEPROM'unda; ayrıntı `docs/PROJE_DURUMU.md` §2.7)
+- Potlar sökülüp takıldığı için dört eksen baştan kalibre edildi: taban 0.26379, omuz 0.26017, dirsek 0.26030, bilek 0.26623 °/adım; işaretler +1, −1, −1, −1.
+- Taban bu kez kaymadı. Kazancı üç işaret ve cetvelle ölçüldü; kağıt kenarına gözle hizalama 14° yanıltmıştı.
+- Açık: uç masaya dayalıyken mesafeler ≈ %3.4 kısa ölçülüyor (295 mm yerine 285 mm). A–B doğrulaması yapılmadı.
+
+### Değişenler
+- **Firmware L4 = 80 mm** (önce 90): kol uç pimi olmadan monte edildi, değer cetvelle ölçüldü. Pim takılırsa 90 yapılmalı.
+- **Firmware, LCD hattı:** Açılışta I²C hattı kurtarılıyor. Hat takılırsa ölçüm sürüyor ve ekran 5 s'de bir yeniden deneniyor (AVR). LCD kablosu çıkarılarak denenmedi.
+- Rehber: taban için üç işaret yöntemi, pimsiz L4 ve doğrulamalı yükleme eklendi.
+
+### Bulunanlar
+- **Kartın sürekli yeniden başlaması bozuk yüklemeden kaynaklanıyor.** Karttaki program geri okununca bir bayt yanlış çıktı (0x1EAF). `arduino-cli upload --verify` ile düzeldi. v1.6.0'da görülen aynı belirtinin nedeni de büyük ihtimalle bu.
+- Derleme (Uno): program %68, RAM %66, uyarı yok. Testler: firmware 232/232, kinematik 22/22.
+
 ## [1.6.1] - 2026-12-20 (Kalibrasyon oturumu: omuz, dirsek, bilek tamam; taban kaplini kayıyor)
 
 ### Kalibrasyon sonuçları (kartın EEPROM'unda; ayrıntı `docs/PROJE_DURUMU.md` §2.6)
