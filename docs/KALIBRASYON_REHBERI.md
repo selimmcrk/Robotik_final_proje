@@ -38,7 +38,7 @@ açı = İŞARET × (ham − ham_sıfır) × KAZANÇ        [derece]
 `N` eksen numarasıdır: 1 taban, 2 omuz, 3 dirsek, 4 bilek. `A` açıdır (derece).
 
 > **Altın kural:** Pot sökülüp takıldığında ya da kaplin kaydığında yalnızca ham_sıfır bozulur.
-> Kol **dik** dururken tek bir komutla (`s1=0 s2=90 s3=0 s4=0`) 1 dakikada yeniden alınır.
+> Kol **dik** dururken tek bir komutla (`s1=0 s2=0 s3=0 s4=0`) 1 dakikada yeniden alınır.
 > Kazanç ve işaret bir kez ölçüldüyse o pot için bir daha ölçülmez.
 
 **Potun fiziksel olarak ortada olması gerekmez.** Yazılım, potun hangi açıda sıkıldığını ham_sıfır ile telafi eder.
@@ -65,7 +65,7 @@ Arduino IDE yalnızca firmware'i ilk kez yüklemek için gerekir. Kalibrasyon i�
 **Komut göndermenin üç yolu:**
 1. **Tek seferlik komutlar** (`sN=A`, `kN=G`, `iN=±1`, `r`): `pc/kalib_oku.py --komut`
    ```powershell
-   py -3 pc\kalib_oku.py --port COM10 --komut "s1=0 s2=90 s3=0 s4=0"
+   py -3 pc\kalib_oku.py --port COM10 --komut "s1=0 s2=0 s3=0 s4=0"
    ```
 2. **İki nokta (`pN=A`) için portu açık tutan oturum.** `--komut` her çalıştığında portu yeniden açar.
    Uno port her açıldığında **resetlenir**, `pN=A`'nın RAM'de tutulan 1. noktası da silinir.
@@ -74,7 +74,7 @@ Arduino IDE yalnızca firmware'i ilk kez yüklemek için gerekir. Kalibrasyon i�
    py -3 -u pc\kalib_oku.py --port COM10 --dinle pc\komutlar.txt
    ```
    * Bu pencere açık kalır.
-   * `pc\komutlar.txt` dosyasına her satır eklediğinizde (Not Defteri'nde yazıp kaydederek ya da `Add-Content pc\komutlar.txt "p2=90"` ile) satır karta gönderilir ve cevabı pencerede görünür.
+   * `pc\komutlar.txt` dosyasına her satır eklediğinizde (Not Defteri'nde yazıp kaydederek ya da `Add-Content pc\komutlar.txt "p2=0"` ile) satır karta gönderilir ve cevabı pencerede görünür.
    * Kart bir sebeple yeniden başlarsa `!!! KART YENIDEN BASLADI` uyarısı çıkar. O zaman bekleyen 1. noktayı yeniden gönderin.
 3. **Arduino IDE → Seri Monitör** (115200 baud): kutuya komutu yazıp Enter. Seri Monitör de portu açık tuttuğu için `pN=A` için uygundur.
 
@@ -87,11 +87,11 @@ Arduino IDE yalnızca firmware'i ilk kez yüklemek için gerekir. Kalibrasyon i�
 | Komut | Anlamı |
 |---|---|
 | `r` | Ham değerler, ham_sıfır, kazanç ve işareti yazdır |
-| `sN=A` | "N. eksen şu an A derecede." Yalnız o eksenin sıfırını alır. Ör. `s1=0`, `s2=90` |
+| `sN=A` | "N. eksen şu an A derecede." Yalnız o eksenin sıfırını alır. Ör. `s1=0`, `s3=-90` |
 | `pN=A` | İki nokta kazanç ölçümü. Bir açıda gönderin, sonra en az 20° farklı başka bir açıda tekrar gönderin. Kazanç, işaret ve sıfır hesaplanır |
 | `kN=G` | Kazancı doğrudan yaz (°/adım), ör. `k2=0.28492` |
 | `iN=+1` / `iN=-1` | İşareti doğrudan yaz |
-| `z` | Eski yöntem: kol **tamamen yatay ve ileri**yken dört eksenin sıfırı birden (SIFIRLA butonuna 3 s basmakla aynı) |
+| `z` | Kol **dimdik yukarıdayken** dört eksenin sıfırı birden (SIFIRLA butonuna 3 s basmakla aynı; bilgisayar gerekmez) |
 | `v=1` | Kalibrasyonu varsayılana döndür (kazanç 0.29326, işaret +1, sıfır ADC ortası) |
 | `h` | Yardım |
 
@@ -104,7 +104,8 @@ Birden çok komut boşlukla ayrılarak tek seferde gönderilebilir.
 Şartnamedeki tanımlar ([TASARIM_SPEC.md](TASARIM_SPEC.md) §1):
 
 * **θ1 (taban):** Yukarıdan bakınca **saat yönünün tersi (+)**. θ1 = 0 iken kol "ileri" bakar (koordinat tablasının +x yönü).
-* **θ2 (omuz):** Kol-1'in **yatayla** yaptığı açı. İleri yatay 0°, dik 90°, geriye yatık 180°.
+* **θ2 (omuz, LCD'de T2):** Kol-1'in **dikten** sapması. **Dik 0°**, ileri yatay −90°, geriye yatay +90°.
+  * v1.7.0'dan önce ve tasarım belgelerinde (şartname, rapor, `pc/kinematik.py`, AS5600 firmware'i) θ2 yataydan ölçülür: θ2(tasarım) = T2 + 90.
 * **θ3 (dirsek):** Kol-2'nin Kol-1'e göre açısı. Düz devamıysa 0°.
 * **θ4 (bilek):** Uç efektörün Kol-2'ye göre açısı. Düz devamıysa 0°.
 * θ2, θ3 ve θ4'te **pozitif yön**, uzvu kaldırma yönüdür: yandan bakınca ileriden yukarıya, yukarıdan geriye.
@@ -112,7 +113,7 @@ Birden çok komut boşlukla ayrılarak tek seferde gönderilebilir.
 Telefonun eğim ölçeri, üstüne konduğu uzvun **yatayla** yaptığı açıyı (mutlak açı, φ) verir:
 
 ```
-θ2 = φ(Kol-1)
+θ2 = φ(Kol-1) − 90°
 θ3 = φ(Kol-2) − φ(Kol-1)
 θ4 = φ(Uç)    − φ(Kol-2)
 ```
@@ -120,7 +121,7 @@ Telefonun eğim ölçeri, üstüne konduğu uzvun **yatayla** yaptığı açıy�
 Kolaylık için ölçülen uzvun altındaki uzuvlar **dik** tutulur:
 
 ```
-          θ3 = 0 (düz devam)              Kol-1 dik (θ2 = 90) iken Kol-2'nin pozisyonu:
+          θ3 = 0 (düz devam)              Kol-1 dik (θ2 = 0) iken Kol-2'nin pozisyonu:
               |
      geri  \  |  /  ileri                 Kol-2 dik yukarı         -> θ3 =   0
    (+45)    \ | /    (-45)                Kol-2 45° öne eğik       -> θ3 = -45
@@ -193,8 +194,8 @@ ve EEPROM'a yazar. Açıları telefonla ±0.5° içinde ayarlayın. İki açı b
 (en az 20°, tercihen 90°).
 
 ### 3.1 Omuz (θ2): telefon Kol-1'in üstünde
-1. Kol-1'i **dik** getirin (telefon 90°): `py -3 pc\kalib_oku.py --port COM10 --komut "p2=90"`
-2. Kol-1'i **ileri yatay** getirin (telefon 0°; altına kitap ya da kutu koyun): `--komut "p2=0"`
+1. Kol-1'i **dik** getirin (telefon 90°): `py -3 pc\kalib_oku.py --port COM10 --komut "p2=0"`
+2. Kol-1'i **ileri yatay** getirin (telefon 0°; altına kitap ya da kutu koyun): `--komut "p2=-90"`
 
 ### 3.2 Dirsek (θ3): Kol-1 dik sabit, telefon Kol-2'nin üstünde
 1. Kol-2 **dik**, Kol-1'in devamı: `--komut "p3=0"`
@@ -205,6 +206,15 @@ ve EEPROM'a yazar. Açıları telefonla ±0.5° içinde ayarlayın. İki açı b
 2. Uç **öne yatay**: `--komut "p4=-90"`
 
 ### 3.4 Taban (θ1): kağıt iletki şablonu
+> **Önerilen: üç işaret yöntemi (gönye gerekmez).** Kağıt kenarına gözle hizalama 2026-12-22'de 14° yanılttı.
+> 1. Uç masaya hafifçe değecek şekilde kolu öne eğin (ör. T2 ≈ −90, T3 ≈ −52, T4 ≈ −38). Sonra **yalnız tabanı** çevirin.
+> 2. Kabaca 75° sağda, önde ve 75° solda ucun değdiği yere nokta koyun. Her noktada ham değeri okuyun (h_sağ, h_ön, h_sol).
+> 3. Noktalar arasını cetvelle ölçün: a = SAĞ–ÖN, b = ÖN–SOL, c = SAĞ–SOL.
+> 4. A = arccos((a² + b² − c²) / (2ab)). Sağdan sola toplam dönüş = 360° − 2A. **k1 = (360 − 2A) / |h_sol − h_sağ|**.
+> 5. `k1=...` gönderin, ucu ÖN noktasına getirip `s1=0` gönderin. Sola dönünce T1 artmalı, artmıyorsa `i1` ile çevirin.
+>
+> Aşağıdaki şablon yöntemi yedektir.
+
 Şablonu masaya, merkezi taban ekseninin altına gelecek şekilde bantlayın. 0° çizgisi kolun "ileri" yönü olsun.
 Uç pimini çizgilere değdirin. Yukarıdan bakınca **sola dönüş pozitiftir.**
 1. Önde 0° çizgisi: `--komut "p1=0"`
@@ -223,7 +233,7 @@ Her ikinci noktadan sonra şuna benzer bir çıktı gelir:
   Aynı komutu doğru pozda yeniden göndermek, yanlış 1. noktanın yerine geçer.
 * İlk noktadan sonra fikrinizi değiştirirseniz ilk noktayı yeniden göndermeniz yeterli. 20°'den yakın bir açı yeni ilk nokta sayılır.
 
-> **Daha hassas, isteğe bağlı:** Çok noktalı ölçüm. Her eksende 4–5 açıda `--etiket "t2=45"` gibi kayıt alın.
+> **Daha hassas, isteğe bağlı:** Çok noktalı ölçüm. Her eksende 4–5 açıda `--etiket "t2=-45"` gibi kayıt alın.
 > Sonra `py -3 pc\kalib_oku.py --hesapla --kayit DOSYA.csv` çalıştırın. Çıktının sonunda `kN=... iN=...` komut satırı hazır gelir.
 > Bu yöntem potun doğrusallığını da gösterir (`en büyük sapma` 1°'nin altında olmalı).
 
@@ -236,18 +246,18 @@ Adım 3, sıfırı da ayarlar. Ama son ve en kolay doğrulanan referans olarak *
 1. Kolu tamamen dik getirin: Kol-1, Kol-2 ve uç dik yukarı, taban ileri (şablonun 0° çizgisi). Telefonla her uzvun 90° olduğunu kontrol edin.
 2. Gönderin:
    ```powershell
-   py -3 pc\kalib_oku.py --port COM10 --komut "s1=0 s2=90 s3=0 s4=0"
+   py -3 pc\kalib_oku.py --port COM10 --komut "s1=0 s2=0 s3=0 s4=0"
    ```
 3. Çıktıda dört satır `# KALIBRASYON: Tn = ... derece kabul edildi` görünür. LCD'de "Tn SIFIRI ALINDI" yazar.
 
 Tek bir eksen kaydıysa yalnız onu düzeltin, ör. tabanı ileri getirip `s1=0`.
-Kol yatay tutulabiliyorsa eski `z` komutu da kullanılabilir.
+**En kolayı:** kol dimdikken SIFIRLA butonunu 3 saniye basılı tutun (ya da `z` gönderin). Aynı işi yapar.
 
 ---
 
 ## Adım 5: Uzuv boylarını ölç (15 dk)
 
-Firmware nominal boyları kullanır: L1 = 200, L2 = 160, L3 = 140, L4 = 90 mm.
+Firmware L1 = 200, L2 = 160, L3 = 140 (nominal) ve L4 = 80 mm kullanır. L4, uç pimi **takılı olmayan** kolda ölçülen değerdir; 30 mm'lik pim takılırsa 90 yapın.
 
 | Boy | Nereden nereye | Nasıl ölçülür |
 |---|---|---|
@@ -263,10 +273,10 @@ sonra firmware'i yükleyin. Yükleme EEPROM'daki kalibrasyonu **silmez**.
 
 ## Adım 6: Doğrulama (20 dk)
 
-1. **Dik poz:** Beklenen `T1 ≈ 0`, `T2 ≈ 90`, `T3 ≈ 0`, `T4 ≈ 0`, `X ≈ 0`, `Z ≈ 590`.
+1. **Dik poz:** Beklenen `T1 ≈ 0`, `T2 ≈ 0`, `T3 ≈ 0`, `T4 ≈ 0`, `X ≈ 0`, `Z ≈ 580` (pim takılıysa 590).
 2. **Yön:** Her uzvu yukarı kaldırınca açısı artmalı. Tabanı sola çevirince T1 artmalı.
    Ters çıkarsa `iN=-1` (ya da `iN=+1`) ile düzeltin, sonra Adım 4.
-3. **Yatay:** Kol-1 ileri yatay (telefon 0°) iken `T2 ≈ 0` olmalı (±1°). Taban şablonun ±45° çizgilerinde `T1 ≈ ±45` olmalı.
+3. **Yatay:** Kol-1 ileri yatay (telefon 0°) iken `T2 ≈ −90` olmalı (±1°). Taban şablonun ±45° çizgilerinde `T1 ≈ ±45` olmalı.
 4. **A–B mesafesi:** Milimetrik kağıt ya da cetvel üzerinde aralarında **100 mm** ve **200 mm** olan işaretler belirleyin.
    * Uç pimini birinci işarete koyun, KAYDET'e basın. Sonra ikinciye götürüp tekrar basın. LCD'de `|AB|` görünür.
    * Her mesafeyi 5 kez, farklı kol pozlarıyla tekrarlayın. Kaydetmek için:
@@ -310,7 +320,7 @@ sonra firmware'i yükleyin. Yükleme EEPROM'daki kalibrasyonu **silmez**.
 | Uzvu zorlayınca açı değişiyor ama uzuv dönmüyor | Kaplin boşluğu ya da gevşek set vidası | Vidaları sıkın, sonra Adım 4 |
 | Seri Monitör'de komut çalışmıyor | Satır sonu ayarı | Hangi ayarda olursa olsun 0.4 s sonra işlenir; olmazsa "Newline" seçin |
 | `pN=A` 2. noktada yeni "1. nokta" diyor | Arada kart resetlendi (`--komut` portu yeniden açtı) ya da iki açı 20°'den yakın | `--dinle` ya da Seri Monitör ile iki noktayı aynı oturumda gönderin |
-| Kart sürekli yeniden başlıyor (`J` satırı gelmiyor, açılış mesajı tekrar ediyor) | 2026-12-20'de bir kez görüldü, nedeni bulunamadı; firmware'i yeniden yüklemek düzeltti | `arduino-cli` / Arduino IDE ile yeniden yükleyin; EEPROM korunur |
+| Kart sürekli yeniden başlıyor (`J` satırı gelmiyor, açılış mesajı tekrar ediyor) | Yükleme bozuk: 2026-12-22'de karttaki programda bir bayt yanlış bulundu | Doğrulamalı yeniden yükleyin: `arduino-cli upload --verify ...` ya da Arduino IDE → Tercihler → "Yüklemeden sonra kodu doğrula". EEPROM korunur |
 | Kazanç çok büyük (pot > 360° gibi) ya da geri dönünce ham değer farklı | Kaplin kayıyor | Set vidalarını sıkın (tırtıklı milde dişe oturtarak), sonra yeniden ölçün |
 
 ---
@@ -332,6 +342,6 @@ sonra firmware'i yükleyin. Yükleme EEPROM'daki kalibrasyonu **silmez**.
 
 | Doğrulama | Gerçek | Ölçülen ortalama | En büyük hata |
 |---|---|---|---|
-| Dik poz Z | 590 | | |
+| Dik poz Z | 580 (pimli 590) | | |
 | A–B | 100 mm | | |
 | A–B | 200 mm | | |
