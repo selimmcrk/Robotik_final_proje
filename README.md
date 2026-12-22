@@ -1,77 +1,106 @@
-# 4 Eksenli Pasif Robot Kol: A–B Mesafe ve Eksen Açısı Ölçümü
+# 4 Eksenli Pasif Robot Kol
 
-**Sürüm 1.7.0**: dört eksen kalibre edildi ve kol dimdikken dört açı da 0 gösteriyor; mesafe doğrulaması kaldı ([durum](docs/PROJE_DURUMU.md)). 1.6.0 ile kalibrasyon tamamen yazılımla, seri komutlarla yapılıyor (s1=0 s2=90 s3=0 s4=0 gibi; değerler EEPROM'da, potun kaplinde tam ortalanması gerekmiyor). 1.5.0 ile kol fiziksel olarak monte edildi ve kablolandı; ayrıntılı [kalibrasyon rehberi](docs/KALIBRASYON_REHBERI.md), kalibrasyon betiği (`pc/kalib_oku.py`) ve [proje durumu / yapılacaklar](docs/PROJE_DURUMU.md) eklendi. 1.4.1 ile omuz potunun montaj konumu düzeltildi; 1.4.0 ile Arduino Uno firmware'ine LCD 2004 (I²C) ekran desteği; 1.3.x ile klasör düzeni, sipariş kayıtları ve baskı renkleri. Tüm değişiklikler: [CHANGELOG.md](CHANGELOG.md), sürümler: [Releases](https://github.com/selimmcrk/Robotik_final_proje/releases).
+Robotik dersi (Elektrik-Elektronik Mühendisliği, 4. sınıf) final projesi.
 
-Robotik dersi (EEM 4. sınıf) final projesi. Kol motorsuzdur, elle hareket ettirilir. Dört eksenli bir koldur (4R): taban yaw ekseni ve üç paralel pitch ekseni. Her eksende bir açı sensörü var. Kolun ucu koordinat tablasında A noktasından B noktasına götürülür. Mikrodenetleyici iki konum arasındaki farkı hesaplar:
+Bu kolun motoru yoktur; elle hareket ettirilir. Ucu A noktasından B noktasına götürülür. Her eksendeki potansiyometre açıyı ölçer, Arduino Uno da şunları hesaplayıp LCD ekranda gösterir:
 
-- uç noktasının yer değiştirmesi (Δx, Δy, Δz) ve |AB| mesafesi,
-- her eksende dönülen açı (Δθ1…Δθ4).
+- A ile B arasındaki mesafe ve Δx, Δy, Δz bileşenleri,
+- her eksenin A'dan B'ye kaç derece döndüğü.
 
-![Montaj](cad/montaj/gorsel_Pot_izometrik.png)
+![Kolun SolidWorks montajı](cad/montaj/gorsel_Pot_izometrik.png)
 
-## Hızlı bakış
+## Sonuç ne?
+
+| Konu | Durum |
+|---|---|
+| Tasarım, 3D baskı, montaj, kablolama | Bitti |
+| Arduino programı ve LCD ekran | Çalışıyor |
+| Kalibrasyon | Dört eksen kalibre; kol gezdirilip dik konuma dönünce açılar 0'a yakın |
+| **Mesafe doğruluğu** | **Hedefi henüz tutmuyor:** 100 mm yaklaşık 95 mm, 295 mm yaklaşık 285 mm ölçüldü (hedef 100 mm'de ±3 mm) |
+| Ödenen parça bedeli | 2.660,01 TL (kargo dahil; filament ve baskı hariç) |
+
+## Nereden okumalı?
+
+| Ne arıyorsunuz? | Belge |
+|---|---|
+| Projeyi baştan sona anlatan rapor | [Final raporu (PDF)](teslim/Robotik_Final_Raporu.pdf) · [Word](teslim/Robotik_Final_Raporu.docx) |
+| Ne yapıldı, nerede hata yapıldı, ne daha iyi olabilirdi | **[Projenin hikâyesi](docs/PROJE_HIKAYESI.md)** |
+| Şu an ne durumda, sırada ne var | [Proje durumu](docs/PROJE_DURUMU.md) |
+| Bütün ölçüler, parçalar ve malzeme listesi | [Teknik tasarım raporu](RAPOR.md) (tasarım aşamasında yazıldı) |
+| Kolu kalibre etmek | [Kalibrasyon rehberi](docs/KALIBRASYON_REHBERI.md) |
+| Kabloları bağlamak | [Bağlantılar](firmware/BAGLANTI.md) |
+| Hangi sürümde ne değişti | [Değişiklik günlüğü](CHANGELOG.md) · [Sürümler](https://github.com/selimmcrk/Robotik_final_proje/releases) |
+
+## Kol nasıl kullanılır?
+
+1. Kolu dimdik yukarı tutun, SIFIRLA düğmesine 3 saniye basın. Dört açı da 0 olur.
+2. Ucu A noktasına koyun, KAYDET'e basın.
+3. Ucu B noktasına götürün, KAYDET'e yeniden basın. Mesafe ekranda görünür.
+
+Tabanı sola 95°'den fazla çevirmeyin; potansiyometre sonuna dayanır.
+
+## Temel ölçüler
+
 | | |
 |---|---|
-| Uzuv boyları L1 / L2 / L3 / L4 | 200 / 160 / 140 / 90 mm |
-| Eklem sınırları | θ1 ±140°, θ2 −27.7°…207.7°, θ3 ve θ4 ±117.7° |
-| P varyantı | 4× WH148 B10K pot + Arduino Uno veya Nano, hazır 6.35×8 esnek kaplin |
-| M varyantı | 4× AS5600 + TCA9548A + ESP32 |
-| Üretim | 3D baskı (PLA), 608ZZ rulmanlar, M8 miller, kablo kanalları |
-| Elektronik kutusu | Uno/Nano + 2×18650 + mini breadboard; kapakta LCD 2004 (I²C); USB penceresi ile kutu açılmadan kod yükleme ([şartname](docs/KUTU_TASARIM.md)) |
+| Uzuv boyları L1 / L2 / L3 / L4 | 200 / 160 / 140 / 80 mm (uç pimi takılırsa L4 = 90) |
+| Tasarımdaki eksen sınırları | Taban ±140°; omuz, dirsek ve bilek dikten ±117,7° |
+| Sensör ve kart | 4 adet 10 kΩ potansiyometre, Arduino Uno R3 |
+| Mekanik | 3D baskı (PLA+), 608ZZ rulman, M8 miller, 6,35×8 mm esnek kaplin |
 
-**Sipariş listeleri:** [Elektronik Parça Listesi](siparis/Elektronik%20Par%C3%A7a%20Listesi.md) ve [Hırdavat Parça Listesi](siparis/H%C4%B1rdavat%20Par%C3%A7a%20Listesi.md) (link, adet, fiyat; kargo dahil toplam ≈ 3,000 TL). **Elle commit/push:** [docs/GITHUB_REHBERI.md](docs/GITHUB_REHBERI.md).
-
-Ayrıntılar **[RAPOR.md](RAPOR.md)** dosyasında; Word sürümü [RAPOR.docx](RAPOR.docx). Raporda bütün parçalar, ölçüler, cıvatalar, malzeme listesi (BOM) ve montaj adımları var.
+Tasarım belgelerinde omuz açısı yataydan ölçülür: θ2 = ekrandaki T2 + 90°. AS5600 manyetik sensörlü ikinci bir seçenek de tasarlandı, ama üretilmedi.
 
 ## Klasörler
+
 | Yol | İçerik |
 |---|---|
-| `cad/uretec/` | SolidWorks API ile çalışan parametrik model üreteci (C#). **Geometrinin tek kaynağı burası** |
-| `cad/parcalar/`, `cad/montaj/` | Üreteçten çıkan SolidWorks parçaları ve montajlar (pot ve AS5600) |
-| `cad/stl/`, `cad/step/` | Baskı (STL) ve değişim (STEP) dosyaları |
-| `firmware/` | Arduino (`kol_pot`) ve ESP32 (`kol_as5600`) kodları, bağlantılar (`BAGLANTI.md`) |
-| `pc/` | Kinematik, testler, çalışma alanı hesabı ve seri port izleyici |
-| `siparis/` | Sipariş kayıtları: `Siparis_Takip.xlsx` (gerçekte alınanlar ve ödenenler), planlama listeleri, baskıya gönderilen STL'ler (`baski/`), eski link listeleri (`arsiv/`) |
-| `docs/` | Tasarım şartnameleri (`TASARIM_SPEC.md`, `KUTU_TASARIM.md`), sensör/MCU analizi, GitHub rehberi |
-| `docs/piyasa/` | Piyasa araştırmaları (pot, mekanik, elektronik, kaplin) |
-| `docs/revizyonlar/` | Revizyon notları (`REVIZYON_R2`, `R3`, `R5`); diğer revizyonlar CHANGELOG ve rapor Ek B'de |
-| `docs/rapor_bolumleri/` | `RAPOR.md`'yi oluşturan bölümler ve Word dönüştürücü (`md2docx.py`) |
-| `docs/ders/` | Ders notu (PDF) |
-| `docs/arsiv/`, `cad/arsiv/` | Güncelliğini yitirmiş taslaklar ve eski parçalar (yalnız kayıt için) |
+| `teslim/` | Final raporu, boş puan tablosu ve bunları üreten dosyalar |
+| `cad/` | SolidWorks parçaları ve montajlar, STL, STEP ve modeli üreten C# programı (`uretec/`) |
+| `firmware/` | Arduino programı (`kol_pot`), AS5600 seçeneğinin programı (`kol_as5600`), bağlantılar |
+| `pc/` | Kinematik hesabı, seri port izleyici ve kalibrasyon betiği |
+| `siparis/` | Alınan parçalar, ödenen tutarlar, baskıya gönderilen dosyalar |
+| `docs/` | Projenin hikâyesi, durum, kalibrasyon, şartname, piyasa araştırması, ders notu |
 
-## Modeli değiştirmek
-SolidWorks dosyaları elle düzenlenmez, üreteçten üretilir.
+## Geliştirmek isteyenler için
+
+**Testler** (Python 3; kinematik için `numpy` gerekir):
+
+```powershell
+py -3 pc\test_kinematik.py
+```
+
+```powershell
+py -3 firmware\test_firmware_mantik.py
+```
+
+**Arduino programını yüklerken** yüklemeyi mutlaka doğrulayın (`arduino-cli upload --verify`). Doğrulanmayan bir yüklemede tek bir bayt bozulmuş ve kart sürekli yeniden başlamıştı.
+
+**Modeli değiştirmek:** SolidWorks dosyaları elle düzenlenmez, programdan üretilir.
 
 1. Ölçüyü `cad/uretec/RobotKolUretec.cs` içindeki `Olcu` sınıfında değiştirin.
-2. SolidWorks 2026'yı açın; COM ile başlatılınca açılış ekranında kapanabiliyor, bu yüzden elle açılmalı.
-3. Çalıştırın:
+2. SolidWorks'ü elle açın. Program kendisi başlatınca açılış ekranında kapanabiliyor.
+3. Modeli üretin:
+
    ```powershell
    cd cad\uretec
    .\build.ps1
-   .\bin\RobotKolUretec.exe ..\..\cad hepsi    # parçalar + montajlar, girişim ve kinematik kontrolü
-   .\bin\RobotKolUretec.exe ..\..\cad sinir    # eklem sınırı girişim testi
-   .\bin\RobotKolUretec.exe ..\..\cad kutu     # elektronik kutusu, kapak (LCD), Nano plakası, kanal kapakları ve kutu montajları
-   .\bin\RobotKolUretec.exe ..\..\cad mentese  # kapak açılma (menteşe) girişim testi
+   .\bin\RobotKolUretec.exe ..\..\cad hepsi    # parçalar, montajlar, çarpışma ve kinematik kontrolü
+   .\bin\RobotKolUretec.exe ..\..\cad sinir    # eksen sınırı testi
+   .\bin\RobotKolUretec.exe ..\..\cad kutu     # elektronik kutusu
+   .\bin\RobotKolUretec.exe ..\..\cad mentese  # kutu kapağının açılma testi
    ```
-   `build.ps1`, SolidWorks interop DLL'lerini kurulum klasöründen kopyalar. Bu DLL'ler lisanslı olduğu için repoda yok.
-4. Ölçü değiştiyse `docs/TASARIM_SPEC.md` ve rapor bölümlerini (`docs/rapor_bolumleri/`) güncelleyin.
-5. `RAPOR.md` bölümler birleştirilerek oluşur. Word sürümü şununla üretilir: `python docs/rapor_bolumleri/md2docx.py RAPOR.md RAPOR.docx` (Word gerekir).
 
-## Durum ve kalibrasyon
-Kol basıldı, monte edildi, kablolandı ve lehimlendi. Projede kalan iş **kalibrasyon**.
+   `build.ps1`, SolidWorks'ün lisanslı DLL dosyalarını kurulum klasöründen kopyalar; bu yüzden repoda yoktur.
+4. Ölçü değiştiyse `docs/TASARIM_SPEC.md` ve `docs/rapor_bolumleri/` içindeki bölümleri de güncelleyin.
 
-* **Nerede kalındı, ne yapılacak:** [docs/PROJE_DURUMU.md](docs/PROJE_DURUMU.md)
-* **Kalibrasyon adım adım:** [docs/KALIBRASYON_REHBERI.md](docs/KALIBRASYON_REHBERI.md)
-  - Yazılımsal yöntem (firmware 1.6.0+): uca dayanma kontrolü, iki nokta kazanç ve işaret (`pN=A`), dik pozda sıfır (`sN=A`), uzuv boyları, doğrulama.
-  - Bir şey değişince yalnız hangi adımın tekrarlanacağı da rehberde yazıyor.
-* **Yardımcı betik:**
-  ```powershell
-  py -3 pc\kalib_oku.py --port COM10 --canli
-  ```
-  Kalibrasyon komutları kartın EEPROM'una yazılır (ör. `--komut "s1=0 s2=90 s3=0 s4=0"`); diğer modlar (`--tara`, `--etiket`, `--hesapla`) rehberde.
+**Raporları üretmek** (Microsoft Word gerekir):
 
-## Testler
 ```powershell
-python pc\test_kinematik.py
-python firmware\test_firmware_mantik.py
+py -3 teslim\kaynak\rapor_uret.py
 ```
+
+```powershell
+py -3 docs\rapor_bolumleri\md2docx.py RAPOR.md RAPOR.docx
+```
+
+Git ile elle çalışmak için: [GitHub rehberi](docs/GITHUB_REHBERI.md).

@@ -3,7 +3,7 @@
 Robotik dersi final projesi. Kol motorsuzdur ve elle hareket ettirilir. Her eksendeki açı sensörü okunur. Uç noktanın
 **A → B** arasındaki mesafesi ile **her eksende dönülen açı** mikrodenetleyicide hesaplanır.
 
-![Montaj (pot varyantı)](cad/montaj/gorsel_Pot_izometrik.png)
+![Montaj (pot varyantı)](../../cad/montaj/gorsel_Pot_izometrik.png)
 
 ## 1. Ders çizimine göre yapı
 

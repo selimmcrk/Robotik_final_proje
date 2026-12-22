@@ -1,9 +1,9 @@
 # Proje Durumu ve Yapılacaklar
 
-Son güncelleme: **2026-12-23** (sürüm 1.7.0)
+Son güncelleme: **2026-12-23** (sürüm 1.8.0)
 
-Projeyi bu konuşmalara erişimi olmadan devralan biri için özet: neler bitti, fiziksel kolda neler bulundu,
-sırada ne var. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) dosyasında.
+Projeyi devralan biri için özet: neler bitti, fiziksel kolda neler bulundu, sırada ne var.
+Projenin baştan sona öyküsü [PROJE_HIKAYESI.md](PROJE_HIKAYESI.md) dosyasında. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) dosyasında.
 
 > ## Kaldığımız yer (2026-12-22)
 > * **Dört eksen de kalibre edildi** (potlar sökülüp takıldıktan sonra baştan). Değerler kartın EEPROM'unda, tablo §2.7'de.
@@ -32,7 +32,7 @@ sırada ne var. Kalibrasyonun nasıl yapılacağı ayrıntılı olarak [KALIBRAS
 | **Yazılımsal kalibrasyon firmware'i** (seri komutla sıfır/kazanç/işaret, EEPROM; uca dayanma uyarısı), karta yüklü | **Bitti (1.6.0)** | `firmware/kol_pot/` |
 | **Kalibrasyon: dört eksen** | **Bitti** (2026-12-22, §2.7); mesafe doğrulaması kaldı | `docs/KALIBRASYON_REHBERI.md` |
 
-Projede kalan tek büyük iş kalibrasyon. Ardından gerçek ölçüm sonuçlarıyla raporun güncellenmesi gelecek.
+Projede kalan tek büyük iş mesafe doğrulaması (§4, madde 1–2).
 
 ---
 
@@ -163,6 +163,7 @@ Dört pot sökülüp takıldığı için kalibrasyon baştan yapıldı. Ham kay�
 * **Uç pimi takılı değil.** Bilek ekseninden plastik uca 80 mm (çizim 80.5). Firmware L4 = 80 yapıldı; tasarım belgeleri ve `pc/kinematik.py` pimli tasarım değeri 90'da bırakıldı.
 * **Açık: uç masaya dayalıyken hata.** Kart uzaklığı 231 mm (gerçek 240), Z'yi −6 mm (gerçek 0) gösterdi; mesafeler ≈ %3.4 kısa çıktı.
   Aynı pozda telefon Kol-1 için −1°, kart −3.6° dedi; bu fark hatayı büyük ölçüde açıklıyor. Olası nedenler: yük altında boşluk ya da esneme, L1–L3 farkları, telefon okuması.
+  * Hesapla kontrol (2026-12-23): bu pozdaki iki ham okumada (19:37 ve 19:43) T2 yerine telefonun −1°'si konunca uzaklık 231–233'ten 241–242 mm'ye, Z yaklaşık −10'dan 0–1 mm'ye geliyor. Yani bu testteki hatanın büyük bölümünü omuz açısı tek başına açıklayabilir. +1.8° düzeltme 100 mm ölçümünü iyileştirmediği için neden yine de kesin değil.
 * **Kartın çökmesinin nedeni bulundu: bozuk yükleme.** L4 değişikliği yüklendikten sonra kart sürekli yeniden başladı. Karttaki program geri okununca 22.106 bayttan birinin yanlış olduğu görüldü (0x1EAF: 0x06 yerine 0x0E).
   `arduino-cli` yüklemeyi varsayılan olarak doğrulamıyor. `--verify` ile yeniden yüklenince düzeldi (6/6 temiz açılış). 20 Aralık'taki aynı belirtinin nedeni de büyük ihtimalle buydu.
 * **A–B ölçümleri ve olası kayma:** 1–2 arası 100 mm, omuz düzeltmesinden önce 94.95, sonra 94.69 ölçüldü; düzeltme bu hatayı gidermedi.
@@ -223,4 +224,4 @@ Ayrıntılar [KALIBRASYON_REHBERI.md](KALIBRASYON_REHBERI.md) içinde, adım num
 - [ ] 7. (İsteğe bağlı) LCD'de ±0.1° titremeyi gizlemek için firmware'e küçük bir ölü bant ya da histerezis ekle.
 - [ ] 8. (İsteğe bağlı) Taban potunu erişim deliğinden yeniden ortalayarak tabanın tam ±140° aralığını kullanılabilir yap.
 - [ ] 9. CAD: taban erişim deliğini üretece ekle (3.1), STL ve STEP'i yeniden üret, CHANGELOG'a yaz.
-- [ ] 10. Rapor: gerçek kalibrasyon değerleri ve doğrulama sonuçlarıyla §4.5 ve sonuç bölümünü güncelle; `RAPOR.docx`'i yeniden üret.
+- [x] 10. Final raporu gerçek kalibrasyon ve ölçüm sonuçlarıyla yazıldı (`teslim/`, v1.8.0). A–B doğrulaması bitince §9.3 ve §12 güncellenmeli.
