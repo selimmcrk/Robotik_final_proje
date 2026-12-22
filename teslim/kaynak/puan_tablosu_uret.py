@@ -56,14 +56,14 @@ def yukseklik(satir, punto):
     s.row_dimensions[satir].height = punto
 
 
-hucre("A1:E1", "[Üniversite adı]", 15, True, "center", dolgu=SARI); yukseklik(1, 24)
-hucre("A2:E2", "[Fakülte adı], Elektrik-Elektronik Mühendisliği Bölümü", 11, False, "center", dolgu=SARI); yukseklik(2, 19)
+hucre("A1:E1", "Balıkesir Üniversitesi", 15, True, "center"); yukseklik(1, 24)
+hucre("A2:E2", "Mühendislik Fakültesi, Elektrik-Elektronik Mühendisliği Bölümü", 11, False, "center"); yukseklik(2, 19)
 yukseklik(3, 8)
 hucre("A4:E4", "ROBOTİK DERSİ FİNAL PROJESİ PUAN TABLOSU", 14, True, "center", renk="A81414"); yukseklik(4, 26)
 yukseklik(5, 6)
 
-bilgi = (("Ders", "Robotik [(ders kodu)], 4. sınıf", True), ("Dönem", "[Akademik yıl ve dönem]", True),
-         ("Öğretim elemanı", "[Unvanı, adı ve soyadı]", True), ("Proje adı", PROJE, False), ("Proje açıklaması", ACIKLAMA, False))
+bilgi = (("Ders", "EEE4165 Robotik, 4. sınıf", False), ("Dönem", "2026–2027 Güz", False),
+         ("Öğretim elemanı", "Dr. Öğr. Üyesi Davut Akdaş", False), ("Proje adı", PROJE, False), ("Proje açıklaması", ACIKLAMA, False))
 for i, (ad, deger, bos) in enumerate(bilgi):
     r = 6 + i
     hucre(f"A{r}:B{r}", ad, 11, True, cerceve=True, dolgu=GRI, dikey="center")
@@ -87,14 +87,14 @@ hucre("A26:B26", "Tarih", 11, True, cerceve=True, dolgu=GRI)
 hucre("C26", None, 11, cerceve=True)
 hucre("D26:E26", "Öğretim elemanının imzası", 11, True, "center", cerceve=True, dolgu=GRI)
 hucre("A27:B27", "Öğretim elemanı", 11, True, cerceve=True, dolgu=GRI)
-hucre("C27", None, 11, cerceve=True)
+hucre("C27", "Dr. Öğr. Üyesi Davut Akdaş", 11, cerceve=True)
 hucre("D27:E27", None, 11, cerceve=True)
 yukseklik(26, 22); yukseklik(27, 66)
 
 # Yazdırma alanının dışındaki kullanım notu
 s.column_dimensions["G"].width = 46
-hucre("G1:G4", "NOT (yazdırılmaz): Sarı alanlar ile öğrenci no, ad, soyad doldurulacaktır. Yazdırmadan önce sarı "
-      "dolguyu kaldırabilirsiniz. Doldurulmuş dosyayı GitHub'a yüklemeyin.", 10, sar=True, dikey="top", renk="606060")
+hucre("G1:G4", "NOT (yazdırılmaz): Öğrenci no, ad ve soyad sütunlarını doldurun; puan, tarih ve imza "
+      "öğretim elemanına aittir. Doldurulmuş dosyayı GitHub'a yüklemeyin.", 10, sar=True, dikey="top", renk="606060")
 
 s.sheet_view.showGridLines = False
 s.print_area = "A1:E27"

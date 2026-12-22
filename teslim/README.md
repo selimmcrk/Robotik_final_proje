@@ -6,7 +6,7 @@
 | [Puan_Tablosu_BOS.xlsx](Puan_Tablosu_BOS.xlsx) | Tek sayfalık A4 puan tablosu, **boş şablon** |
 | `kaynak/` | Raporun metni, şekilleri ve dosyaları üreten Python betikleri |
 
-**Doldurulacak yerler:** Raporun kapağında ve puan tablosunun üst kısmında sarı alanlar vardır (üniversite, fakülte, ders kodu, dönem, öğretim elemanı; raporda ayrıca teslim tarihi).
+**Doldurulacak yerler:** Raporun kapağında yalnız teslim tarihi, puan tablosunda öğrenci no, ad ve soyad boştur. Puan, tarih ve imza öğretim elemanına aittir.
 
 > **Kişisel veri uyarısı:** Bu repo herkese açıktır. Öğrenci adı, numarası ya da puanı yazılmış tabloyu buraya yüklemeyin.
 > Boş şablonu değil, bilgisayarınızdaki `Puan_Tablosu_DOLU.xlsx` kopyasını doldurun. Adı `Puan_Tablosu_BOS.xlsx` dışında olan
